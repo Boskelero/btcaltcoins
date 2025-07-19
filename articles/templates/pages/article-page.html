@@ -1,0 +1,347 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block generic_html_tags %}
+
+<!-- 
+    ROBOTS
+  • Preview/scheduled article  →  noindex, nofollow
+  • Live article               →  index, follow 
+-->
+
+{% if preview %}
+<meta name="robots" content="noindex, nofollow">
+{% else %}
+<meta name="robots" content="index, follow">
+{% endif %}
+
+
+<!-- BASIC SEO -->
+
+<title>{{ article.meta_title }}</title>
+<meta name="description" content="{{ article.meta_description }}">
+<link rel="canonical" href="https://www.cryptonic.co/article/{{ article.slug }}">
+
+
+<!-- OPEN GRAPH / FACEBOOK -->
+
+<meta property="og:type" content="article">
+<meta property="og:title" content="{{ article.meta_title }}">
+<meta property="og:description" content="{{ article.meta_description }}">
+<meta property="og:url" content="https://www.cryptonic.co/article/{{ article.slug }}">
+{% if article.cover_image %}
+<meta property="og:image" content="{{ article.cover_image.url }}">
+{% endif %}
+
+<!-- TWITTER CARDS -->
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@cryptonic_co">
+<meta name="twitter:title" content="{{ article.meta_title }}">
+<meta name="twitter:description" content="{{ article.meta_description }}">
+{% if article.cover_image %}
+<meta name="twitter:image" content="{{ article.cover_image.url }}">
+{% endif %}
+<meta name="twitter:creator" content="@cryptonic_co">
+
+
+{% if article.author.name %}
+<meta name="author" content="{{ article.author.name }}">
+{% endif %}
+{% endblock %}
+
+
+{% block content_wrapper %}
+
+{# ────────────────────────────────────────────────────────────── #}
+{# 1 ▸ Preview countdown #}
+{# ────────────────────────────────────────────────────────────── #}
+{% if preview %}
+<div class="container rounded-3 p-3 my-4 text-center">
+    <strong>⏳ This article will go live in:</strong>
+    <div id="countdown" class="fw-bold fs-5 mt-2 text-danger">Loading…</div>
+</div>
+<script>
+    const publishTime = new Date("{{ article.publish_at|date:'c' }}").getTime();
+    function updateCountdown() {
+        const diff = publishTime - new Date().getTime();
+        if (diff <= 0) { document.getElementById("countdown").innerText = "🟢 Live!"; clearInterval(timer); return; }
+        const h = Math.floor(diff / 3.6e6), m = Math.floor(diff % 3.6e6 / 6e4), s = Math.floor(diff % 6e4 / 1e3);
+        document.getElementById("countdown").innerText = `${h}h ${m}m ${s}s`;
+    }
+    const timer = setInterval(updateCountdown, 1e3); updateCountdown();
+</script>
+{% endif %}
+
+{# ────────────────────────────────────────────────────────────── #}
+{# 2 ▸ Main grid #}
+{# ────────────────────────────────────────────────────────────── #}
+<div class="container mt-3">
+    <div class="row gx-4">
+
+        {# ── A ▸ Article column (8/12 on lg) ──────────────────────── #}
+        <div class="col-12 col-lg-8">
+
+            {# Category badge row #}
+            {% if article.categories.all %}
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                {% for category in article.categories.all|slice:":3" %}
+                <a href="{% url 'category' categoryValue=category.slug %}"
+                    class="badge bg-warning text-dark text-decoration-none opacity-75">
+                    {{ category.name }}
+                </a>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {# Title #}
+            <h1 class="fw-bold mb-3">{{ article.title }}</h1>
+
+            {# Author + date #}
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center
+                  small text-muted mb-3">
+
+                <div class="d-flex align-items-center gap-2 mb-2 mb-md-0">
+                    {% if article.author.profile_image %}
+                    <img src="{{ article.author.profile_image.url }}" alt="{{ article.author.name }}"
+                        class="rounded-circle" style="width:35px;height:35px;object-fit:cover;" loading="lazy">
+                    {% endif %}
+                    <span>By&nbsp;
+                        <a href="{% url 'author-page' slug=article.author.slug %}"
+                            class="fw-semibold text-info opacity-75">{{ article.author }}</a>
+                    </span>
+                </div>
+
+                <span id="publish-time" data-time="{{ article.publish_at|date:'c' }}"></span>
+            </div>
+
+            {# Cover image #}
+            {% if article.cover_image %}
+            <div class="mb-3 text-center">
+                <img src="{{ article.cover_image.url }}" alt="{{ article.title }}" class="img-fluid rounded shadow"
+                    style="max-height:500px;" loading="lazy">
+            </div>
+            {% endif %}
+
+            {# Optional image source #}
+            {% if article.image_source_name and article.image_url_source %}
+            <p class="small text-muted mb-4">
+                Image source:
+                <a href="{{ article.image_url_source }}" target="_blank" rel="nofollow"
+                    class="text-info text-decoration-none">{{ article.image_source_name }}</a>
+            </p>
+            {% endif %}
+
+            {# Content #}
+            <div class="ck-content p-2">{{ article.content|safe }}</div>
+
+            <div>
+                {% if article.tags.all %}
+                    <div class="d-flex mt-3" style="font-style:italic; color:#E8713B; opacity:0.7;">
+                        <small class="m-1">Tags: </small>
+                        {% for tag in article.tags.all %}
+                            <small class="m-1"><a href="{% url 'tag' tag_value=tag.slug %}"> #{{ tag.name }}, </a> </small>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+
+
+            {# Disclaimer #}
+            {% if article.disclaimer %}
+            {% include "components/warning-disclaimer.html" with disclaimer=article.disclaimer %}
+            {% else %}
+            <p class="small text-muted">Disclaimer: No disclaimer added.</p>
+            {% endif %}
+
+            <div class="d-flex justify-content-center">
+                <hr class="w-75 border"/>
+            </div>
+
+            <div class="my-4 d-flex justify-content-center">
+                {% include "components/email-subscribers.html" %}
+            </div>
+            
+        </div>
+
+        {# ── B ▸ Sidebar column (4/12 on lg) ─────────────────────── #}
+        <div class="col-12 col-lg-4">
+            <div class="sticky-top" style="top:120px;">
+                <h6 class="fw-bold text-uppercase mt-4 mt-lg-0">Features</h6>
+                <hr class="border-secondary mb-3">
+
+                {% for news in latest_news %}
+                <div class="d-flex align-items-start gap-3 p-2 rounded-3 mb-2">
+                    {% if news.cover_image %}
+                    <a href="{% url 'article_page' slug=news.slug %}" class="flex-shrink-0">
+                        <img src="{{ news.cover_image.url }}" alt="{{ news.title|truncatechars:1 }}"
+                            style="width:80px; height:80px; object-fit:cover; border-radius:4px;" loading="lazy">
+                    </a>
+                    {% endif %}
+                    <div class="flex-grow-1">
+                        <div class="small fw-bold text-info mb-1 opacity-75">
+                            {% for cat in news.categories.all|slice:":2" %}
+                            {{ cat.name }}{% if not forloop.last %}, {% endif %}
+                            {% endfor %}
+                        </div>
+                        <a href="{% url 'article_page' slug=news.slug %}" class="fw-bold text-decoration-none">{{ news.title }}</a>
+                    </div>
+                </div>
+                {% endfor %}
+
+                <div class="text-center mt-3">
+                    <a href="#" class="text-white fw-bold small text-decoration-none"
+                        onmouseover="this.style.color='orange'" onmouseout="this.style.color='white'">
+                        View more
+                    </a>
+                </div>
+            </div>
+
+            <div class="mt-4 sticky-top" style="top:120px;">
+                {# {% include "components/commercial/banner350x350.html" %} #}
+            </div>
+        </div>
+
+    </div> {# row #}
+
+    {# ── C ▸ “More to read” section (full-width) ──────────────── #}
+    <div class="my-4">
+        <div class="d-flex align-items-center mb-3">
+            <div style="width:10px;height:20px;background:#ee983d" class="me-2"></div>
+            <h3 class="m-0 fw-bold fst-italic" style="font-size:1.2rem;">More to read</h3>
+            <div class="flex-grow-1 ms-2">
+                <hr class="border-secondary">
+            </div>
+        </div>
+
+        <div class="row g-4">
+            {% for a in altcoins %}
+            {% include "components/cards/simple-article-card-square.html" with article=a col_class="col-6 col-lg-3" %}
+            {% endfor %}
+            
+        </div>
+    </div>
+
+</div>
+
+{# ────────────────────────────────────────────────────────────── #}
+{# 3 ▸ Scripts & Styles (unchanged) #}
+{# ────────────────────────────────────────────────────────────── #}
+<!-- <script>
+    // local-time converter
+    function convertUTCToLocalTime() {
+        const el = document.getElementById("publish-time");
+        const d = new Date(el.dataset.time);
+        el.textContent = "Published: " + d.toLocaleString("en-US",
+            { weekday: "long", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", hour12: false });
+    }
+    document.addEventListener("DOMContentLoaded", convertUTCToLocalTime);
+
+    // jQuery code to add styles to the blockquotes in articles
+    $(document).ready(function () {
+        $('blockquote').addClass('styled');
+    });
+
+</script> -->
+<style>
+    /* 
+    The order of postion.
+    padding-top
+    padding-right
+    padding-bottom
+    padding-left */
+    .ck-content h2 {
+        font-size: 2rem;
+        padding-top: 15px;
+    }
+
+    .ck-content h3 {
+        font-size: 1.18rem;
+        padding-top: 15px;
+    }
+
+    .ck-content h4 {
+        font-size: 1.5rem;
+        padding-top: 15px;
+    }
+
+    .ck-content p a {
+        /* color: black !important; */
+        text-decoration: underline !important;
+        text-decoration-color: orange !important;
+    }
+
+    .ck-content p a:hover {
+        color: orange !important;
+        text-decoration: underline !important;
+        text-decoration-color: orange !important;
+    }
+
+    .ck-content li a {
+        /* color: black !important; */
+        text-decoration: underline !important;
+        text-decoration-color: orange !important;
+    }
+
+    .ck-content li a:hover {
+        color: orange !important;
+        text-decoration: underline !important;
+        text-decoration-color: orange !important;
+    }
+
+    .ck-content {
+        line-height: 1.75;
+        font-size: 1.05rem;
+        width: 100%;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .ck-content span img {
+        max-width: 100%;
+        height: auto;
+        display: block;
+    }
+
+    .ck-content img {
+        max-width: 100%;
+        height: auto;
+        display: block;
+    }
+
+    .image-style-align-left {
+        float: left;
+        margin-right: 10px;
+    }
+
+    .image-style-align-center {
+        display: block;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .image-style-align-right {
+        float: right;
+        margin-left: 10px;
+    }
+
+    /* CSS styles for the blockquote */
+    blockquote.styled {
+        width: 93%;
+        margin: 10px auto;
+        border-radius: 5px;
+        opacity: 0.8;
+        padding: 20px;
+        border-right: 2px solid rgb(3, 188, 37);
+    }
+
+
+
+
+    .text-warning {
+        color: #e8713b !important;
+    }
+</style>
+
+
+{% endblock %}

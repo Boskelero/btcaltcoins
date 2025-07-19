@@ -1,0 +1,52 @@
+{% load static %}
+
+<div class="moving-banner-container">
+    <div class="moving-banner p-1">
+        <a href="/category/News/" target="_blank" rel="nofollow" class="banner-text">
+            <div >
+                Get your Crypto insights from Cryptonic 
+            </div>
+        </a>
+    </div>
+</div>
+
+<style>
+
+.moving-banner-container {
+    margin: 0;
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.moving-banner {
+    width: 100%;
+    overflow: hidden;
+    height:100%;
+    background-color: #333;
+    border-radius: 10px 0px 0px 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    display: flex;
+    align-items: center; 
+}
+.banner-text {
+    white-space: nowrap;
+    color: #fff;
+    font-weight: bold;
+    animation: scroll 10s linear infinite;
+    text-decoration:none;
+}
+.banner-text:hover {
+    text-decoration: underline;
+    text-decoration-color: orange;
+}
+@keyframes scroll {
+    0% {
+        transform: translateX(100%);
+    }
+    100% {
+        transform: translateX(-100%);
+    }
+}
+
+</style>

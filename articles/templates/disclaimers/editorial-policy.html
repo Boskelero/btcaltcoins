@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block generic_html_tags %}
+<meta name="robots" content="noindex, nofollow">
+<title>Cryptonic | Editorial Policy</title>
+<meta name="description" content="Editorial Policy">
+<link rel="canonical" href="https://www.Cryptonic/editorial-policy" />
+
+<!-- Cryptonic SEO | OG Tags -->
+<meta property="og:title" content="Cryptonic| Editorial Policy" />
+<meta property="og:url" content="https://www.Cryptonic.co/editorial-policy" />
+<meta property="og:image" itemprop="image" content="{% static 'images/logo/Cryptonic-logo-300x40.svg' %}">
+<!-- End of Cryptonic SEO | OG Tags -->
+
+{% endblock %}
+
+{% block content_wrapper %}
+
+
+<div class="container mt-3">
+    <div class="row gx-4 gy-4">
+
+        {# ── Main list column ────────────────────────────────── #}
+        <div class="col-12 col-lg-8">
+            <div class="d-flex flex-column align-items-center p-3">
+                <div class="w-100">
+                    <h2>Editorial Policy</h2>
+                    <b>Our Commitment to Deliver Quality Content</b>
+                    <p>
+                        At Cryptonic, we take pride in delivering unbiased reporting and maintaining content
+                        integrity. Accuracy, high-quality content, and responsible journalism are at the core of
+                        what we provide. We do not engage in "click-baiting" or sensationalizing our content.
+                    </p>
+                    <p>
+                        We work diligently to fact-check, source, and authenticate the statements within our
+                        articles. Our goal is to convey real news and events while dispelling myths and
+                        misinformation that may be spread by mainstream media outlets.
+                    </p>
+                    <b>Editorial Transparency</b>
+                    <p>
+                        Our team and writers are committed to offering timely, high-quality content that is free
+                        from external influence.
+
+                        While we do not restrict our staff from owning or trading digital currencies or
+                        blockchain-based projects, we prioritize transparency and objectivity. To uphold these
+                        values, all staff and contributors are required to adhere to the following disclosure
+                        guidelines:
+                    </p>
+                    <ul>
+                        <li>
+                            When writing about projects in which they have a personal investment or involvement,
+                            writers must disclose their investment or involvement at the end of the respective
+                            article.
+                        </li>
+                        <li>
+                            All writers, whether staff or contributors, must disclose their holdings (but not the
+                            amount) of any digital assets they own or have invested in when writing about those
+                            assets. This disclosure should appear in a disclaimer at the end of the respective
+                            article.
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        {# ── Sidebar column ─────────────────────────────────── #}
+        <div class="col-12 col-lg-4">
+            <div class="sticky-top" style="top:120px;">
+
+                {% include 'components/commercial/banner350x350.html' %}
+
+                <div class="mt-4">
+                    {% include 'components/email-subscribers.html' %}
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+
+
+{% endblock %}

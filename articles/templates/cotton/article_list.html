@@ -1,0 +1,20 @@
+<div>
+    {% for article in page_obj %}
+    <div class="">
+        <c-article-card :article="{{ article }}" />
+    </div>
+    {% endfor %}
+
+    {% if page_obj.has_next %}
+    <div id="load-more" class="my-2 d-flex justify-content-center">
+        <button
+            hx-get="{{ request.path }}?page={{ page_obj.next_page_number }}{% if query %}&query={{ query }}{% endif %}"
+            hx-target="#load-more" hx-swap="outerHTML" hx-indicator="#button-loader-spinner"
+            class="btn d-flex align-items-center" style="color:orange;">
+            Load more
+            <span id="button-loader-spinner" class="spinner-border spinner-border-sm ms-2" aria-hidden="true"></span>
+        </button>
+
+    </div>
+    {% endif %}
+</div>

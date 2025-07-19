@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block generic_html_tags %}
+<title>cryptonic.co | Search articles</title>
+<meta name="description" content="See if you can find your crypto article | cryptonic.co">
+<link rel="canonical" href="https://www.cryptonic.co/search" />
+
+<!-- Cryptonic SEO | OG Tags -->
+<meta property="og:title" content="cryptonic.co | Search articles" />
+<meta property="og:description" content="See if you can find your crypto article | cryptonic.co" />
+<meta property="og:url" content="https://www.cryptonic.co/search" />
+<meta property="og:image" itemprop="image" content="{% static 'images/logo/Cryptonic-logo-300x40.svg' %}">
+{% endblock %}
+{% block content_wrapper %}
+<div class="container mt-2">
+
+  <!-- Search Form -->
+  <div class="m-4 my-5 d-flex justify-content-center">
+    <form id="searchContainer" method="get" action="{% url 'search_articles' %}" class="search-bar"
+      style="width:500px;">
+      <div class="d-flex">
+        <input type="text" name="query" value="{{ query }}"
+          class="form-control bg-dark border-0 text-light rounded-start px-3 flex-grow-1"
+          placeholder="What are you searching for?" style="height:45px;">
+        <button class="btn px-4 rounded-end" style="background:#7A3CF0;">
+          <i class="bi bi-search text-white"></i>
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Div wrapper main content and sidebar -->
+  <div class="container mt-5">
+    <div class="row gx-4">
+
+      <!-- Main Content Column -->
+      <div class="col-12 col-lg-8">
+        <!-- HTMX Load More Container -->
+        {% if query %}
+        <h4>Results for "{{ query }}"</h4>
+        <div id="article-list-container">
+          {% include 'cotton/article_list.html' %}
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Sidebar Column -->
+      <div class="col-12 col-lg-4">
+        <div class="sticky-top" style="top:120px;">
+
+          {% include 'components/commercial/banner350x350.html' %}
+
+          <div class="mt-4">
+            {% include 'components/email-subscribers.html' %}
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+

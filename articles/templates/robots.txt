@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /static/
+Disallow: /images/
+Disallow: /members/
+Disallow: /privacy-policy/
+Disallow: /editorial-policy/
+Disallow: /terms-and-conditions/
+Disallow: /tokenomics/?page
+Sitemap: https://www.cryptonic.co/sitemap.xml/

@@ -1,0 +1,183 @@
+{% load static %}
+
+<header class="bg-black text-white">
+
+  <!-- ▸ TOP STRIP ------------------------------------------------------ -->
+  <div class="d-flex justify-content-between align-items-center px-3 py-2 small">
+
+    <!-- A • links -->
+    <nav>
+      <!-- desktop links -->
+      <div class="d-none d-lg-flex align-items-center gap-3 small">
+        <a href="#" class="text-white text-decoration-none">About&nbsp;us</a>
+        <a href="#" class="text-white text-decoration-none">Contact</a>
+        <a href="/newsletter" class="text-white text-decoration-none">Newsletter</a>
+        <a href="#" class="text-warning text-decoration-none">Advertise</a>
+      </div>
+
+      <!-- mobile icons -->
+      <div class="d-flex d-lg-none align-items-center gap-2">
+        <a href="#"><img src="{% static 'images/icons/x.svg'  %}" alt="X" width="20" ></a>
+        <a href="#"><img src="{% static 'images/icons/tg.svg' %}" alt="TG" width="20"></a>
+        <a href="#"><img src="{% static 'images/icons/rss.svg'%}" alt="RSS" width="20"></a>
+      </div>
+    </nav>
+
+    <!-- B • theme toggle -->
+    <button id="themeToggleBtn" class="btn p-0 border-0 bg-transparent" style="font-size:1.1rem;">
+      <i id="themeIcon"
+        class="bi {% if request.session.theme == 'dark' %}bi-moon-fill text-warning{% else %}bi-brightness-high text-light{% endif %}"
+        style="opacity:.8;"></i>
+    </button>
+
+    <!-- ◆ Dark Theme & Light Theme ----------------------------- -->
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        const btn = document.getElementById("themeToggleBtn");
+        const icon = document.getElementById("themeIcon");
+
+        btn.addEventListener("click", () => {
+          const dark = icon.classList.contains("bi-moon-fill");
+          icon.classList.toggle("bi-moon-fill", !dark);
+          icon.classList.toggle("bi-brightness-high", dark);
+          icon.classList.toggle("text-warning", !dark);
+          icon.classList.toggle("text-light", dark);
+          const mode = dark ? "light" : "dark";
+          document.documentElement.setAttribute("data-bs-theme", mode);
+          window.location.href = `/set-theme/${mode}/`;
+        });
+      });
+    </script>
+
+  </div>
+  <!-- /top strip -->
+</header>
+
+
+<!-- ▸ MAIN NAVBAR Sticky Top ---------------------------------------------------- -->
+<nav class="navbar navbar-expand-lg navbar-dark sticky-top" 
+     style="z-index: 1055; background:#1e1e1e;">
+  <div class="container-fluid px-3">
+
+    <!-- logo + burger -->
+    <div class="my-2 py-2 d-flex align-items-center w-100" style="max-width: 550px;">
+      <a href="/" class="me-auto">
+        <img src="{% static 'images/logo/Cryptonic-logo-300x40.svg' %}" alt="Cryptonic" class="img-fluid"
+            style="max-height:40px;">
+      </a>
+      <button class="navbar-toggler ms-auto mt-1" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+    </div>
+
+    <!-- links + right-hand block -->
+    <div class="collapse navbar-collapse justify-content-between" id="mainNavbar">
+
+      <ul class="navbar-nav mx-auto">
+        <li class="nav-item"><a class="nav-link fw-bold text-white text-uppercase"
+            href="{% url 'category' categoryValue='news' %}">News</a></li>
+        <li class="nav-item"><a class="nav-link fw-bold text-white text-uppercase" href="#">Feature</a></li>
+        <li class="nav-item"><a class="nav-link fw-bold text-white text-uppercase"
+            href="{% url 'category' categoryValue='guide' %}">Education</a></li>
+        <li class="nav-item"><a class="nav-link fw-bold text-white text-uppercase" href="#">Reviews</a></li>
+        <li class="nav-item"><a class="nav-link fw-bold text-white text-uppercase" href="#">Opinion</a></li>
+        <li class="nav-item"><a class="nav-link fw-bold text-warning text-uppercase" href="#">Advertise</a></li>
+      </ul>
+
+      <!-- ▸ RIGHT-HAND BLOCK ------------------------------------------- -->
+      <div class="d-flex align-items-center gap-3">
+
+        <!-- A • desktop search bar (hidden first) -->
+        <form id="desktopSearch" action="{% url 'search_articles' %}" method="get" class="search-bar d-none mb-2"
+          style="width:400px;">
+
+          <input type="text" name="query"
+            class="form-control bg-dark border-0 text-light rounded-start px-3 flex-grow-1"
+            placeholder="What are you searching for?" style="height:45px;">
+
+          <button class="btn px-4 rounded-end" style="background:#7A3CF0;">
+            <i class="bi bi-search text-white"></i>
+          </button>
+        </form>
+
+        <!-- B • desktop extras -->
+        <div id="desktopExtras" class="d-none d-lg-flex gap-3 align-items-center">
+
+          <div id="searchToggle" style="cursor:pointer;">
+            <img src="{% static 'images/icons/magnifying-glass.svg' %}" alt="Author Email" width="24" height="24">
+          </div>
+
+          <a href="#" class="btn fw-bold px-4 py-2 rounded-3 text-white"
+            style="background:#6638fe;border:none;">Bet&nbsp;Now</a>
+        </div>
+
+        <!-- C • mobile search bar -->
+        <div class="d-block d-lg-none w-100 px-2">
+          <form action="{% url 'search_articles' %}" method="get" class="search-bar d-flex d-lg-none mt-2 w-100">
+            <input type="text" name="query"
+              class="form-control bg-dark border-0 text-light rounded-start px-3 flex-grow-1"
+              placeholder="Search articles…" style="height:45px;">
+            <button class="btn px-4 rounded-end" style="background:#7A3CF0;">
+              <i class="bi bi-search text-white"></i>
+            </button>
+          </form>
+        </div>
+
+      </div><!-- /right block -->
+    </div><!-- /collapse -->
+  </div>
+</nav>
+
+
+<!-- ◆ STYLE ------------------------------------------------------------- -->
+<style>
+  .search-bar {
+    max-width: 550px;
+    background: #1e1e1e;
+    border-radius: .5rem;
+    overflow: hidden
+  }
+
+  .search-bar input {
+    flex: 1 1 auto;
+    min-width: 0
+  }
+
+  .search-bar input::placeholder {
+    color: #aaa;
+    opacity: .7
+  }
+
+  .search-bar input:focus {
+    box-shadow: none;
+    outline: 0
+  }
+</style>
+
+<!-- ◆ DESKTOP SEARCH TOGGLE LOGIC --------------------------------------- -->
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const toggle = document.getElementById("searchToggle"),
+      bar = document.getElementById("desktopSearch"),
+      extras = document.getElementById("desktopExtras");
+
+    if (!toggle || !bar || !extras) return;
+
+    toggle.addEventListener("click", e => {
+      e.stopPropagation();
+      bar.classList.remove("d-none");
+      bar.classList.add("d-lg-flex", "ms-auto",);   // stick hard-right
+      extras.classList.add("d-lg-none");
+      bar.querySelector("input").focus();
+    });
+
+    document.addEventListener("click", e => {
+      if (!bar.contains(e.target) && !toggle.contains(e.target)) {
+        bar.classList.add("d-none");
+        bar.classList.remove("d-lg-flex", "ms-auto");
+        extras.classList.remove("d-lg-none");
+      }
+    });
+  });
+</script>
+

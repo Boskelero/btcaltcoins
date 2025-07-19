@@ -1,0 +1,9 @@
+.social-icon {
+    /* border: 1px solid rgb(18, 154, 27); */
+    transition: all 0.3s ease;
+}
+
+.social-icon:hover {
+    transform: scale(1.1);
+    box-shadow: 0 0 8px #ee8307;
+}

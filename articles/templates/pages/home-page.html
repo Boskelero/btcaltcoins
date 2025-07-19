@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block generic_html_tags %}
+    <title>Cryptonic | Latest Crypto News, Blockchain, Metaverse & NFTs Insights</title>
+    <meta name="description"
+        content="Discover the latest in crypto with Cryptonic. From Bitcoin to NFTs and blockchain, get all your crypto news and insights here.">
+    <link rel="canonical" href="https://www.Cryptonic.co" />
+
+    <!-- Cryptonic SEO | OG Tags -->
+    <meta property="og:title" content="Cryptonic | Latest Crypto News, Blockchain, Metaverse & NFTs Insights" />
+    <meta property="og:description"
+        content="Discover the latest in crypto with Cryptonic. From Bitcoin to NFTs and blockchain, get all your crypto news and insights here." />
+    <meta property="og:url" content="https://www.Cryptonic.co" />
+    <meta property="og:image" itemprop="image" content="{% static 'images/logo/Cryptonic-news-logo.svg' %}">
+    <!-- End of Cryptonic SEO | OG Tags -->
+
+    <!-- Cryptonic SEO | Twitter plugins -->
+    <meta name="twitter:card" content="twitter:card">
+    <!-- <meta name="twitter:card" content="summary_large_image" /> -->
+    <meta name="twitter:site" content="@Cryptonic.co" />
+    <meta name="twitter:title" content="Cryptonic | Latest Crypto News, Blockchain, Metaverse & NFTs Insights">
+    <meta name="twitter:description"
+        content="Discover the latest in crypto with Cryptonic | From Bitcoin to NFTs and blockchain, get all your crypto news and insights here.">
+    <meta name="twitter:image" content="{% static 'images/logo/Cryptonic-news-logo.svg' %}">
+    <meta name="twitter:creator" content="@Cryptonic.co">
+    <!-- End Cryptonic SEO | Twitter plugin. -->
+
+{% endblock %}
+
+{% block content_wrapper %}
+
+<!-- Intro Section -->
+{% include 'components/sections/intro-grid.html' with first_article=first_article latest_news=latest_news press_releases=press_releases %}
+
+<!-- Altcoints -->
+{% include "components/sections/altcoins.html" with altcoins=altcoins %}
+
+<!-- Feature -->
+{% include "components/sections/feature.html" %}
+
+<!-- Bitcoin & Finance -->
+{% include "components/sections/finance.html" %}
+
+<!-- More news -->
+{% include "components/sections/more-news.html" with news_articles=news_articles %}
+
+{% endblock %}

@@ -1,0 +1,58 @@
+python manage.py livereload
+
+Sort the spaceing 
+Shift + Alt + F
+
+Only visible on large screens
+d-none d-lg-block
+
+Only visible on small and medium screens
+d-block d-lg-none
+
+
+{% include 'components/xxxx.html' with right_container=news_articles %}
+
+<!-- Div wrapper main content and sidebar -->
+<div class="container my-5">
+  <div class="row gx-4">
+
+    <!-- Main Content Column -->
+    <div class="col-12 col-lg-8">
+      Main Content....
+    </div>
+
+    <!-- Sidebar Column -->
+    <div class="col-12 col-lg-4">
+      <div class="sticky-top">
+        {% include 'components/commercial/banner350x350.html' %}
+        <div class="mt-4">
+          {% include 'components/email-subscribers.html' %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+Color Title Colors:
+background: linear-gradient(to right, #ff512f, #dd2476);
+background: linear-gradient(to right, #1e3c72, #2a5298);
+background: linear-gradient(to right, #f7971e, #ffd200);
+background: linear-gradient(to right, #1e3c72, #434343);
+background-clip: text;
+-webkit-background-clip: text;
+-webkit-text-fill-color: transparent;
+display: inline-block;">
+
+Example:
+<h5
+  style={{
+    background: 'linear-gradient(to right, #ff512f, #dd2476)',
+    backgroundClip: 'text',
+    WebkitBackgroundClip: 'text',
+    WebkitTextFillColor: 'transparent',
+    display: 'inline-block',
+  }}
+>
+  Theodore
+</h5>

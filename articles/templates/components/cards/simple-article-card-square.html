@@ -1,0 +1,41 @@
+<!-- pass the col value you want this card to have inside the row -->
+{% load static %}
+
+<div class="{{ col_class|default:'col-sm-3' }}">
+    <div class="h-100 border-0">
+        <a href="{% url 'article_page' slug=article.slug %}"
+           class="text-decoration-none d-block text-wrap image-container">
+
+            {% if article.cover_image %}
+                <img class="img-fluid zoom-image" src="{{ article.cover_image.url }}"
+                     alt="{{ article.title }}" style="width:100%; height:170px;" loading="lazy">
+            {% else %}
+                <img class="img-fluid zoom-image"
+                     src="{% static 'images/logo/if-no-image-this-is-base.png' %}"
+                     alt="{{ article.title }}" style="width:100%; height:170px;" loading="lazy">
+            {% endif %}
+        </a>
+
+        <div class="card-body">
+            <div class="mb-1 small">
+                {% with article.categories.first as cat %}
+                    {% if cat %}
+                        <span class="text-danger fw-bold me-2">{{ cat }}</span>
+                    {% endif %}
+                {% endwith %}
+                <span class="text-success fw-bold me-2">Crypto Market News</span>
+            </div>
+
+            <h6 class="fw-bold">
+                <a href="{% url 'article_page' slug=article.slug %}">
+                    {{ article.title }}
+                </a>
+            </h6>
+
+            <p class="small text-muted mt-2 mb-0">
+                <span>By {{ article.author.name }} | </span>
+                <span class="convert-time-hours" data-time="{{ article.publish_at|date:'c' }}"></span>
+            </p>
+        </div>
+    </div>
+</div>

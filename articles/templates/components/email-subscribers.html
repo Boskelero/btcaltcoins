@@ -1,0 +1,40 @@
+{% block content %}
+<div class="d-flex align-items-center mx-auto shadow-sm p-2 rounded">
+    <div>
+        <h4 class="fw-bold mb-3" style="font-family: monospace;">
+            Subscribe to our <span style="color: orange;">Crypto Monthly</span> newsletter
+        </h4>
+        <p class="text-muted small mb-4">
+            Stay ahead with monthly market updates, insights, and new opportunities from the world of crypto and
+            blockchain.
+        </p>
+
+        <div class="form-messages"></div>
+        <div class="input-group email_subscriber_form_container mb-3 mt-3">
+            <form hx-post="{% url 'subscribe_email' %}" class="d-flex flex-wrap flex-lg-nowrap w-100"
+                hx-trigger="submit" hx-target=".form-messages" hx-swap="innerHTML">
+                {% csrf_token %}
+                <div class="flex-grow-1 mb-2 mb-lg-0">
+                    {{ email_subscribe_form.email_address }}
+                </div>
+                <div>
+                    <button type="submit" class="btn btn-outline-success ms-2 mt-sm-2 mt-lg-0">
+                        <i class="bi bi-envelope me-1"></i> Submit
+                    </button>
+                </div>
+            </form>
+        </div>
+        <label style="font-size: 0.8rem; opacity: 0.8;">
+            By clicking the 'Submit' button, you agree to our
+            <a href="/privacy-policy" style="color: orange;">Privacy Policy</a>.
+        </label>
+        <div class="d-none d-lg-flex justify-content-end" style="opacity:0.85;">
+            {% include 'components/navbars/social-bar.html' %}
+        </div>
+
+    </div>
+</div>
+
+
+
+{% endblock %}

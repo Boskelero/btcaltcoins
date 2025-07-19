@@ -1,0 +1,126 @@
+{% load static %}
+<!DOCTYPE html>
+<!-- <html lang="en" data-bs-theme="dark"> -->
+<html lang="en" data-bs-theme="{% if request.session.theme == 'dark' %}dark{% else %}light{% endif %}">
+  <meta name="robots" content="noindex, nofollow">
+
+  <head>
+    {% block generic_html_tags %}
+	  {% endblock %}
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/x-icon" href="{% static 'images/icons/Favicon.ico' %}">
+
+    <!-- Design YouTube Twitter Cards -->
+    <script async charset="utf-8" src="//cdn.embedly.com/widgets/platform.js"></script>
+
+    <!-- Cryptonic SEO | OG Tags -->
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Cryptonic" />
+    <!-- End of Cryptonic SEO | OG Tags -->
+
+    <!-- BootStrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <!-- End of BootStrap 5 -->
+    <!-- Bootstrap Icons CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.10.5/font/bootstrap-icons.min.css">
+    <!-- End of Bootstrap Icons CDN -->
+    <!-- Style Folder -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <!-- End of Style Folder --> 
+
+    <!-- Jquery using it to remove one image from News card any more things --> 
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <!-- End of Jquery --> 
+
+    <!-- Google tag (gtag.js) -->
+
+    {% if not debug %}
+      <!-- Google Analytics (only shown in production) -->
+      <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXX"></script>
+      <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-XXXXXXX');
+      </script>
+    {% endif %}
+
+    <!-- END OF Google tag (gtag.js) -->
+
+    <!-- HTMX for Email form and Article list render-->
+    <script src="https://unpkg.com/htmx.org@2.0.2" integrity="sha384-Y7hw+L/jvKeWIRRkqWYfPcvVxHzVzn5REgzbawhxAuQGwX1XWe70vji+VSeHOThJ" crossorigin="anonymous"></script>
+
+
+
+    <link rel="stylesheet" href="{% static 'css/components/social-bar.css' %}">
+    <link rel="stylesheet" href="{% static 'css/banners/commercials/banners.css' %}">
+
+
+  </head>
+
+  <style>
+    /* Light Theme (Default) */
+      /* Snow */
+      /* background-color:#fafafa;  */
+      /* Frost */
+      /* background-color:#ededed; */
+      /* Platinum */
+      /* background-color:#f2f2f2;  */
+      :root {
+          --bs-body-bg: #fafafa;
+          --bs-body-color: black;
+          --author-card-bg: #e8e5e5;
+          --a-color:#011627;
+          --h-title-color:#011627;
+      }
+
+      /* Dark Theme */
+      [data-bs-theme="dark"] {
+        /* Good BG color if needed #141414; */
+          --bs-body-bg: #151717;
+          --bs-body-color: white;
+          --author-card-bg: #595858;
+          --a-color:rgb(245, 240, 240);
+          --h-title-color:white;
+      }
+      h1, h2, h3, h4, h5, h6 {
+        color: var(--h-title-color);
+      }
+      a {
+        color: var(--a-color);
+      }
+
+      
+  </style>
+
+
+  <body>
+    {% include "coming_soon_block.html" %}
+    {% include 'components/navbars/navbar.html' %}
+
+    {% include 'components/commercial/banner1200x100.html' %}
+    <!-- {% include 'components/commercial/banner1200x100.html' %} -->
+
+    
+    <main class="">
+      {% block content_wrapper %}
+        
+		  {% endblock %}
+    </main>
+ 
+    {% include 'components/commercial/footer-banner.html' %}
+    {% include 'components/sections/footer.html' %}
+    {% include 'components/cookieContainer.html' %}
+  </body>
+  {% include 'components/ckeditor_js/replace-figure-tag.html' %}
+  <script src="https://cdn.ckeditor.com/ckeditor5/41.4.2/classic/ckeditor.js"></script>
+  <script src="{% static 'js/cookieContainer/cookieContainer.js' %}"></script>
+  <script src="{% static 'js/cookieContainer/timeConverter.js' %}"></script>
+
+
+
+</html>

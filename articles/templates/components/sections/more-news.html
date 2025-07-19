@@ -1,0 +1,41 @@
+<div class="container my-5">
+
+    <div class="row align-items-center">
+        <!-- Green Block and Title -->
+        <div class="col-auto d-flex align-items-center">
+            <!-- <div style="width: 10px;
+                    height: 20px;
+                    background-color: #0f0; /* Green */
+                    margin-right: 8px;">
+            </div> -->
+            <h3 style="font-style: italic;
+                    font-weight: bold;
+                    margin: 0;
+                    font-size: 1.2rem;">More news
+            </h3>
+        </div>
+
+        <!-- Horizontal Line (Flexible to Fill Space) -->
+        <div class="col mt-1">
+            <hr style="
+                border-top: 1px solid #555; /* Line color */
+                margin: 0; /* Removes extra space */">
+        </div>
+
+        <!-- "View All" Link on the Right -->
+        <div class="col-auto">
+
+            <a href="https://getbootstrap.com/docs/5.2/layout/gutters/#row-columns-gutters" style="text-decoration: none;
+                    font-weight: bold;
+                    font-size: 1rem;
+                    margin:0;
+                    color: white;" onmouseover="this.style.color='orange';" onmouseout="this.style.color='white';">
+                View All
+            </a>
+        </div>
+    </div>
+    <!-- Main Right is Content List, Left sidebar hold Token price -->
+    {% include 'components/right-content-container.html' with right_container=news_articles %}
+
+</div>
+

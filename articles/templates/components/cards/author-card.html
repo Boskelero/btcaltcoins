@@ -1,0 +1,45 @@
+{% load static %}
+<div class="mt-5 p-4" style="max-width:650px;">
+  <div class="d-flex flex-column flex-md-row align-items-start gap-4">
+
+    <!-- Author Image -->
+    {% if author.profile_image %}
+    <img src="{{ author.profile_image.url }}" alt="{{ author.name }}" class="img-fluid rounded-4"
+      style="max-width: 100px;" loading="lazy" />
+    {% endif %}
+
+    <!-- Author Info + Social Icons -->
+    <div class="flex-grow-1">
+      <!-- Name + Bio -->
+      <p class="mb-1" style="font-style: italic; font-size: 0.9rem;">
+        <!-- <strong>Author:</strong> {{ author.name }} -->
+      </p>
+      <p class="mb-2 small">{{ author.bio }}</p>
+
+      <!-- Author Social Icons -->
+      <div class="d-flex gap-2 mt-2 flex-wrap">
+        {% if author.x %}
+        <a href="{{ author.x }}" target="_blank" rel="nofollow" class="social-icon rounded">
+          <img src="{% static 'images/icons/x.svg' %}" alt="Author X / Twitter" width="24" height="24" loading="lazy">
+        </a>
+        {% endif %}
+        {% if author.telegram %}
+        <a href="{{ author.telegram }}" target="_blank" rel="nofollow" class="social-icon rounded">
+          <img src="{% static 'images/icons/tg.svg' %}" alt="Author Telegram" width="24" height="24" loading="lazy">
+        </a>
+        {% endif %}
+        {% if author.linkedin %}
+        <a href="{{ author.linkedin }}" target="_blank" rel="nofollow" class="social-icon rounded">
+          <img src="{% static 'images/icons/in.svg' %}" alt="Author LinkedIn" width="24" height="24" loading="lazy">
+        </a>
+        {% endif %}
+        {% if author.email %}
+        <a href="mailto:{{ author.email }}" rel="nofollow" class="social-icon rounded">
+          <img src="{% static 'images/icons/email.svg' %}" alt="Author Email" width="24" height="24" loading="lazy">
+        </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+

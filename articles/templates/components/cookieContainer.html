@@ -1,0 +1,147 @@
+<div id="cookie_container" class="cookie-container" style="display:none;">
+    <div class="cookie-content d-flex flex-column flex-md-row justify-content-between align-items-center p-3">
+        <div class="text-start text-white" style="max-width: 400px;">
+            <strong class="d-block mb-1">Cookie Terms 🍪</strong>
+            <small>This website uses cookies to ensure you get the best experience on our website.<br>
+
+
+                <div class="mt-md-0 d-flex justify-content-between gap-2">
+
+                    <div class="my-2"> Enjoy your stay! <a href="/privacy-policy" class="text-warning">Learn more</a>.
+                    </div>
+
+                    <div class="">
+                        <button class="btn btn-outline-light btn-sm mx-2" id="declineCookies">Decline</button>
+                        <button class="btn btn-orange btn-sm mx-2" id="acceptCookies">Accept</button>
+                    </div>
+
+                </div>
+
+        </div>
+    </div>
+    <style>
+        .cookie-container {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            z-index: 9999;
+            background: #1a1a1a;
+            color: white;
+            border-radius: 12px;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.35);
+            max-width: 420px;
+        }
+
+        .cookie-content a {
+            text-decoration: underline;
+            color: #e2652b;
+        }
+
+        .btn-orange {
+            background-color: #e2652b;
+            border-color: #e2652b;
+            color: white;
+        }
+
+        .btn-orange:hover {
+            background-color: #d15826;
+            border-color: #d15826;
+            color: black;
+        }
+
+        .btn-outline-light:hover {
+            background-color: #444;
+            color: white;
+        }
+    </style>
+
+
+
+    <script>
+        (function () {
+            /* ───────────────── CONFIG ───────────────── */
+            const KEY = "Cryptonic-cookie"; // storage key
+            const BANNER_DURATION_H = 12;                 // hours to re-appear
+            const COUNTDOWN_INTERVAL = 1_000;              // update every second
+
+            /* ───────────── utility helpers ──────────── */
+            const supportsLS = (() => {
+                try { localStorage.setItem("t", "t"); localStorage.removeItem("t"); return true; }
+                catch { return false; }
+            })();
+
+            function storeUntil(key, timestamp) {
+                if (supportsLS) {
+                    localStorage.setItem(key, timestamp.toString());
+                } else {
+                    document.cookie = `${key}=1; expires=${new Date(timestamp).toUTCString()}; path=/`;
+                }
+            }
+
+            function getExpiry(key) {
+                if (supportsLS) {
+                    const v = localStorage.getItem(key);
+                    return v ? parseInt(v, 10) : null;
+                }
+                const match = document.cookie.match(new RegExp(`${key}=1;?`));
+                return match ? Infinity : null;              // “Infinity” = not expired yet
+            }
+
+            function isExpired(key) {
+                const exp = getExpiry(key);
+                return exp === null       // never set
+                    || exp === Infinity   // cookie fallback still valid
+                    ? true                // needs to show
+                    : Date.now() > exp;   // expired
+            }
+
+            /* ───────────── main logic ──────────────── */
+            document.addEventListener("DOMContentLoaded", () => {
+                const banner = document.getElementById("cookie_container");
+                const btnYes = document.getElementById("acceptCookies");
+                const btnNo = document.getElementById("declineCookies");
+                const countdown = document.getElementById("cookieCountdown");
+
+                if (!banner || !btnYes || !btnNo) return;
+
+                if (isExpired(KEY)) {
+                    banner.style.display = "block";
+
+                    // start live countdown once hidden
+                    const hideAndStore = () => {
+                        const expiry = Date.now() + BANNER_DURATION_H * 60 * 60 * 1000;
+                        storeUntil(KEY, expiry);
+                        banner.style.display = "none";
+                    };
+
+                    btnYes.onclick = hideAndStore;
+                    btnNo.onclick = hideAndStore;
+
+                } else {
+                    /* -- already dismissed, optionally show time left in console -- */
+                    const timeLeftMs = getExpiry(KEY) - Date.now();
+                    if (timeLeftMs > 0) {
+                        console.info(
+                            `Cookie banner will re-appear in ${Math.ceil(timeLeftMs / 3.6e6)} hours`
+                        );
+                    }
+                }
+
+                /* Live countdown while banner remains visible */
+                if (banner.style.display === "block") {
+                    countdown.style.display = "block";
+                    const updateCountdown = () => {
+                        const end = Date.now() + BANNER_DURATION_H * 60 * 60 * 1000;
+                        const diff = end - Date.now();
+                        const hrs = String(Math.floor(diff / 3.6e6)).padStart(2, "0");
+                        const min = String(Math.floor(diff / 6e4) % 60).padStart(2, "0");
+                        const sec = String(Math.floor(diff / 1e3) % 60).padStart(2, "0");
+                        countdown.textContent = `This message will disappear for ${hrs}:${min}:${sec}`;
+                    };
+                    updateCountdown();
+                    setInterval(updateCountdown, COUNTDOWN_INTERVAL);
+                }
+            });
+        })();
+    </script>

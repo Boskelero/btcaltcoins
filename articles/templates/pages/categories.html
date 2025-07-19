@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block generic_html_tags %}
+<title>Categories</title>
+<meta name="description"
+    content="Stay updated with the latest news and developments in Blockchain, Metaverse, NFT, GameFi, and more.">
+<link rel="canonical" href="https://www.Cryptonic/categories/" />
+<meta property="og:title" content="" />
+<meta property="og:description" content="" />
+<meta property="og:url" content="https://www.Cryptonic/categories/" />
+<meta name="twitter:card" content="twitter:card">
+<meta name="twitter:site" content="@Cryptonic" />
+<meta name="twitter:title" content="Latest Blockchain, Metaverse, NFT, and GameFi News and Updates">
+<meta name="twitter:description"
+    content="Stay updated with the latest news and developments in Blockchain, Metaverse, NFT, GameFi, and more.">
+<meta name="twitter:image" content="{% static 'images/logo/cryptonic-news-logo.svg' %}">
+<meta name="twitter:creator" content="@Cryptonic">
+{% endblock %}
+
+{% block content_wrapper %}
+<div class="container">
+
+    <!-- Header -->
+    <div class="my-4 p-2 badge bg-warning text-dark text-decoration-none opacity-75" style="min-width:50px;">
+        <b style="font-size:1.2rem;">Categories</b>
+    </div>
+
+    <!-- 🔍 Simple Search -->
+    <div class="mb-4">
+        <input type="text" id="category-search" class="form-control bg-dark text-white border border-warning w-75"
+            placeholder="Search categories...">
+    </div>
+
+    <!-- Grid -->
+    <div class="row gx-4 gy-4">
+
+        <!-- Left: Categories -->
+        <div class="col-12 col-lg-8">
+            <div class="row g-3 justify-content-around" id="category-list">
+
+                {% for category in categories %}
+                <div class="col-6 col-md-4 col-lg-3 category-card">
+                    <a href="{% url 'category' categoryValue=category.slug %}"
+                        class="d-block w-100 text-decoration-none text-center fw-bold fst-italic opacity-80 border rounded-5 p-3 neon-green-hover category-name">
+                        {{ category.name }}
+                    </a>
+                </div>
+                {% endfor %}
+
+            </div>
+        </div>
+
+        <!-- Right: Sidebar -->
+        <div class="col-12 col-lg-4">
+            <div class="sticky-top" style="top:120px;">
+                {% include "components/commercial/banner350x350.html" %}
+                <div class="mt-4">
+                    {% include "components/email-subscribers.html" %}
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- 🔍 Search Script -->
+<script>
+    const searchInput = document.getElementById("category-search");
+    const cards = document.querySelectorAll(".category-card");
+
+    searchInput.addEventListener("input", () => {
+        const searchTerm = searchInput.value.trim().toLowerCase();
+
+        cards.forEach(card => {
+            const link = card.querySelector("a");
+            const name = link.innerText.toLowerCase();
+
+            if (!searchTerm) {
+                card.style.display = "block";
+                link.classList.remove("glow-match");
+            } else if (name.includes(searchTerm)) {
+                card.style.display = "block";
+                link.classList.add("glow-match");
+            } else {
+                card.style.display = "none";
+                link.classList.remove("glow-match");
+            }
+        });
+    });
+</script>
+
+<!-- Glow Style -->
+<style>
+    .glow-match {
+        border: 2px solid #18f37f !important;
+        box-shadow: 0 0 10px #18f37f;
+    }
+</style>
+{% endblock %}

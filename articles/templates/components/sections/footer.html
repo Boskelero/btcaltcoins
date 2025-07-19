@@ -1,0 +1,134 @@
+{% load static %}
+
+<footer class="mt-4 p-4" style="background-color:#111;">
+    <div class="container">
+        <div class="row gy-4">
+
+            {# 1 ▸ LOGO — centred on mobile, left on ≥ lg #}
+            <div class="col-12 text-center text-lg-start order-1">
+                <a href="/">
+                    <img src="{% static 'images/logo/Cryptonic-logo-300x40.svg' %}" class="img-fluid" alt="Cryptonic" loading="lazy">
+                </a>
+            </div>
+
+            {# 2 ▸ ABOUT + DISCLAIMER (same order on all sizes) #}
+            <div class="col-12 col-lg-6 order-2 text-secondary">
+
+                <p class="small opacity-90">
+                    <strong>Cryptonic</strong> is your go-to source for all things crypto — from Bitcoin and NFTs to
+                    DeFi and beyond.
+                    We provide quality content to educate and inform, not to give financial advice.
+                </p>
+
+                {# ——— MOBILE ACCORDION (hidden on lg) ——— #}
+                <div class="d-lg-none mb-3">
+
+                    <div class="accordion accordion-flush" id="footerAcc">
+
+                        {# Quick Links #}
+                        <div class="accordion-item bg-transparent border-bottom">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed bg-transparent px-0 text-light" type="button"
+                                    data-bs-toggle="collapse" data-bs-target="#acc-quick">QUICK&nbsp;LINKS</button>
+                            </h2>
+                            <div id="acc-quick" class="accordion-collapse collapse" data-bs-parent="#footerAcc">
+                                <ul class="list-unstyled small ps-3 mb-3">
+                                    <li><a href="/" class="text-secondary text-decoration-none">Bitcoin</a></li>
+                                    <li><a href="/" class="text-secondary text-decoration-none">Altcoins</a></li>
+                                    <li><a href="/" class="text-secondary text-decoration-none">Metaverse</a></li>
+                                    <li><a href="/" class="text-secondary text-decoration-none">DeFi</a></li>
+                                    <li><a href="/" class="text-secondary text-decoration-none">Web3</a></li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        {# Company #}
+                        <div class="accordion-item bg-transparent border-bottom">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed bg-transparent px-0 text-light" type="button"
+                                    data-bs-toggle="collapse" data-bs-target="#acc-company">COMPANY</button>
+                            </h2>
+                            <div id="acc-company" class="accordion-collapse collapse" data-bs-parent="#footerAcc">
+                                <ul class="list-unstyled small ps-3 mb-3">
+                                    <li><a href="/" class="text-secondary text-decoration-none">About&nbsp;Us</a></li>
+                                    <li><a href="mailto:contact@cryptonic"
+                                            class="text-secondary text-decoration-none">Contact</a></li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        {# Social #}
+                        <div class="accordion-item bg-transparent border-bottom">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed bg-transparent px-0 text-light" type="button"
+                                    data-bs-toggle="collapse" data-bs-target="#acc-social">SOCIAL</button>
+                            </h2>
+                            <div id="acc-social" class="accordion-collapse collapse" data-bs-parent="#footerAcc">
+                                <ul class="list-unstyled small ps-3 mb-3">
+                                    <li><a href="https://x.com/cryptonic" target="_blank" rel="nofollow"
+                                            class="text-secondary text-decoration-none">Twitter</a></li>
+                                    <li><a href="https://t.me/cryptonic" target="_blank" rel="nofollow"
+                                            class="text-secondary text-decoration-none">Telegram</a></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    {# icon strip (mobile only) #}
+                    <div class="my-3 d-flex justify-content-center">
+                        {% include 'components/navbars/social-bar.html' %}
+                    </div>
+                </div>
+
+                {# — Disclaimer & legal links (shown everywhere) — #}
+                <small class="d-block" style="font-size:0.8rem;">
+                    <b class="text-danger">Disclaimer:</b>
+                    The content on Cryptonic is for educational purposes only and does not constitute investment advice.
+                    Crypto investments are highly risky — do your own research.
+                </small>
+
+                <div class="mt-3">
+                    <a href="/terms-and-conditions" class="me-3 text-decoration-none text-secondary small">Terms</a>
+                    <a href="/privacy-policy" class="me-3 text-decoration-none text-secondary small">Privacy</a>
+                    <a href="/editorial-policy" class="text-decoration-none text-secondary small">Editorial</a>
+                </div>
+            </div>
+
+            {# 3 ▸ DESKTOP 3-COLUMN LINKS (hidden on mobile) #}
+            <div class="col-12 col-lg-6 order-lg-3 d-none d-lg-block">
+                <div class="row">
+                    <div class="col-4">
+                        <h6 class="text-light">Quick&nbsp;Links</h6>
+                        <ul class="list-unstyled small">
+                            <li><a href="/" class="text-secondary text-decoration-none">Bitcoin</a></li>
+                            <li><a href="/" class="text-secondary text-decoration-none">Altcoins</a></li>
+                            <li><a href="/" class="text-secondary text-decoration-none">Metaverse</a></li>
+                            <li><a href="/" class="text-secondary text-decoration-none">DeFi</a></li>
+                            <li><a href="/" class="text-secondary text-decoration-none">Web3</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="col-4">
+                        <h6 class="text-light">Company</h6>
+                        <ul class="list-unstyled small">
+                            <li><a href="/" class="text-secondary text-decoration-none">About&nbsp;Us</a></li>
+                            <li><a href="mailto:contact@cryptonic"
+                                    class="text-secondary text-decoration-none">Contact</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="col-4">
+                        <h6 class="text-light">Social</h6>
+                        <ul class="list-unstyled small">
+                            <li><a href="https://x.com/cryptonic" target="_blank" rel="nofollow"
+                                    class="text-secondary text-decoration-none">Twitter</a></li>
+                            <li><a href="https://t.me/cryptonic" target="_blank" rel="nofollow"
+                                    class="text-secondary text-decoration-none">Telegram</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+        </div> {# /row #}
+    </div>
+</footer>

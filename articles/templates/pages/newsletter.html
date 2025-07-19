@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block generic_html_tags %}
+<title> </title>
+<meta name="description" content="">
+<link rel="canonical" href="https://www.cryptonic.co/article/" />
+
+<!-- Cryptonic SEO | OG Tags -->
+<meta property="og:title" content="" />
+<meta property="og:description" content="" />
+<meta property="og:url" content="https://www.cryptonic.co/article/" />
+
+<meta property="og:image" itemprop="image" content="">
+
+<!-- End of Cryptonic SEO | OG Tags -->
+
+<!-- Cryptonic SEO | Twitter plugins -->
+<meta name="twitter:card" content="twitter:card">
+<!-- <meta name="twitter:card" content="summary_large_image" /> -->
+<meta name="twitter:site" content="@cryptonic.co" />
+<meta name="twitter:title" content="">
+<meta name="twitter:description" content="">
+
+<meta name="twitter:image" content="https://www.cryptonic.co/">
+
+<meta name="twitter:creator" content="@cryptonic.co">
+<!-- End of Cryptonic SEO | Twitter plugins -->
+
+{% endblock %}
+{% block content_wrapper %}
+
+</br>
+<div class="my-5 d-flex justify-content-center">
+
+    {% include 'components/email-subscribers.html' %}
+
+</div>
+</br>
+{# ── C ▸ “More to read” section (full-width) ──────────────── #}
+<div class="my-5 container">
+    <div class="row g-4">
+        {% for a in altcoins %}
+        {% include "components/cards/simple-article-card-square.html" with article=a col_class="col-6 col-lg-3" %}
+        {% endfor %}
+    </div>
+</div>
+
+
+
+{% endblock %}

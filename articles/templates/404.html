@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block generic_html_tags %}
+
+<title> cryptonic.co |  </title>
+<meta name="description" content="See if you can find your crypto article | cryptonic.co">
+<link rel="canonical" href="" />
+
+<!-- cryptonic SEO | OG Tags -->
+<meta property="og:title" content="cryptonic.co | Search articles" />
+<meta property="og:description" content="See if you can find your crypto article | cryptonic.co" />
+<meta property="og:url" content="" />
+<meta property="og:image" itemprop="image" content="{% static 'images/logo/Cryptonic-logo-300x40.svg' %}">
+<!-- End of cryptonic SEO | OG Tags -->
+ 
+{% endblock %}
+{% block content_wrapper %}
+
+<div class="container d-flex flex-column align-items-center p-4">
+
+    <div class="error-container">
+        <div class="error-code">404</div>
+        <div class="error-message">Oops! The page you are looking for does not exist.</div>
+        <p class="text-muted">It might have been moved, deleted, or you just mistyped the URL.</p>
+        <a href="/" class="btn btn-outline-success ">Go Back Home</a>
+    </div>
+    <style>
+        .error-container {
+            max-width: 600px;
+            text-align: center;
+        }
+
+        .error-code {
+            font-size: 6rem;
+            font-weight: bold;
+            color: #15c92d;
+        }
+
+        .error-message {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        a.btn {
+            margin-top: 1rem;
+        }
+    </style>
+</div>
+
+
+{% endblock %}
+

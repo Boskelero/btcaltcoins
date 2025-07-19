@@ -1,0 +1,33 @@
+<script>
+    document.querySelectorAll('oembed[url]').forEach(element => {
+        const url = element.getAttribute('url');
+        let iframe = document.createElement('iframe');
+        iframe.className = 'my-frame mx-auto d-block';
+        if (url.includes('youtube.com') || url.includes('youtu.be')) {
+            const videoId = url.split('v=')[1]?.split('&')[0] || url.split('.be/')[1];
+            iframe.src = `https://www.youtube.com/embed/${videoId}`;
+            iframe.width = '560';
+            iframe.height = '315';
+            iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+            iframe.allowFullscreen = true;
+        } else if (url.includes('twitter.com')) {
+            // Handling Twitter embedding using iframe is not straightforward; you might need to use Twitter's embed code
+            iframe = document.createElement('blockquote');
+            iframe.className = 'twitter-tweet';
+            iframe.innerHTML = `<a href="${url}"></a>`;
+            // Load Twitter's widgets.js script to render the tweet
+            const script = document.createElement('script');
+            script.setAttribute('src', 'https://platform.twitter.com/widgets.js');
+            document.body.appendChild(script);
+        }
+        const figure = element.parentElement;
+        figure.innerHTML = '';
+        figure.appendChild(iframe);
+    });
+</script>
+   <style>
+    .twitter-tweet {
+        margin-left: auto;
+        margin-right: auto;
+    }
+</style>

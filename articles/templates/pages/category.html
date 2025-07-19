@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block generic_html_tags %}
+<title> {{category.name}} & Insights | Cryptonic.co </title>
+<meta name="description"
+    content="Get the most recent insights and news on {{category.name}} from Cryptonic.co | Keep up with the latest developments and trends in this category.">
+<link rel="canonical" href="https://www.Cryptonic.co/categories/{{category.slug}}" />
+
+<!-- Cryptonic SEO | OG Tags -->
+<meta property="og:title" content="{{category.meta_title}}" />
+<meta property="og:description" content="{{category.meta_description}}" />
+<meta property="og:url" content="https://www.Cryptonic.co/categories/{{category.slug}}" />
+{% if article.cover_image %}
+<meta property="og:image" itemprop="image" content="{{article.cover_image.url}}">
+{% endif %}
+<!-- End of Cryptonic SEO | OG Tags -->
+
+<!-- Cryptonic SEO | Twitter plugins -->
+<meta name="twitter:card" content="twitter:card">
+<!-- <meta name="twitter:card" content="summary_large_image" /> -->
+<meta name="twitter:site" content="@Cryptonic.co" />
+<meta name="twitter:title" content="{{category.meta_title}}">
+<meta name="twitter:description" content="{{category.meta_description}}">
+<meta name="twitter:image" content="{% static 'images/logo/Cryptonic-logo-300x40.svg' %}">
+<meta name="twitter:creator" content="@Cryptonic">
+<!-- End of Cryptonic SEO | Twitter plugins -->
+
+{% endblock %}
+
+{% block content_wrapper %}
+<div class="container">
+
+    <div 
+        class="my-4 badge bg-warning text-dark text-decoration-none opacity-75" style="min-width:50px;">
+        <b style="font-size:1.2rem;">{{ category.name }}</b>
+    </div>
+
+    <!-- First 4 Cards -->
+    <div class="row g-4 mb-4">
+        {% for article in first_articles %}
+        {% include 'components/cards/simple-article-card-square.html' with article=article col_class="col-6 col-lg-3" %}
+        {% endfor %}
+    </div>
+
+    <!-- Div wrapper main content and sidebar -->
+    <div class="container mt-3">
+        <div class="row gx-4">
+
+            <!-- Main Content Column -->
+            <div class="col-12 col-lg-8">
+                <!-- HTMX Load More Container -->
+                <div id="article-list-container">
+                    {% include 'cotton/article_list.html' %}
+                </div>
+            </div>
+
+            <!-- Sidebar Column -->
+            <div class="col-12 col-lg-4">
+                <div class="sticky-top" style="top:120px;">
+
+                    {% include 'components/commercial/banner350x350.html' %}
+
+                    <div class="mt-4">
+                        {% include 'components/email-subscribers.html' %}
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}
+

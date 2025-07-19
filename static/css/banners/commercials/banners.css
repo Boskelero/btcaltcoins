@@ -1,0 +1,30 @@
+/* Using in Banner 300 x 250px on Sidebars */
+.footer-banner-commercial{
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    height:90px;
+    border-radius:5px 5px 0 0; /*  Border only on top both sides */
+    background-color: rgba(232, 229, 229, 0.8); /* RGBA color with 50% opacity */
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 9000;
+}
+
+.close-button-commercial {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: #011627;
+}
+
+
+/* Using in Banner 300 x 250px on Sidebars */
+.banner-box {
+    box-shadow: 0 1px 20px 0 rgba(0, 0, 0, 0.1);
+}
+
+.object-fit-cover {
+    object-fit: cover;
+}

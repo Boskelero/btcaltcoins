@@ -1,0 +1,37 @@
+<!-- Article Card -->
+<div class="article-card rounded-3 overflow-hidden my-2">
+  <div class="d-flex flex-column flex-md-row">
+
+    <!-- Text -->
+    <div class="p-3 d-flex flex-column justify-content-between flex-grow-1">
+      <!-- Title -->
+      <a href="{% url 'article_page' slug=article.slug %}" class="text-decoration-none fw-bold h5 mb-2 d-block">
+        {{ article.title }}
+      </a>
+
+      <!-- Preview -->
+      <p class="mb-3 small text-secondary ">{{ article.get_preview }}</p>
+
+      <!-- Meta Info -->
+      <div class="d-flex flex-wrap align-items-center small text-muted">
+        {% if article.categories.all %}
+        <span class="me-2 text-uppercase fw-bold text-primary">
+          {{ article.categories.all.0.name }}
+        </span>
+        {% endif %}
+        {% if article.categories.all|length > 1 %}
+        <span class="me-2 text-uppercase fw-bold text-info">
+          {{ article.categories.all.1.name }}
+        </span>
+        {% endif %}
+        <span class="me-2">|</span>
+        <span class="me-2 convert-time-hours" data-time="{{ article.publish_at|date:'c' }}"></span>
+        <span class="me-2">|</span>
+        <span> by <span class="text-success">{{ article.author.name }}</span></span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+

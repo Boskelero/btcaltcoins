@@ -1,0 +1,80 @@
+
+/*Scrollbar styling*/
+body::-webkit-scrollbar {
+    width: 1em;
+}
+body::-webkit-scrollbar-track {
+    box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.3);
+    background-color:#111212;
+}
+body::-webkit-scrollbar-thumb {
+    background-color:#3B3B42;
+    border-radius:10px;
+    opacity:0.1;
+}
+
+
+
+
+/* Important for Social icons to change color with Dark Theme or Light Theme */
+/* Light Theme: tint white SVGs to dark gray */
+:root[data-bs-theme="light"] .social-icon img {
+  filter: invert(12%) sepia(6%) saturate(13%) hue-rotate(327deg) brightness(50%) contrast(50%);
+}
+
+/* Dark Theme: no filter (original white icon works on dark bg) */
+:root[data-bs-theme="dark"] .social-icon img {
+  filter: none;
+}
+
+/* END Important for Social icons to change color with Dark Theme or Light Theme */
+
+
+a{
+    text-decoration:none;
+}
+
+a:hover {
+    color: #505050b9 !important;
+   
+}
+
+/* Using on Categories page */
+.neon-green-hover:hover{
+    border-color: #00ff8b !important;
+    box-shadow: 0 0 10px 2px rgba(0, 255, 139, 0.4);
+
+}
+
+/* using them on cards */
+.image-container {
+    width:100%; 
+    overflow: hidden; 
+    border-top-left-radius:10px;
+    border-top-right-radius:10px;
+}
+/* For images to zoom in */
+.zoom-image {
+    transition: transform 0.3s ease-in-out; /* Smooth transition */
+    border-top-left-radius:6px;
+    border-top-right-radius:6px;
+}
+
+.zoom-image:hover {
+    transform: scale(1.08); /* Zoom in by 20% */
+}
+
+#button-loader-spinner{
+    /* opacity:0; */
+    display:none;
+  }
+#button-loader-spinner.htmx-request{
+    /* opacity:1; */
+    display:block;
+}
+
+
+
+
+
+

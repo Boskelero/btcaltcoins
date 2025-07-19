@@ -1,0 +1,30 @@
+{% load static %}
+<div class="col-6 col-md-4 d-flex justify-content-center">
+    <div style="width: 320px; position: relative;">
+        <!-- Link wrapper -->
+        <a href="{% url 'article_page' slug=article.slug %}" class="text-decoration-none d-block">
+
+            <!-- Image container -->
+            <div class="image-container">
+                {% if article.cover_image %}
+                <img class="img-fluid zoom-image" src="{{ article.cover_image.url }}" alt="{{ article.title }}"
+                    style="width:100%; height:170px;" loading="lazy">
+                {% else %}
+                <img class="img-fluid zoom-image" src="{% static 'images/logo/if-no-image-this-is-base.png' %}"
+                    alt="{{ article.title }}" style="width:100%; height:170px;" loading="lazy">
+                {% endif %}
+            </div>
+        </a>
+        <!-- Text -->
+        <div class="pt-2">
+            <h6 class="fw-bold ">
+                 <a href="{% url 'article_page' slug=article.slug %}">{{ article.title }}</a>
+            </h6>
+            <small class="text-muted">
+                <small class="text-info">By {{ article.author.name }}</small>
+                <span class="convert-time-hours" data-time="{{ article.publish_at|date:'c' }}"></span> |
+                <span class="text-success">Altcoins</span>
+            </small>
+        </div>
+    </div>
+</div>

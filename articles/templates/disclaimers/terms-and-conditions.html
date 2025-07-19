@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block generic_html_tags %}
+<meta name="robots" content="noindex, nofollow">
+<title>Cryptonic | Terms and Conditions</title>
+<meta name="description" content="Terms and Conditions">
+<link rel="canonical" href="https://www.Cryptonic/terms-and-conditions" />
+
+<!-- Cryptonic SEO | OG Tags -->
+<meta property="og:title" content="Cryptonic | Terms and Conditions" />
+<meta property="og:url" content="https://www.Cryptonic/terms-and-conditions" />
+<meta property="og:image" itemprop="image" content="{% static 'images/logo/Cryptonic-logo-300x40.svg' %}">
+<!-- End of Cryptonic SEO | OG Tags -->
+
+{% endblock %}
+
+{% block content_wrapper %}
+
+
+<div class="container mt-3">
+    <div class="row gx-4 gy-4">
+
+        {# ── Main list column ────────────────────────────────── #}
+        <div class="col-12 col-lg-8">
+            <div class="d-flex flex-column align-items-center p-3">
+                <div class="w-100">
+                    <h2>Terms and Conditions</h2>
+                    <p>
+                        Cryptonic is committed to ensuring that the information provided on the pages hosted by
+                        Cryptonic
+                        is accurate and up-to-date. However, we cannot accept liability for the content of external
+                        websites linked to
+                        Cryptonic Third-party content is managed at the user's own risk.
+                    </p>
+                    <p>
+                        Cryptonic.news cannot be held liable for any inconvenience or loss caused by the material
+                        contained on this
+                        site. Please note: Despite the nature of the various materials produced and hosted on this
+                        website,
+                        Cryptonic.news does not endorse or promote any of the crypto projects mentioned here, and
+                        the opinions
+                        expressed by the authors and contributors are their own. These opinions should not be considered
+                        as financial
+                        advice. If you need financial advice, Cryptonic strongly recommends consulting with a
+                        qualified industry
+                        professional.
+                    </p>
+                    All materials on this site are provided for informational purposes only. None of the content should
+                    be
+                    considered as investment advice.
+                    <p>
+                        By using Cryptonic, you acknowledge and agree to the policies outlined in these "Terms
+                        and Conditions
+                        of Service."
+                    </p>
+                    <p>
+                        In particular, you agree to hold Cryptonic, its affiliates, directors, officers,
+                        third-party service
+                        providers, agents, and employees harmless and protect them against any costs, claims, losses,
+                        damages, expenses,
+                        or any other liabilities, including those arising out of or related to your access to or use of
+                        Cryptonic,
+                        attorneys' fees, or costs, your violation of the rights of any third party, or this user
+                        agreement.
+                    </p>
+                    <p>
+                        We will not be responsible for any consequential, special, indirect, reliance, incidental,
+                        punitive, or
+                        exemplary loss or damages, whether in contract, tort, or any other legal theory, arising out of
+                        or in any way
+                        connected with this agreement or your use of or attempt to use Cryptonic, including, but
+                        not limited to,
+                        damages for profits, use, or data. This limitation on liability will apply even if we have been
+                        advised of the
+                        possibility of such damages. Some states do not allow the exclusion of implied warranties or the
+                        limitation or
+                        exclusion of liability for incidental or consequential damages, so the above exclusions may not
+                        apply to you.
+                        You may have other rights which vary from state to state.
+                    </p>
+                    <p>
+                        You agree to release us, our third-party service providers, affiliates, and each related
+                        director, agent,
+                        employee, and officer from any demands, claims, and losses of any kind, whether known or
+                        unknown, arising out of
+                        or in any way connected to your use of Cryptonic.
+                    </p>
+                    <p>
+                        If you have further questions, you can send us an email at contact@Cryptonic
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        {# ── Sidebar column ─────────────────────────────────── #}
+        <div class="col-12 col-lg-4">
+            <div class="sticky-top" style="top:120px;">
+
+                {% include 'components/commercial/banner350x350.html' %}
+
+                <div class="mt-4">
+                    {% include 'components/email-subscribers.html' %}
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+
+
+{% endblock %}

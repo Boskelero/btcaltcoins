@@ -1,0 +1,204 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block generic_html_tags %}
+
+<title>Cryptonic | Latest Crypto News, Blockchain, Metaverse & NFTs Insights</title>
+<meta name="description"
+    content="Discover the latest in crypto with Cryptonic. From Bitcoin to NFTs and blockchain, get all your crypto news and insights here.">
+<link rel="canonical" href="https://www.Cryptonic.co" />
+
+<!-- Cryptonic SEO | OG Tags -->
+<meta property="og:title" content="Cryptonic | Latest Crypto News, Blockchain, Metaverse & NFTs Insights" />
+<meta property="og:description"
+    content="Discover the latest in crypto with Cryptonic. From Bitcoin to NFTs and blockchain, get all your crypto news and insights here." />
+<meta property="og:url" content="https://www.Cryptonic.co" />
+<meta property="og:image" itemprop="image" content="{% static 'images/logo/Cryptonic-news-logo.svg' %}">
+<!-- End of Cryptonic SEO | OG Tags -->
+
+<!-- Cryptonic SEO | Twitter plugins -->
+<meta name="twitter:card" content="twitter:card">
+<!-- <meta name="twitter:card" content="summary_large_image" /> -->
+<meta name="twitter:site" content="@Cryptonic.co" />
+<meta name="twitter:title" content="Cryptonic | Latest Crypto News, Blockchain, Metaverse & NFTs Insights">
+<meta name="twitter:description"
+    content="Discover the latest in crypto with Cryptonic | From Bitcoin to NFTs and blockchain, get all your crypto news and insights here.">
+<meta name="twitter:image" content="{% static 'images/logo/Cryptonic-news-logo.svg' %}">
+<meta name="twitter:creator" content="@Cryptonic.co">
+<!-- End Cryptonic SEO | Twitter plugin. -->
+
+{% endblock %}
+
+{% block content_wrapper %}
+
+
+{% load token_number_cleaner %}
+
+
+<!-- Add Colors Green and Red -->
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const columns = [3, 4, 5]; // 24h, 7d, 30d column indexes
+
+        columns.forEach(column => {
+            document.querySelectorAll(`tbody tr td:nth-child(${column + 1})`).forEach(td => {
+                if (td.textContent.includes("-")) {
+                    td.style.color = "red";
+                } else {
+                    td.style.color = "#04AA6D";
+                }
+            });
+        });
+    });
+</script>
+
+
+<div class="container tbl-container mt-5 mb-5" style="max-width:1500px;">
+    <div class="container-fluid mt-5" style="max-width:1300px;">
+        <h5>Cryptocurrency Prices by Market Cap</h5>
+        <p>
+            The global cryptocurrency market cap today is ${{global_market.data.values.USD.totalMarketCap|humanize_large_number_marketCap }}.
+        </p>
+        <br>
+        <div class="tbl-fixed table">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Name</th>
+                        <th>Price</th>
+                        <th>24h</th>
+                        <th>7d</th>
+                        <th>30d</th>
+                        <th>Marketcap</th>
+                        <th>Volume(24h)</th>
+                        <!-- <th>Last 7 Days</th> -->
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for currency in tokens_page %}
+                    <tr class="">
+
+                        <td>{{ currency.rank }}</td>
+                        <td class="no-padding-margin">
+                            <div class="d-flex align-items-center" style="max-width:150px;">
+                                <div>
+                                    <img class="token-image" width="32" height="32" src="{{currency.images.60x60}}"
+                                        alt="{{ currency.name }}" loading="lazy">
+                                </div>
+                                <div class="">
+                                    <p>{{ currency.name }}</p>
+                                    <small>{{ currency.symbol }}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>${{ currency.values.USD.price | format_price }}</td>
+                        <td>{{ currency.values.USD.percentChange24h | format_percentage }}</td>
+                        <td>{{ currency.values.USD.percentChange7d | format_percentage }}</td>
+                        <td>{{ currency.values.USD.percentChange30d | format_percentage }}</td>
+                        <td>${{ currency.values.USD.marketCap | humanize_large_number_marketCap }}</td>
+                        <td>${{ currency.values.USD.volume24h | humanize_large_number_marketCap }}</td>
+                        <!-- <td>-- Graph --</td> -->
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="mt-5 p-2">
+            <span class="">
+                {% if tokens_page.has_previous %}
+                <a href="?page=1">&laquo; first</a>
+
+                <a href="?page={{ tokens_page.previous_page_number }}">previous</a>
+                {% endif %}
+
+                <span class="current m-2">
+                    Page {{ tokens_page.number }} of {{ tokens_page.paginator.num_pages }}.
+                </span>
+
+                {% if tokens_page.has_next %}
+                <a href="?page={{ tokens_page.next_page_number }}" class="btn btn-outline-success m-2 text-white">next</a>
+                <a href="?page={{ tokens_page.paginator.num_pages }}" class="btn btn-outline-secondary m-2 text-white">last
+                    &raquo;</a>
+                {% endif %}
+            </span>
+        </div>
+        <br><br> <br><br><br>
+
+    </div>
+</div>
+
+
+<style>
+    .tbl-fixed {
+        overflow-x: auto;
+        height: fit-content;
+        max-height: 70vh;
+    }
+
+    table {
+        min-width: max-content;
+        width: 100%;
+    }
+
+    table th {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        background-color: antiquewhite;
+    }
+
+    td:first-child,
+    th:first-child {
+        position: sticky;
+        left: 0;
+        z-index: 1;
+    }
+
+    td:nth-child(2),
+    th:nth-child(2) {
+        position: sticky;
+        left: 30px;
+        /*  This adjust the gap */
+        z-index: 1;
+    }
+
+    th:first-child,
+    th:nth-child(2) {
+        z-index: 3;
+    }
+
+    .container-fluid {
+        padding-left: 0;
+        padding-right: 0;
+    }
+
+    .tbl-container {
+        width: 100%;
+    }
+
+    /* Remove padding and margin from p and small elements */
+    .no-padding-margin p,
+    .no-padding-margin small {
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    /* Additional adjustments to align items correctly */
+
+    .token-image {
+        margin-right: 10px;
+    }
+
+    @media(max-width:900px) {
+
+        /* Makes the Sticky sidebar on mobile view not transparent */
+        table td {
+            background-color: white;
+        }
+
+        table th {
+            background-color: white;
+        }
+    }
+</style>
+{% endblock %}
