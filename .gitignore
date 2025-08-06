@@ -11,3 +11,9 @@ website/setting.py
 
 *.json
 credentials/
+
+# Virtual env
+.env
+.env/
+env/
+
