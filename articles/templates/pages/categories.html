@@ -28,7 +28,8 @@
 
     <!-- 🔍 Simple Search -->
     <div class="mb-4">
-        <input type="text" id="category-search" class="form-control bg-dark text-white border border-warning w-75"
+        <input type="text" id="category-search" 
+            class="form-control border border-warning w-75 {% if request.session.theme == 'dark' %}bg-dark text-white{% endif %}"
             placeholder="Search categories...">
     </div>
 
@@ -54,7 +55,7 @@
         <!-- Right: Sidebar -->
         <div class="col-12 col-lg-4">
             <div class="sticky-top" style="top:120px;">
-                {% include "components/commercial/banner350x350.html" %}
+                
                 <div class="mt-4">
                     {% include "components/email-subscribers.html" %}
                 </div>

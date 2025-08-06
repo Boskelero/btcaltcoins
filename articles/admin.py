@@ -26,9 +26,6 @@ class ArticleCategoryInline(admin.TabularInline):
 # ────────────────────────────────────────────────────────────────
 #  Author & Category admin
 # ────────────────────────────────────────────────────────────────
-@admin.register(Author)
-class AuthorAdmin(admin.ModelAdmin):
-    list_display = ["user"]
 
 
 @admin.register(Category)

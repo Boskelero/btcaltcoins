@@ -121,7 +121,12 @@
                 <img src="{{ article.cover_image.url }}" alt="{{ article.title }}" class="img-fluid rounded shadow"
                     style="max-height:500px;" loading="lazy">
             </div>
+            {% else %}
+                <img class="img-fluid rounded shadow"
+                     src="{% static 'images/logo/if-no-image-this-is-base.png' %}"
+                     alt="cryptonic" style="max-height:500px;" loading="lazy">
             {% endif %}
+
 
             {# Optional image source #}
             {% if article.image_source_name and article.image_url_source %}

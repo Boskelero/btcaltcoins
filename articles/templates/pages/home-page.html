@@ -36,10 +36,13 @@
 {% include "components/sections/altcoins.html" with altcoins=altcoins %}
 
 <!-- Feature -->
+{% comment %}
 {% include "components/sections/feature.html" %}
+{% endcomment %}
+
 
 <!-- Bitcoin & Finance -->
-{% include "components/sections/finance.html" %}
+{% include "components/sections/finance.html" with finance_articles=finance_articles %}
 
 <!-- More news -->
 {% include "components/sections/more-news.html" with news_articles=news_articles %}

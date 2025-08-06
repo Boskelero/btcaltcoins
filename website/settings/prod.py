@@ -3,6 +3,10 @@ from .base import *
 DEBUG = False
 ALLOWED_HOSTS = ['cryptonic.co', 'www.cryptonic.co']
 
+# 🔐 Google Cloud Storage setup (bucket names set in dev.py / prod.py)
+from google.auth import default
+GS_CREDENTIALS, _ = default()
+
 # Security
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
@@ -25,5 +29,5 @@ DATABASES = {
 }
 
 # Production Google Cloud Storage Images buckets
-GS_MEDIA_BUCKET_NAME = 'cryptonic-images'
-GS_STATIC_BUCKET_NAME = 'cryptonic-static-files'
+GS_MEDIA_BUCKET_NAME = 'cryptonic-media-prod'
+GS_STATIC_BUCKET_NAME = 'cryptonic-static-prod'

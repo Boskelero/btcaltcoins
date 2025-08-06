@@ -61,6 +61,8 @@
 
     <!-- Sidebar -->
     <div class="col-lg-4">
+      {% comment %}
+      <div class="sticky-top" style="top:120px;"> 
       <!-- Title -->
       <h6 class="fw-bold text-uppercase">Features</h6>
       <hr class="border-secondary mb-3">
@@ -88,15 +90,14 @@
       {% endfor %}
 
       <!-- CTA -->
-      <a href="#" class="text-white text-center fw-bold small d-block mt-3" onmouseover="this.style.color='orange'"
-        onmouseout="this.style.color='white'">
+      <a href="{% url 'view_featured' %}" class="text-white text-center fw-bold small d-block mt-3">
         View more
       </a>
-
+       {% endcomment %}
       <!-- Ads + Email -->
       <div class="mt-4 sticky-top" style="top:120px;">
-        {% include 'components/commercial/banner350x350.html' %}
         {% include 'components/email-subscribers.html' %}
+      </div>
       </div>
     </div>
   </div>

@@ -15,6 +15,7 @@ from django.contrib.auth import get_user_model
 from django.urls import reverse
 from django.utils.html import strip_tags
 from django.utils.text import slugify
+from authors.models import Author
 
 User = get_user_model()  # ✅ Now used consistently below
 
@@ -23,26 +24,6 @@ class Item(models.Model):
     name = models.CharField(max_length=200)
     created = models.DateTimeField(auto_now_add=True)
 
-
-class Author(models.Model):
-    user = models.OneToOneField(User, null=True, on_delete=models.CASCADE)
-    profile_image = models.ImageField(upload_to='user-profile-images', null=True, blank=True)
-    name = models.CharField(max_length=50, unique=True)
-    slug = models.SlugField(unique=True)
-    bio = models.TextField(max_length=500, blank=True)
-    x = models.URLField("X Address", blank=True)
-    telegram = models.URLField("Telegram Address", blank=True)
-    linkedin = models.URLField("LinkedIn Address", blank=True)
-    email = models.EmailField("Email Address", max_length=254, blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-
-    def __str__(self):
-        return str(self.user)
-
-    def save(self, *args, **kwargs):
-        if not self.slug:
-            self.slug = slugify(self.name)
-        super().save(*args, **kwargs)
 
 class Category(models.Model):
     slug = models.SlugField(max_length=120, unique=True)
@@ -139,7 +120,6 @@ class Article(models.Model):
 
 
 
-    
 
 class ArticleCategory(models.Model):
     article = models.ForeignKey(Article, on_delete=models.CASCADE)

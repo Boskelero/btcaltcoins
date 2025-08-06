@@ -1,179 +1,95 @@
 <div class="container my-2">
-    <!-- Title place holder -->
-    <div class=" my-2">
+    <!-- Title bar -->
+    <div class="my-2">
         <div class="row align-items-center mt-2">
-            <!-- Green Block and Title -->
             <div class="col-auto d-flex align-items-center">
-                <!-- <div style="width: 10px;
-                    height: 20px;
-                    background-color: rgb(238, 152, 61); /* Green */
-                    margin-right: 8px;">
-                </div> -->
-                <h3 style="font-style: italic;
-                    font-weight: bold;
-                    margin: 0;
-                    font-size: 1.2rem;">Bitcoin & Finance
+                <h3 style="
+                        font-weight: bold;
+                        margin: 0;
+                        font-size: 1.2rem;">
+                    Business & Finance
                 </h3>
             </div>
-
-            <!-- Horizontal Line (Flexible to Fill Space) -->
             <div class="col mt-1">
-                <hr style="
-                    border-top: 1px solid #555; /* Line color */
-                    margin: 0; /* Removes extra space */">
+                <hr style="border-top: 1px solid #555; margin: 0;">
             </div>
-
-            <!-- "View All" Link on the Right -->
             <div class="col-auto">
-                <a href="https://getbootstrap.com/docs/5.2/layout/gutters/#row-columns-gutters" style="text-decoration: none;
+                <a href="/category/business-finance"
+                style="
+                    text-decoration: none;
                     font-weight: bold;
                     font-size: 1rem;
-                    margin:0;
-                    color: white;" onmouseover="this.style.color='orange';" onmouseout="this.style.color='white';">
+                    margin:0;">
                     View All
                 </a>
             </div>
         </div>
     </div>
 
-    <!-- card wrapper -->
+   <!-- Cards Grid -->
     <div class="my-2">
         <div class="container mt-4">
             <div class="row g-3 d-flex">
-                <!-- Column 1 (Always first) -->
-                <div class="col-12 col-lg-4 order-1 d-flex">
-                    <div class="card border-0 shadow w-100">
-                        <div class="ratio ratio-16x9 image-container"> <!-- Maintain Image Aspect Ratio -->
-                            <img src="https://storage.googleapis.com/cryptonic-images-dev/cover-images/user/Screenshot_2025-02-08_at_18.15.58.png"
-                                class="zoom-image card-img-top object-fit-cover" alt="Story Image" loading="lazy">
+                {% for article in finance_articles %}
+                    {% if forloop.counter == 1 %}
+                        <!-- First Large Card -->
+                        <div class="col-12 col-lg-4 order-1 d-flex">
+                            <div class="card border-0 w-100">
+                                <div class="ratio ratio-16x9 image-container">
+                                    <a href="{% url 'article_page' slug=article.slug %}" class="text-decoration-none">
+                                        <img src="{{ article.cover_image.url }}" class="zoom-image card-img-top object-fit-cover" alt="{{ article.title }}" loading="lazy">
+                                    </a>
+                                </div>
+                                <div class="card-body">
+                                    <small class="text-uppercase text-primary">{{ article.category_string }}</small>
+                                    <a href="{% url 'article_page' slug=article.slug %}" class="text-decoration-none">
+                                        <h5 class="card-title fw-bold">{{ article.title }}</h5>
+                                    </a>
+                                </div>
+                            </div>
                         </div>
-                        <div class="card-body">
-                            <small class="text-uppercase text-primary">BRICS, POLICY</small>
-                            <h5 class="card-title fw-bold">De-Dollarization: Two Economic Giants Ditch the Dollar in 90%
-                                of Transactions</h5>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Column 2 (Moves to bottom when width < 1100px) -->
-                <div class="col-12 col-lg-4 order-3 order-lg-2 d-flex">
-                    <div class="card border-0 shadow w-100">
-                        <div class="ratio ratio-16x9 image-container"> <!-- Maintain Image Aspect Ratio -->
-                            <img src="https://lh7-rt.googleusercontent.com/docsz/AD_4nXfi1YhItGJWGtBxu6ateOb2-b8NyjM1LYu6yVsqh8KVGMSbF1WtiyYCxPd1ba2AJ3u8Gkw13f85pWf3IxNxsOfmUeY33OPRMe9kgSQ96Q5AZHZTjfOe0MY3seVv2dr3dX_4eC7k-w?key=qUeDE0__LBP7h1RCNtkDLtQ8"
-                                class="zoom-image card-img-top object-fit-cover" alt="Story Image" loading="lazy">
-                        </div>
-                        <div class="card-body">
-                            <small class="text-uppercase text-success">MARKETS</small>
-                            <h5 class="card-title fw-bold">De-Dollarization: 3 Countries Plan To Launch Own Currency
-                            </h5>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Column 3 (Always last) -->
-                <div class="col-12 col-lg-4 order-2 order-lg-3">
-                    <div class="d-flex flex-column gap-3">
-                        <div class="image-container card border-0 shadow d-flex flex-row align-items-center">
-                            <img src="https://storage.googleapis.com/cryptonic-images-dev/cover-images/user/Screenshot_2025-02-08_at_18.15.58.png"
-                                class="zoom-image rounded-start img-fluid w-25 flex-shrink-0" alt="Story Image" loading="lazy">
-                            <div class="card-body p-2">
-                                <small class="text-uppercase text-danger">BITCOIN, ETHEREUM, GENERAL CRYPTO</small>
-                                <h6 class="card-title fw-bold">Hong Kong Now Accepts Bitcoin, Ethereum as Proof for
-                                    Investment Visa</h6>
+                    {% elif forloop.counter == 2 %}
+                        <!-- Second Large Card -->
+                        <div class="col-12 col-lg-4 order-3 order-lg-2 d-flex">
+                            <div class="card border-0 w-100">
+                                <div class="ratio ratio-16x9 image-container">
+                                    <a href="{% url 'article_page' slug=article.slug %}" class="text-decoration-none">
+                                        <img src="{{ article.cover_image.url }}" class="zoom-image card-img-top object-fit-cover" alt="{{ article.title }}" loading="lazy">
+                                    </a>
+                                </div>
+                                <div class="card-body">
+                                    <small class="text-uppercase text-success">{{ article.category_string }}</small>
+                                    <a href="{% url 'article_page' slug=article.slug %}" class="text-decoration-none">
+                                        <h5 class="card-title fw-bold">{{ article.title }}</h5>
+                                    </a>
+                                </div>
                             </div>
                         </div>
 
-                        <div class="image-container card border-0 shadow d-flex flex-row align-items-center">
-                            <img src="https://storage.googleapis.com/cryptonic-images-dev/cover-images/user/photo_2025-02-06_19.41.24.jpeg"
-                                class="zoom-image rounded-start img-fluid w-25 flex-shrink-0" alt="Story Image" loading="lazy">
-                            <div class="card-body p-2">
-                                <small class="text-uppercase text-success">BUSINESS, GENERAL CRYPTO</small>
-                                <h6 class="card-title fw-bold">Crypto.com Gets Regulatory Green Light for EEA-Wide
-                                    Crypto Services</h6>
+                        <!-- Begin Column 3 Wrapper -->
+                        <div class="col-12 col-lg-4 order-2 order-lg-3">
+                            <div class="d-flex flex-column gap-3">
+                    {% elif forloop.counter <= 6 %}
+                        <!-- Stacked Small Cards -->
+                        <a href="{% url 'article_page' slug=article.slug %}" class="text-decoration-none">
+                            <div class="image-container card border-0 d-flex flex-row align-items-center">
+                                <img src="{{ article.cover_image.url }}" class="zoom-image rounded-start img-fluid w-25 flex-shrink-0" alt="{{ article.title }}" loading="lazy">
+                                <div class="card-body p-2">
+                                    <small class="text-uppercase text-success">{{ article.category_string }}</small>
+                                    <h6 class="card-title fw-bold mb-0">{{ article.title }}</h6>
+                                </div>
                             </div>
-                        </div>
+                        </a>
+                    {% endif %}
+                {% endfor %}
 
-                        <div class="image-container card border-0 shadow d-flex flex-row align-items-center">
-                            <img src="https://storage.googleapis.com/cryptonic-images-dev/cover-images/user/Screenshot_2025-02-08_at_18.15.58.png"
-                                class="zoom-image rounded-start img-fluid w-25 flex-shrink-0" alt="Story Image" loading="lazy">
-                            <div class="card-body p-2">
-                                <small class="text-uppercase text-success">BUSINESS, MARKETS</small>
-                                <h6 class="card-title fw-bold">US Inflation Rises to 3% in January 2025</h6>
-                            </div>
-                        </div>
+                {% if finance_articles|length > 2 %}
+                        </div> <!-- End Column 3 Wrapper -->
                     </div>
-                </div>
+                {% endif %}
             </div>
         </div>
     </div>
 
-    <!-- Dont Delete its a reverse version to have below when more content -->
-    <!-- <div class="my-2">
-        <div class="container mt-4">
-            <div class="row g-3 d-flex">
-                <div class="col-12 col-lg-4 order-1 order-lg-1">
-                    <div class="d-flex flex-column gap-3">
-                        <div class="image-container card border-0 shadow d-flex flex-row align-items-center">
-                            <img src="http://127.0.0.1:8000/media/cover-images/user/photo_2025-02-06_19.41.24.jpeg"
-                                class="zoom-image rounded-start img-fluid w-25 flex-shrink-0" alt="Story Image">
-                            <div class="card-body p-2">
-                                <small class="text-uppercase text-danger">BITCOIN, ETHEREUM, GENERAL CRYPTO</small>
-                                <h6 class="card-title fw-bold">Hong Kong Now Accepts Bitcoin, Ethereum as Proof for
-                                    Investment Visa</h6>
-                            </div>
-                        </div>
-
-                        <div class="image-container card border-0 shadow d-flex flex-row align-items-center">
-                            <img src="http://127.0.0.1:8000/media/cover-images/user/photo_2025-02-06_19.41.24.jpeg"
-                                class="zoom-image rounded-start img-fluid w-25 flex-shrink-0" alt="Story Image">
-                            <div class="card-body p-2">
-                                <small class="text-uppercase text-success">BUSINESS, GENERAL CRYPTO</small>
-                                <h6 class="card-title fw-bold">Crypto.com Gets Regulatory Green Light for EEA-Wide
-                                    Crypto Services</h6>
-                            </div>
-                        </div>
-
-                        <div class="image-container card border-0 shadow d-flex flex-row align-items-center">
-                            <img src="http://127.0.0.1:8000/media/cover-images/user/Screenshot_2025-02-08_at_18.15.58.png"
-                                class="zoom-image rounded-start img-fluid w-25 flex-shrink-0" alt="Story Image">
-                            <div class="card-body p-2">
-                                <small class="text-uppercase text-success">BUSINESS, MARKETS</small>
-                                <h6 class="card-title fw-bold">US Inflation Rises to 3% in January 2025</h6>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-12 col-lg-4 order-2 d-flex">
-                    <div class="card border-0 shadow w-100">
-                        <div class="ratio ratio-16x9 image-container"> 
-                            <img src="https://cryptodaily.blob.core.windows.net/space/Screenshot%202025-02-07%20at%2017.42.31.png"
-                                class="zoom-image card-img-top object-fit-cover" alt="Story Image">
-                        </div>
-                        <div class="card-body">
-                            <small class="text-uppercase text-primary">BRICS, POLICY</small>
-                            <h5 class="card-title fw-bold">De-Dollarization: Two Economic Giants Ditch the Dollar in 90%
-                                of Transactions</h5>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-12 col-lg-4 order-3 order-lg-2 d-flex">
-                    <div class="card border-0 shadow w-100">
-                        <div class="ratio ratio-16x9 image-container"> 
-                            <img src="https://lh7-rt.googleusercontent.com/docsz/AD_4nXfi1YhItGJWGtBxu6ateOb2-b8NyjM1LYu6yVsqh8KVGMSbF1WtiyYCxPd1ba2AJ3u8Gkw13f85pWf3IxNxsOfmUeY33OPRMe9kgSQ96Q5AZHZTjfOe0MY3seVv2dr3dX_4eC7k-w?key=qUeDE0__LBP7h1RCNtkDLtQ8"
-                                class="zoom-image card-img-top object-fit-cover" alt="Story Image">
-                        </div>
-                        <div class="card-body">
-                            <small class="text-uppercase text-success">Gambling</small>
-                            <h5 class="card-title fw-bold">Why you should not Gamble on Casino
-                            </h5>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-        </div>
-    </div> -->
 
 </div>
-

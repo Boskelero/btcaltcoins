@@ -4,6 +4,7 @@ from django.core.paginator import Paginator
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.db.models import Q
 
 # ─── Third-Party Packages ──────────────────────────────────────────────
 from taggit.models import Tag
@@ -32,14 +33,21 @@ def home_page(request):
     paginator = Paginator(news_articles, 4)
     page_obj = paginator.get_page(request.GET.get("page", 1))
 
-    press_releases = Article.objects.filter(published=True, categories__name__iexact="PR").order_by('-publish_at')[:4]
+    press_releases = Article.objects.filter(published=True, categories__name__iexact="Press release").order_by('-publish_at')[:4]
     altcoins = Article.objects.filter(published=True, categories__name__iexact="Altcoins").order_by('-publish_at')[:6]
+
+    combined_articles = Article.objects.filter(
+        Q(published=True, categories__name__iexact="Finance") |
+        Q(published=True, categories__name__iexact="Business")
+    )[:6]
+    print('finance_articles: ', combined_articles)
 
     context = {
         'first_article': first_article,
         'latest_news': latest_news,
         'press_releases': press_releases,
         'altcoins': altcoins,
+        'finance_articles':combined_articles,
         'news_articles': news_articles,
         'page_obj': page_obj,
         'email_subscribe_form': email_subscribe_form,
@@ -231,3 +239,36 @@ def view_tag(request, tag_value):
     except Exception as exc:
         messages.error(request, f"An error occurred: {exc}")
         return redirect("home_page")  # make sure 'home_page' is in urls.py
+
+
+
+
+
+def view_featured(request):
+    try:
+        all_articles = Article.objects.filter(is_featured=True, published=True).order_by('-created_at')
+
+        if not all_articles.exists():
+            messages.warning(request, "No featured articles available.")
+            return redirect('home_page')  # Or anywhere appropriate
+
+        first_articles = all_articles[:4]
+        remaining_articles = all_articles[4:]
+
+        paginator = Paginator(remaining_articles, 5)
+        page_obj = paginator.get_page(request.GET.get("page", 1))
+
+        context = {
+            'category': "Featured", 
+            'first_articles': first_articles,
+            'page_obj': page_obj,
+            'articles_count': all_articles.count(),
+            'email_subscribe_form': email_subscribe_form,
+        }
+
+        template = 'cotton/article_list.html' if "HX-Request" in request.headers else 'pages/category.html'
+        return render(request, template, context)
+
+    except Exception as e:
+        messages.error(request, f"An error occurred: {e}")
+        return redirect('home_page')

@@ -1,7 +1,7 @@
 import os
 from pathlib import Path
 import environ
-from google.oauth2 import service_account
+
 
 # Load environment variables
 env = environ.Env(
@@ -25,9 +25,9 @@ INSTALLED_APPS = [
     'django.contrib.sites',
     'django.contrib.sitemaps',
     'articles',
+    'authors',
     'members',
     'tokenomics',
-    'livereload',
     'ckeditor_uploader',
     'django_ckeditor_5',
     'django_select2',
@@ -105,10 +105,6 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 STATIC_URL = '/static/'
 MEDIA_URL = '/media/'
 
-# 🔐 Google Cloud Storage setup (bucket names set in dev.py / prod.py)
-GS_CREDENTIALS = service_account.Credentials.from_service_account_file(
-    os.path.join(BASE_DIR, 'credentials', 'gcp-key.json')
-)
 
 DEFAULT_FILE_STORAGE = 'articles.storage.MediaStorage'
 STATICFILES_STORAGE = 'articles.storage.StaticStorage'

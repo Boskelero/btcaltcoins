@@ -17,14 +17,24 @@
         </a>
 
         <div class="card-body">
+
+            
             <div class="mb-1 small">
                 {% with article.categories.first as cat %}
                     {% if cat %}
                         <span class="text-danger fw-bold me-2">{{ cat }}</span>
                     {% endif %}
                 {% endwith %}
-                <span class="text-success fw-bold me-2">Crypto Market News</span>
+
+                {% with article.categories.all|slice:"1:2" as second_cat_list %}
+                    {% if second_cat_list %}
+                        <span class="text-success fw-bold me-2">{{ second_cat_list.0 }}</span>
+                    {% endif %}
+                {% endwith %}
+
             </div>
+
+           {% comment %}  {% endcomment %} 
 
             <h6 class="fw-bold">
                 <a href="{% url 'article_page' slug=article.slug %}">

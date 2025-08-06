@@ -27,22 +27,28 @@ from articles.models import Article, Author, Category, ArticleCategory, Disclaim
 # 1.  One place to define the routing rules
 # ---------------------------------------------------------------------------
 CATEGORY_ROUTING = {
-    #    db-category-name (case-insensitive) : {author, disclaimer}
     "news": {
         "author": "Alexander",
-        "disclaimer": "Organic",          # e.g. “All views expressed…”
+        "disclaimer": "Organic",
     },
     "editorial": {
-        "author": "Benjamin",
+        "author": "Cryptonic",
         "disclaimer": "Sponsored",
     },
-    "pr": {
+    "press release": {
         "author": "Cryptonic",
-        "disclaimer": "Press release",    # e.g. “This is a paid press-release…”
+        "disclaimer": "Press release",
     },
-    # add more if you ever need:
-    # "sponsored": {...},
+    "altcoins": {
+        "author": "Cryptonic",
+        "disclaimer": "Sponsored",
+    },
+    "finance": {
+        "author": "Cryptonic",
+        "disclaimer": "Sponsored",
+    },
 }
+
 
 # ---------------------------------------------------------------------------
 # 2.  The view
@@ -66,7 +72,7 @@ def receive_article(request):
 
         # ----------  Determine author & disclaimer ----------
         category_list = [c.strip().lower() for c in raw_categories.split(",") if c.strip()]
-        routing_key   = next((k for k in CATEGORY_ROUTING if k in category_list), None)
+        routing_key = next((k for k in CATEGORY_ROUTING if k.lower() in category_list), None)
 
         if not routing_key:
             return JsonResponse(

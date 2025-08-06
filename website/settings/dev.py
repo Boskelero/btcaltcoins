@@ -1,18 +1,19 @@
 from .base import *
+from google.oauth2 import service_account
 
 DEBUG = True
 ALLOWED_HOSTS = ['localhost', '127.0.0.1']
 
-# Only add LiveReload middleware if livereload is installed
-try:
-    import livereload
-    MIDDLEWARE += ['livereload.middleware.LiveReloadScript']
-except ImportError:
-    pass
+INSTALLED_APPS += ["django_browser_reload"]
+MIDDLEWARE.insert(0, "django_browser_reload.middleware.BrowserReloadMiddleware")
 
-# Local static files folder for dev
-STATICFILES_DIRS = [os.path.join(BASE_DIR, 'static')]
-STATICFILES_STORAGE = 'django.contrib.staticfiles.storage.StaticFilesStorage'
+# 🔐 Google Cloud Storage setup (bucket names set in dev.py / prod.py)
+GS_CREDENTIALS = service_account.Credentials.from_service_account_file(
+    os.path.join(BASE_DIR, 'credentials', 'gcp-key.json')
+)
+
+# ✅ Cloud static & media via GCS
+STATICFILES_STORAGE = 'articles.storage.StaticStorage'
 
 # PostgreSQL DB for local development
 DATABASES = {
@@ -26,7 +27,6 @@ DATABASES = {
     }
 }
 
-# Development Google Cloud Storage buckets
-GS_MEDIA_BUCKET_NAME = 'cryptonic-images-dev'
-GS_STATIC_BUCKET_NAME = 'cryptonic-static-files-dev'
-
+# ✅ Google Cloud bucket names
+GS_MEDIA_BUCKET_NAME = 'cryptonic-media-dev'
+GS_STATIC_BUCKET_NAME = 'cryptonic-static-dev'

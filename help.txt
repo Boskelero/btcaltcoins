@@ -1,7 +1,23 @@
+Create env to the folder:
+python -m venv env
+
+Activate env enviroment on cmd:
+env\Scripts\activate.bat
+
+
+
+
+
+
+
+django_browser_reload-1.18.0
+
+
+
+
 python manage.py livereload
 
-Sort the spaceing 
-Shift + Alt + F
+
 
 Only visible on large screens
 d-none d-lg-block
@@ -10,7 +26,6 @@ Only visible on small and medium screens
 d-block d-lg-none
 
 
-{% include 'components/xxxx.html' with right_container=news_articles %}
 
 <!-- Div wrapper main content and sidebar -->
 <div class="container my-5">

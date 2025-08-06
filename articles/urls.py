@@ -16,6 +16,7 @@ urlpatterns = [
     path('newsletter/', views.subscribe_to_newslettter, name='subscribe_to_newsletter'),
     path("set-theme/<str:theme>/", views.set_theme, name="set_theme"),
     path("tag/<slug:tag_value>/", views.view_tag, name="tag"),
+    path("featured/", views.view_featured, name="view_featured"),
 ]
 
 # Static pages (policies)
