@@ -16,4 +16,4 @@ credentials/
 .env
 .env/
 env/
-
+.venv/
