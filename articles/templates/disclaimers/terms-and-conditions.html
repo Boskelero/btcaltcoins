@@ -3,111 +3,190 @@
 {% block generic_html_tags %}
 <meta name="robots" content="noindex, nofollow">
 <title>Cryptonic | Terms and Conditions</title>
-<meta name="description" content="Terms and Conditions">
-<link rel="canonical" href="https://www.Cryptonic/terms-and-conditions" />
+<meta name="description" content="Terms and Conditions for Cryptonic">
+<link rel="canonical" href="https://www.cryptonic.co/terms-and-conditions" />
 
-<!-- Cryptonic SEO | OG Tags -->
+<!-- Open Graph -->
 <meta property="og:title" content="Cryptonic | Terms and Conditions" />
-<meta property="og:url" content="https://www.Cryptonic/terms-and-conditions" />
+<meta property="og:url" content="https://www.cryptonic.co/terms-and-conditions" />
 <meta property="og:image" itemprop="image" content="{% static 'images/logo/Cryptonic-logo-300x40.svg' %}">
-<!-- End of Cryptonic SEO | OG Tags -->
-
 {% endblock %}
 
 {% block content_wrapper %}
 
+<!-- Page Hero -->
+<section class="border-bottom" style="background:linear-gradient(180deg, rgba(122,60,240,.06), transparent);">
+  <div class="container py-4">
+    <nav class="small" aria-label="breadcrumb">
+      <ol class="breadcrumb mb-3">
+        <li class="breadcrumb-item"><a href="/" class="text-decoration-none">Home</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Terms and Conditions</li>
+      </ol>
+    </nav>
+    <h1 class="display-6 fw-bold mb-2">Terms and Conditions</h1>
+    <p class="text-body-secondary mb-0">Last updated: <span class="fw-semibold">August 8, 2025</span></p>
+  </div>
+</section>
 
-<div class="container mt-3">
-    <div class="row gx-4 gy-4">
+<div class="container my-4">
+  <div class="row gx-4 gy-4">
 
-        {# ── Main list column ────────────────────────────────── #}
-        <div class="col-12 col-lg-8">
-            <div class="d-flex flex-column align-items-center p-3">
-                <div class="w-100">
-                    <h2>Terms and Conditions</h2>
-                    <p>
-                        Cryptonic is committed to ensuring that the information provided on the pages hosted by
-                        Cryptonic
-                        is accurate and up-to-date. However, we cannot accept liability for the content of external
-                        websites linked to
-                        Cryptonic Third-party content is managed at the user's own risk.
-                    </p>
-                    <p>
-                        Cryptonic.news cannot be held liable for any inconvenience or loss caused by the material
-                        contained on this
-                        site. Please note: Despite the nature of the various materials produced and hosted on this
-                        website,
-                        Cryptonic.news does not endorse or promote any of the crypto projects mentioned here, and
-                        the opinions
-                        expressed by the authors and contributors are their own. These opinions should not be considered
-                        as financial
-                        advice. If you need financial advice, Cryptonic strongly recommends consulting with a
-                        qualified industry
-                        professional.
-                    </p>
-                    All materials on this site are provided for informational purposes only. None of the content should
-                    be
-                    considered as investment advice.
-                    <p>
-                        By using Cryptonic, you acknowledge and agree to the policies outlined in these "Terms
-                        and Conditions
-                        of Service."
-                    </p>
-                    <p>
-                        In particular, you agree to hold Cryptonic, its affiliates, directors, officers,
-                        third-party service
-                        providers, agents, and employees harmless and protect them against any costs, claims, losses,
-                        damages, expenses,
-                        or any other liabilities, including those arising out of or related to your access to or use of
-                        Cryptonic,
-                        attorneys' fees, or costs, your violation of the rights of any third party, or this user
-                        agreement.
-                    </p>
-                    <p>
-                        We will not be responsible for any consequential, special, indirect, reliance, incidental,
-                        punitive, or
-                        exemplary loss or damages, whether in contract, tort, or any other legal theory, arising out of
-                        or in any way
-                        connected with this agreement or your use of or attempt to use Cryptonic, including, but
-                        not limited to,
-                        damages for profits, use, or data. This limitation on liability will apply even if we have been
-                        advised of the
-                        possibility of such damages. Some states do not allow the exclusion of implied warranties or the
-                        limitation or
-                        exclusion of liability for incidental or consequential damages, so the above exclusions may not
-                        apply to you.
-                        You may have other rights which vary from state to state.
-                    </p>
-                    <p>
-                        You agree to release us, our third-party service providers, affiliates, and each related
-                        director, agent,
-                        employee, and officer from any demands, claims, and losses of any kind, whether known or
-                        unknown, arising out of
-                        or in any way connected to your use of Cryptonic.
-                    </p>
-                    <p>
-                        If you have further questions, you can send us an email at contact@Cryptonic
-                    </p>
-                </div>
-            </div>
-        </div>
+    <!-- Main -->
+    <div class="col-12 col-lg-8">
+        <article class="card border-0 shadow-sm">
+            <div class="card-body p-4 p-lg-4">
 
-        {# ── Sidebar column ─────────────────────────────────── #}
-        <div class="col-12 col-lg-4">
-            <div class="sticky-top" style="top:120px;">
-
-                {% include 'components/commercial/banner350x350.html' %}
-
-                <div class="mt-4">
-                    {% include 'components/email-subscribers.html' %}
+                <!-- Hard disclaimer -->
+                <div class="alert alert-warning d-flex align-items-start gap-2 mb-4" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+                    <div>
+                        <strong>No Financial, Investment, or Tax Advice.</strong> All content is provided for informational purposes only and should not be taken as professional advice. 
+                        You must conduct your own research before making any financial decisions. 
+                        You acknowledge that all investments carry risk and agree that Cryptonic is not responsible for any loss or damage. 
+                        Links, banners, and guest posts do not constitute endorsements, and we cannot guarantee that third parties are trustworthy.
+                    </div>
                 </div>
 
+                <p class="text-body-secondary">
+                    By accessing or using this website, you agree to these Terms and Conditions. If you do not agree, 
+                    you must discontinue use of the site immediately.
+                </p>
+
+                <!-- Sections -->
+                <section id="section-1" class="pt-2">
+                    <h2 class="h4 mb-3">1. General Information &amp; No Financial, Investment, or Tax Advice</h2>
+                    <ul class="text-body-secondary ps-3">
+                        <li>All content (including articles, guest posts, banners, and linked materials) is provided <strong>for informational purposes only</strong>.</li>
+                        <li><strong>We do not provide investment, financial, legal, or tax advice</strong> and nothing on this site should be interpreted as such.</li>
+                        <li>Nothing on this site constitutes an offer, solicitation, or recommendation to invest in any project, token, asset, or service.</li>
+                        <li>You must conduct <strong>your own independent research</strong> and consult qualified professionals before making any financial or tax-related decision.</li>
+                        <li><strong>You acknowledge the risks of investment</strong> and accept sole responsibility for your actions and their outcomes.</li>
+                    </ul>
+                </section>
+
+
+                <section id="section-2" class="pt-3">
+                    <h2 class="h4 mb-3">2. No Liability for Losses</h2>
+                    <p class="text-body-secondary">
+                    Cryptonic, its affiliates, directors, officers, employees, and partners shall not be liable for
+                    <strong>any financial loss, damage, or negative outcome</strong> arising from your use of this site
+                    or reliance on its content, including:
+                    </p>
+                    <ul class="text-body-secondary ps-3">
+                    <li>Loss of funds or assets</li>
+                    <li>Missed opportunities</li>
+                    <li>Loss of data</li>
+                    <li>Reputational damage</li>
+                    </ul>
+                </section>
+
+                <section id="section-3" class="pt-3">
+                    <h2 class="h4 mb-3">3. Third-Party Content &amp; External Links</h2>
+                    <ul class="text-body-secondary ps-3">
+                    <li>We may display or link to third-party websites, banners, and guest posts.</li>
+                    <li><strong>No verification or endorsement</strong> is implied; accuracy and legitimacy are not guaranteed.</li>
+                    <li>You acknowledge third-party sites may be operated by entities outside our control and
+                        we cannot guarantee they are “good actors.”</li>
+                    <li>Engagement with third-party sites is <strong>entirely at your own risk</strong>.</li>
+                    </ul>
+
+                    <h3 class="h5 mt-3">Sponsored, Paid, and Guest Content</h3>
+                    <p class="text-body-secondary">
+                    Cryptonic publishes a mix of original editorial content and materials that may be provided or funded by third parties,
+                    including but not limited to sponsored articles, paid guest posts, advertorials, banners, or affiliate promotions.
+                    Such content may not always be explicitly labeled as paid or sponsored.
+                    </p>
+                    <ul class="text-body-secondary ps-3">
+                    <li><strong>The presence of any paid, sponsored, or third-party content on our site does not mean Cryptonic endorses or recommends the featured project, company, or product.</strong></li>
+                    <li>All such content is provided for informational purposes only. Readers must <strong>conduct their own independent research</strong> before making any investment or financial decision.</li>
+                    <li>We make no guarantees about the accuracy, reliability, or completeness of paid or sponsored materials and accept no liability for losses arising from engagement with such content.</li>
+                    <li>Engagement with third-party projects or services mentioned in these materials is entirely at the reader’s own risk.</li>
+                    </ul>
+                </section>
+
+                <section id="section-4" class="pt-3">
+                    <h2 class="h4 mb-3">4. User Acknowledgement</h2>
+                    <ol class="text-body-secondary ps-3">
+                        <li><strong>All investment and financial decisions you make are entirely your own.</strong></li>
+                        <li>You understand that investments are inherently risky, and you must conduct your own independent research before acting.</li>
+                        <li><strong>Cryptonic does not accept any responsibility or liability for your decisions, actions, or outcomes.</strong></li>
+                        <li>You agree not to hold Cryptonic liable for any investment losses, tax obligations, or other direct, indirect, incidental, or consequential damages resulting from your use of our content or services.</li>
+                        <li>Links, banners, and guest content are provided for informational purposes only and <strong>do not constitute endorsements</strong>.</li>
+                    </ol>
+                </section>
+
+
+                <section id="section-5" class="pt-3">
+                    <h2 class="h4 mb-3">5. Limitation of Liability</h2>
+                    <p class="text-body-secondary">
+                    To the fullest extent permitted by law, Cryptonic shall not be liable for any direct, indirect,
+                    incidental, consequential, punitive, or special damages related to your use of our content or services,
+                    even if advised of the possibility of such damages.
+                    </p>
+                </section>
+
+                <section id="section-6" class="pt-3">
+                    <h2 class="h4 mb-3">6. Changes to These Terms</h2>
+                    <p class="text-body-secondary">
+                    We may update these Terms at any time without prior notice. Continued use of the website after changes
+                    indicates acceptance of the updated Terms.
+                    </p>
+                </section>
+
+                <section id="section-7" class="pt-3">
+                    <h2 class="h4 mb-2">Contact Us</h2>
+                    <p class="text-body-secondary mb-0">
+                    Questions? Email <a href="mailto:contact@cryptonic.co">contact@cryptonic.co</a>
+                    </p>
+                </section>
+
+                <div class="d-flex justify-content-end mt-4">
+                    <a href="#" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-arrow-up-short"></i> Back to top
+                    </a>
+                </div>
+            </div>
+        </article>
+        <!-- Security warning -->
+        <div class="alert alert-danger d-flex align-items-start gap-2 mt-4" role="alert">
+            <i class="bi bi-shield-exclamation fs-5"></i>
+            <div>
+                <strong>Security Warning:</strong> Never share your wallet’s private keys or seed phrase with anyone. 
+                We will never ask for this information, and no legitimate project or service should request it. 
+                Keep your assets safe — once compromised, they cannot be recovered.
             </div>
         </div>
-
     </div>
+
+    <!-- Sidebar -->
+    <aside class="col-12 col-lg-4">
+      <div class="sticky-top" style="top:120px;">
+        <!-- TOC -->
+        <div class="card border-0 shadow-sm mb-4">
+          <div class="card-body p-3">
+            <h6 class="text-uppercase fw-bold small mb-3">On this page</h6>
+            <div class="list-group list-group-flush small">
+              <a class="list-group-item list-group-item-action" href="#section-1">1. No Financial Advice</a>
+              <a class="list-group-item list-group-item-action" href="#section-2">2. No Liability for Losses</a>
+              <a class="list-group-item list-group-item-action" href="#section-3">3. Third-Party, Sponsored, Paid &amp; Links</a>
+              <a class="list-group-item list-group-item-action" href="#section-4">4. User Acknowledgement</a>
+              <a class="list-group-item list-group-item-action" href="#section-5">5. Limitation of Liability</a>
+              <a class="list-group-item list-group-item-action" href="#section-6">6. Changes</a>
+              <a class="list-group-item list-group-item-action" href="#section-7">Contact</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Subscribe -->
+        <div class="card border-0 shadow-sm">
+          <div class="card-body">
+            {% include 'components/email-subscribers.html' %}
+          </div>
+        </div>
+      </div>
+    </aside>
+
+  </div>
 </div>
-
-
 
 {% endblock %}

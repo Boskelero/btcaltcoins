@@ -6,4 +6,5 @@ from . import views
 # General URL patterns
 urlpatterns = [
     path('', views.authors_dashboard, name='authors-dashboard'),
+    path('author/<slug>/', views.view_author, name='author-page'),
 ]

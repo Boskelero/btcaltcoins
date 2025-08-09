@@ -98,16 +98,17 @@
   </style>
 
 
-  <body>
+  <body class="d-flex flex-column min-vh-100">
     {% include "coming_soon_block.html" %}
     {% include 'components/navbars/navbar.html' %}
 
+
     {% comment %}
-    {% include 'components/commercial/banner1200x100.html' %}
-    <!-- {% include 'components/commercial/banner1200x100.html' %} -->
+    <!-- 🔽 Sticky banner sits under the sticky navbar -->
+      {% include 'components/commercial/banner1200x100.html' %}
     {% endcomment %}
 
-    <main class="">
+    <main class="flex-grow-1">
       {% block content_wrapper %}
         
 		  {% endblock %}
@@ -118,9 +119,9 @@
     {% include 'components/cookieContainer.html' %}
 
 
-  {% if DEBUG %}
-  {% include "partials/reload-script.html" %}
-  {% endif %}
+    {% if DEBUG %}
+    {% include "partials/reload-script.html" %}
+    {% endif %}
 
 
   </body>

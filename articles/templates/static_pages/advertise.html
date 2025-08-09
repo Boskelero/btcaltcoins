@@ -1,0 +1,194 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block generic_html_tags %}
+<meta name="robots" content="index,follow">
+<title>Cryptonic | Advertise With Us</title>
+<meta name="description" content="Partner with Cryptonic: sponsored articles, display ads, newsletter placements, and custom packages.">
+<link rel="canonical" href="https://www.cryptonic.co/advertise/" />
+
+<!-- OG -->
+<meta property="og:title" content="Cryptonic | Advertise With Us" />
+<meta property="og:url" content="https://www.cryptonic.co/advertise/" />
+<meta property="og:image" content="{% static 'images/logo/Cryptonic-logo-300x40.svg' %}">
+
+<style>
+  :root{
+    --neon:#39ff14;
+    --panel-radius:12px;
+  }
+
+  .text-neon-green{ color:var(--neon); }
+  .section-title{ border-left:4px solid var(--neon); padding-left:10px;}
+  .hero-neon{ background:linear-gradient(180deg, rgba(57,255,20,.06), transparent); }
+
+  /* Neon button works in light & dark */
+  .btn-neon-outline{
+    color:var(--neon);
+    border:1px solid rgba(57,255,20,.6);
+    background:transparent;
+  }
+  .btn-neon-outline:hover{
+    color:#000;
+    background:var(--neon);
+    border-color:var(--neon);
+  }
+
+  /* Base neon card */
+  .card-neon{
+    border-radius:var(--panel-radius);
+    transition:all .25s ease;
+  }
+  .card-neon:hover{ transform:translateY(-3px); }
+
+  /* Light theme */
+  [data-bs-theme="light"] .card-neon{
+    background:#fff;
+    border:1px solid rgba(57,255,20,.25);
+    box-shadow:0 0 10px rgba(57,255,20,.10);
+  }
+  [data-bs-theme="light"] .card-neon:hover{
+    border-color:var(--neon);
+    box-shadow:0 0 18px rgba(57,255,20,.25);
+  }
+  [data-bs-theme="light"] .card-neon .text-body-secondary{ color:#6c757d !important; }
+  [data-bs-theme="light"] .card-neon h3{ color:#111 !important; }
+
+  /* Dark theme */
+  [data-bs-theme="dark"] .card-neon{
+    background:#0e0e0e;
+    border:1px solid rgba(57,255,20,.30);
+    box-shadow:0 0 10px rgba(57,255,20,.15);
+  }
+  [data-bs-theme="dark"] .card-neon:hover{
+    border-color:var(--neon);
+    box-shadow:0 0 20px rgba(57,255,20,.40);
+  }
+</style>
+{% endblock %}
+
+{% block content_wrapper %}
+
+<div class="mb-5">
+
+  <!-- Page Hero -->
+  <section class="hero-neon">
+    <div class="container py-4">
+      <nav class="small" aria-label="breadcrumb">
+        <ol class="breadcrumb mb-2">
+          <li class="breadcrumb-item"><a href="{% url 'home_page' %}">Home</a></li>
+          <li class="breadcrumb-item active" aria-current="page">Advertise</li>
+        </ol>
+      </nav>
+      <div class="row align-items-center mt-4">
+          <div class="col-lg-8">
+              <h1 class="display-6 mb-2">Advertise with <span class="text-neon-green">Cryptonic</span></h1>
+              <p class="text-body-secondary mb-0">
+              Reach a crypto-native readership with sponsored content, display placements, and newsletter features.
+              We offer clear deliverables, transparent labeling, and post-campaign reporting.
+              </p>
+          </div>
+          <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+              <p class="text-muted small">Contact:<p>
+              <div class="small text-muted">Email: <a href="mailto:contact@cryptonic.co" class="text-decoration-none">contact@cryptonic.co</a></div>
+          </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Audience -->
+  <section id="audience" class="pt-4">
+    <div class="container">
+      <h2 class="h4 mb-3 section-title">Audience &amp; Reach</h2>
+      <div class="row g-3">
+        <div class="col-md-6 col-lg-3">
+          <div class="p-3 card-neon h-100">
+            <div class="small text-body-secondary">Monthly Readers</div>
+            <div class="fs-4 fw-semibold text-neon-green">68K</div>
+            <div class="small text-body-secondary">Crypto retail + builders</div>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <div class="p-3 card-neon h-100">
+            <div class="small text-body-secondary">Top Geos</div>
+            <div class="fs-6 fw-semibold mb-1 text-neon-green">US, EU, LATAM, MENA, IL</div>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <div class="p-3 card-neon h-100">
+            <div class="small text-body-secondary">Channels</div>
+            <div class="fs-4 fw-semibold text-neon-green">20K</div>
+            <div class="small">Site, Newsletter, X/Twitter, Telegram</div>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <div class="p-3 card-neon h-100">
+            <div class="small text-body-secondary">Syndications</div>
+            <div class="small text-neon-green">CoinMarketCap, Binance</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Formats What do we sell articles, banners etc -->
+  <section id="formats" class="pt-4">
+    <div class="container">
+      <h2 class="h4 mb-3 section-title">Available Formats</h2>
+      <div class="row g-3">
+        <div class="col-md-6 col-lg-4">
+          <div class="p-3 card-neon h-100">
+            <h3 class="h6 mb-1 text-neon-green">Sponsored Article / Placement</h3>
+            <p class="text-body-secondary mb-2">
+              Purchase an article placement on Cryptonic — this can be a guest post, sponsored post, or press release. 
+              All content is edited for clarity and style, and clearly labeled according to its type.
+            </p>
+            <ul class="small text-body-secondary ps-3 mb-0">
+              <li>1× article published on the site</li>
+              <li>Option for <em>do-follow</em> links (availability depends on placement type)</li>
+              <li>Social media shares (X/Twitter &amp; Telegram) available for an additional fee</li>
+              <li>Syndications may be included</li>
+            </ul>
+          </div>
+
+        </div>
+        <div class="col-md-6 col-lg-4">
+          <div class="p-3 card-neon h-100">
+            <h3 class="h6 mb-1 text-neon-green">Newsletter Feature</h3>
+            <p class="text-body-secondary mb-2">
+              Our monthly newsletter is sent to an engaged audience of 250 subscribers. 
+              You can purchase a banner spot within the email and/or have your article featured in the monthly digest, complete with a clear call to action.
+            </p>
+            <ul class="small text-body-secondary ps-3 mb-0">
+              <li>Top or mid placement in the newsletter</li>
+              <li>Logo + 1–2 lines of text + link</li>
+              <li>Banner spot available for purchase</li>
+              <li>Open/click rate statistics included</li>
+            </ul>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-4">
+          <div class="p-3 card-neon h-100">
+            <h3 class="h6 mb-1 text-neon-green">Display Banners</h3>
+            <p class="text-body-secondary mb-2">
+              Banners are booked for 30 days. Choose from sticky, sitewide feature, or sidebar placements.
+            </p>
+            <ul class="small text-body-secondary ps-3 mb-2">
+              <li><strong>Sticky Top Banner</strong> — sitewide, fixed on scroll (always visible at the top).</li>
+              <li><strong>Sticky Bottom Banner</strong> — sitewide, fixed on scroll (always visible at the bottom).</li>
+              <li><strong>Feature Banner</strong> — sitewide, non-sticky; appears on all pages.</li>
+              <li><strong>Sidebar Banner</strong> — non-sticky; appears <strong>2× on the home page</strong> and <strong>1× on article pages</strong>.</li>
+            </ul>
+            <ul class="small text-body-secondary ps-3 mb-0">
+              <li><strong>Sizes:</strong> IAB (1200x100, 350×350, 300×600, 320×100).</li>
+              
+            </ul>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+{% endblock %}

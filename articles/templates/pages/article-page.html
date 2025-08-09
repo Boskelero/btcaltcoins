@@ -16,12 +16,22 @@
 {% endif %}
 
 
+<!-- This commend remove on production...
+
+{% if not article.google_index %}
+<meta name="robots" content="noindex, nofollow">
+{% endif %} 
+
+-->
+
 <!-- BASIC SEO -->
 
 <title>{{ article.meta_title }}</title>
 <meta name="description" content="{{ article.meta_description }}">
 <link rel="canonical" href="https://www.cryptonic.co/article/{{ article.slug }}">
-
+{% if article.keywords %}
+<meta name="keywords" content="{{ article.keywords }}">
+{% endif %}
 
 <!-- OPEN GRAPH / FACEBOOK -->
 
@@ -48,6 +58,7 @@
 {% if article.author.name %}
 <meta name="author" content="{{ article.author.name }}">
 {% endif %}
+
 {% endblock %}
 
 

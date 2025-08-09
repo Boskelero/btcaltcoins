@@ -11,9 +11,8 @@ urlpatterns = [
     path('category/<categoryValue>/', views.view_category, name='category'),
     path('article/<slug>/', views.article_page, name='article_page'),
     path('article/<slug:slug>/preview/', views.preview_article, name='preview_article'),
-    path('author/<slug>/', views.view_author, name='author-page'),
     path('subscribe/', views.subscribe_email, name='subscribe_email'),
-    path('newsletter/', views.subscribe_to_newslettter, name='subscribe_to_newsletter'),
+    path('newsletter/', views.subscribe_to_newslettter, name='newsletter-page'),
     path("set-theme/<str:theme>/", views.set_theme, name="set_theme"),
     path("tag/<slug:tag_value>/", views.view_tag, name="tag"),
     path("featured/", views.view_featured, name="view_featured"),
@@ -21,6 +20,8 @@ urlpatterns = [
 
 # Static pages (policies)
 static_pages = [
+    path('advertise/', views.static_page, {'template_name': 'static_pages/advertise.html'}, name='advertise'),
+    path('about-us/', views.static_page, {'template_name': 'static_pages/about-us.html'}, name='about-us'),
     path('privacy-policy/', views.static_page, {'template_name': 'disclaimers/privacy-policy.html'}, name='privacy-policy'),
     path('editorial-policy/', views.static_page, {'template_name': 'disclaimers/editorial-policy.html'}, name='editorial-policy'),
     path('terms-and-conditions/', views.static_page, {'template_name': 'disclaimers/terms-and-conditions.html'}, name='terms-and-conditions'),

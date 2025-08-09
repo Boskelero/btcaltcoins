@@ -20,9 +20,9 @@ from authors.models import Author
 User = get_user_model()  # ✅ Now used consistently below
 
 
-class Item(models.Model):
-    name = models.CharField(max_length=200)
-    created = models.DateTimeField(auto_now_add=True)
+# class Item(models.Model):
+#     name = models.CharField(max_length=200)
+#     created = models.DateTimeField(auto_now_add=True)
 
 
 class Category(models.Model):
@@ -63,6 +63,7 @@ class Article(models.Model):
     meta_description = models.TextField(max_length=500, blank=True)
     title = models.CharField(max_length=200)
     content = CKEditor5Field(blank=True, null=True, config_name='extends')
+    keywords = models.CharField(max_length=500, blank=True, help_text="Comma-separated SEO keywords")
     cover_image = models.ImageField(upload_to=upload_to_unique_cover, blank=True, max_length=500)
     image_source_name = models.CharField(max_length=500, blank=True, help_text="Example: DepositPhoto.")
     image_url_source = models.CharField(max_length=500, blank=True, help_text="Enter the URL of the image source.")
@@ -82,7 +83,8 @@ class Article(models.Model):
     is_pinned = models.BooleanField(default=False)
     pinned_until = models.DateTimeField(null=True, blank=True)
     preview_token = models.UUIDField(default=uuid.uuid4, editable=False, unique=True, null=True, blank=True)
-    
+    google_index = models.BooleanField(default=True, help_text="Uncheck to prevent Google from indexing this article.")
+
     @property
     def is_actively_pinned(self):
         return self.is_pinned and (not self.pinned_until or self.pinned_until > timezone.now())

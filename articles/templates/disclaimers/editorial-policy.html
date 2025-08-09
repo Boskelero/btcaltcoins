@@ -3,82 +3,228 @@
 {% block generic_html_tags %}
 <meta name="robots" content="noindex, nofollow">
 <title>Cryptonic | Editorial Policy</title>
-<meta name="description" content="Editorial Policy">
-<link rel="canonical" href="https://www.Cryptonic/editorial-policy" />
+<meta name="description" content="Editorial Policy for Cryptonic">
+<link rel="canonical" href="https://www.cryptonic.co/editorial-policy" />
 
-<!-- Cryptonic SEO | OG Tags -->
-<meta property="og:title" content="Cryptonic| Editorial Policy" />
-<meta property="og:url" content="https://www.Cryptonic.co/editorial-policy" />
+<!-- OG -->
+<meta property="og:title" content="Cryptonic | Editorial Policy" />
+<meta property="og:url" content="https://www.cryptonic.co/editorial-policy" />
 <meta property="og:image" itemprop="image" content="{% static 'images/logo/Cryptonic-logo-300x40.svg' %}">
-<!-- End of Cryptonic SEO | OG Tags -->
-
 {% endblock %}
 
 {% block content_wrapper %}
 
+<!-- Page Hero -->
+<section class="border-bottom" style="background:linear-gradient(180deg, rgba(122,60,240,.06), transparent);">
+  <div class="container py-4">
+    <nav class="small" aria-label="breadcrumb">
+      <ol class="breadcrumb mb-3">
+        <li class="breadcrumb-item"><a href="/" class="text-decoration-none">Home</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Editorial Policy</li>
+      </ol>
+    </nav>
+    <h1 class="display-6 fw-bold mb-2">Editorial Policy</h1>
+    <p class="text-body-secondary mb-0">Last updated: <span class="fw-semibold">August 8, 2025</span></p>
+  </div>
+</section>
 
-<div class="container mt-3">
-    <div class="row gx-4 gy-4">
+<div class="container my-4">
+  <div class="row gx-4 gy-4">
 
-        {# ── Main list column ────────────────────────────────── #}
-        <div class="col-12 col-lg-8">
-            <div class="d-flex flex-column align-items-center p-3">
-                <div class="w-100">
-                    <h2>Editorial Policy</h2>
-                    <b>Our Commitment to Deliver Quality Content</b>
-                    <p>
-                        At Cryptonic, we take pride in delivering unbiased reporting and maintaining content
-                        integrity. Accuracy, high-quality content, and responsible journalism are at the core of
-                        what we provide. We do not engage in "click-baiting" or sensationalizing our content.
-                    </p>
-                    <p>
-                        We work diligently to fact-check, source, and authenticate the statements within our
-                        articles. Our goal is to convey real news and events while dispelling myths and
-                        misinformation that may be spread by mainstream media outlets.
-                    </p>
-                    <b>Editorial Transparency</b>
-                    <p>
-                        Our team and writers are committed to offering timely, high-quality content that is free
-                        from external influence.
+    <!-- Main -->
+    <div class="col-12 col-lg-8">
+        <article class="card border-0 shadow-sm">
+            <div class="card-body p-4 p-lg-4">
 
-                        While we do not restrict our staff from owning or trading digital currencies or
-                        blockchain-based projects, we prioritize transparency and objectivity. To uphold these
-                        values, all staff and contributors are required to adhere to the following disclosure
-                        guidelines:
-                    </p>
-                    <ul>
-                        <li>
-                            When writing about projects in which they have a personal investment or involvement,
-                            writers must disclose their investment or involvement at the end of the respective
-                            article.
-                        </li>
-                        <li>
-                            All writers, whether staff or contributors, must disclose their holdings (but not the
-                            amount) of any digital assets they own or have invested in when writing about those
-                            assets. This disclosure should appear in a disclaimer at the end of the respective
-                            article.
-                        </li>
+                <!-- Callout -->
+                <div class="alert alert-warning d-flex align-items-start gap-2 mb-4" role="alert">
+                    <i class="bi bi-megaphone-fill fs-5"></i>
+                    <div>
+                    <strong>Important:</strong> Some articles, guest posts, or other materials published on Cryptonic may be 
+                    provided or funded by third parties (including sponsored, paid, or promotional content) and may not always be explicitly labeled as such.  
+                    <strong>This does not mean Cryptonic endorses or recommends the featured project, company, or product.</strong>  
+                    All content is for informational purposes only — you must do your own research before making any investment or financial decision.  
+                    Third-party sites and services are outside our control. Please also see our
+                    <a href="/terms-and-conditions" class="alert-link">Terms</a> and
+                    <a href="/privacy-policy" class="alert-link">Privacy Policy</a>.
+                    </div>
+                </div>
+
+                <p class="text-body-secondary">
+                    Our mission is to provide accurate, timely, and clear information about digital assets and the broader
+                    technology landscape. We prioritize fairness, transparency, and accountability in every story.
+                </p>
+
+                <!-- Sections -->
+                <section id="section-1" class="pt-2">
+                    <h2 class="h4 mb-3">1. Accuracy, Sourcing, and Verification</h2>
+                    <ul class="text-body-secondary ps-3">
+                    <li>Reporters and editors verify facts using primary documents, on-the-record sources, and reputable datasets.</li>
+                    <li>Statistics, charts, and claims are attributed. When information is uncertain, we say so clearly.</li>
+                    <li>Anonymous sources are used sparingly and only when necessary to protect individuals from credible risks; editors must know the identity of such sources.</li>
                     </ul>
+                </section>
+
+                <section id="section-2" class="pt-3">
+                    <h2 class="h4 mb-3">2. Independence and Conflicts of Interest</h2>
+                    <ul class="text-body-secondary ps-3">
+                    <li>Editorial decisions are independent of advertising, sponsorships, and commercial partnerships.</li>
+                    <li>Staff and contributors must disclose any material financial interest or prior involvement with subjects they cover.</li>
+                    <li>Editors may reassign or decline a story to avoid perceived or actual conflicts.</li>
+                    </ul>
+                </section>
+
+                <section id="section-3" class="pt-3">
+                    <h2 class="h4 mb-3">3. Disclosures by Authors</h2>
+                    <ul class="text-body-secondary ps-3">
+                    <li>When writing about a digital asset or project an author owns or has consulted for, a disclosure appears within the article.</li>
+                    <li>Authors do not trade on non-public information obtained through their work with Cryptonic.</li>
+                    </ul>
+                </section>
+
+                <section id="section-4" class="pt-3">
+                    <h2 class="h4 mb-3">4. Corrections, Updates, and Takedowns</h2>
+                    <ul class="text-body-secondary ps-3">
+                    <li>Substantive errors are corrected promptly with a dated editor’s note describing the change.</li>
+                    <li>Articles may be updated as new, verifiable information becomes available; update notes are added when material changes occur.</li>
+                    <li>Takedowns are rare and considered only when content is demonstrably false, unlawfully published, or poses immediate harm.</li>
+                    </ul>
+                    <p class="text-body-secondary mb-0">
+                    To request a correction, contact <a href="mailto:contact@cryptonic.co">contact@cryptonic.co</a>.
+                    </p>
+                </section>
+
+                <section id="section-5" class="pt-3">
+                    <h2 class="h4 mb-3">5. Sponsored, Paid, and Guest Content</h2>
+                    <p class="text-body-secondary">
+                    Cryptonic publishes a mix of original editorial content and materials that may be provided or funded by third parties, 
+                    including but not limited to sponsored articles, paid guest posts, advertorials, banners, or affiliate promotions. 
+                    Such content may not always be explicitly labeled as paid or sponsored.
+                    </p>
+                    <ul class="text-body-secondary ps-3">
+                        <li><strong>The presence of any paid, sponsored, or third-party content on our site does not mean Cryptonic endorses or recommends the featured project, company, or product.</strong></li>
+                        <li>Readers should treat all such content as informational only and <strong>must conduct their own independent research</strong> before making any investment or financial decision.</li>
+                        <li>We make no guarantee about the accuracy, reliability, or completeness of paid or sponsored materials and accept no liability for losses arising from engagement with such content.</li>
+                        <li>Engagement with third-party projects or services mentioned in these materials is entirely at the reader’s own risk.</li>
+                    </ul>
+                    <p class="text-body-secondary mb-0">
+                        For additional disclaimers regarding investment risk and third-party links, please review our <a href="/terms-and-conditions">Terms</a> and 
+                    <a href="/privacy-policy">Privacy Policy</a>.
+                    </p>
+                </section>
+
+                <section id="section-6" class="pt-3">
+                    <h2 class="h4 mb-3">6. Financial Advice Disclaimer</h2>
+                    <p class="text-body-secondary">
+                    Cryptonic does not provide investment advice. All content is informational only and should not be relied upon
+                    for financial decisions. Readers must conduct independent research and accept the risks inherent in digital assets.
+                    See our <a href="/terms-and-conditions">Terms</a>.
+                    </p>
+                </section>
+
+                <section id="section-7" class="pt-3">
+                    <h2 class="h4 mb-3">7. Use of Artificial Intelligence Tools</h2>
+                    <ul class="text-body-secondary ps-3">
+                    <li>Editors and writers may use AI tools for research assistance, idea generation, or draft refinement.</li>
+                    <li>All AI-assisted content is reviewed by humans for accuracy, sourcing, and style before publication.</li>
+                    <li>AI tools are never a substitute for verification; quoted material must come from human-verified sources.</li>
+                    </ul>
+                </section>
+
+                <section id="section-8" class="pt-3">
+                    <h2 class="h4 mb-3">8. Plagiarism and Attribution</h2>
+                    <ul class="text-body-secondary ps-3">
+                    <li>We do not tolerate plagiarism or undisclosed aggregation. We attribute original reporting and link to sources when feasible.</li>
+                    <li>When using media (images, charts, code), we respect licenses and provide credits where required.</li>
+                    </ul>
+                </section>
+
+                <section id="section-9" class="pt-3">
+                    <h2 class="h4 mb-3">9. Embargoes and Market-Moving Information</h2>
+                    <ul class="text-body-secondary ps-3">
+                    <li>We honor embargoes we explicitly agree to, and we label time-sensitive updates clearly.</li>
+                    <li>We avoid publishing unverified market-moving claims and will state uncertainty where applicable.</li>
+                    </ul>
+                </section>
+
+                <section id="section-10" class="pt-3">
+                    <h2 class="h4 mb-3">10. Community Standards and Moderation</h2>
+                    <ul class="text-body-secondary ps-3">
+                    <li>We may moderate user comments for civility, relevance, and legality.</li>
+                    <li>Harassment, doxxing, hate speech, and unlawful content are not permitted.</li>
+                    </ul>
+                </section>
+
+                <section id="section-11" class="pt-3">
+                    <h2 class="h4 mb-3">11. Third-Party Links and Liability</h2>
+                    <p class="text-body-secondary">
+                    Our articles may include links to third-party websites. Cryptonic does not control or endorse such sites and
+                    is not responsible for their content, security, or practices. Visiting third-party URLs is at your own risk.
+                    For additional legal details, see the <a href="/terms-and-conditions">Terms</a> and
+                    <a href="/privacy-policy">Privacy Policy</a>.
+                    </p>
+                </section>
+
+                <section id="section-12" class="pt-3">
+                    <h2 class="h4 mb-3">12. Contact the Editorial Team</h2>
+                    <p class="text-body-secondary mb-0">
+                    For corrections, disclosures, or editorial queries, email
+                    <a href="mailto:contact@cryptonic.co">contact@cryptonic.co</a>.
+                    </p>
+                </section>
+
+                <div class="d-flex justify-content-end mt-4">
+                    <a href="#" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-arrow-up-short"></i> Back to top
+                    </a>
                 </div>
             </div>
-        </div>
-
-        {# ── Sidebar column ─────────────────────────────────── #}
-        <div class="col-12 col-lg-4">
-            <div class="sticky-top" style="top:120px;">
-
-                {% include 'components/commercial/banner350x350.html' %}
-
-                <div class="mt-4">
-                    {% include 'components/email-subscribers.html' %}
-                </div>
-
+        </article>
+        <!-- Security warning -->
+        <div class="alert alert-danger d-flex align-items-start gap-2 mt-4" role="alert">
+            <i class="bi bi-shield-exclamation fs-5"></i>
+            <div>
+                <strong>Security Warning:</strong> Never share your wallet’s private keys or seed phrase with anyone. 
+                We will never ask for this information, and no legitimate project or service should request it. 
+                Keep your assets safe — once compromised, they cannot be recovered.
             </div>
         </div>
-
     </div>
+
+    <!-- Sidebar -->
+    <aside class="col-12 col-lg-4">
+      <div class="sticky-top" style="top:120px;">
+        <!-- TOC -->
+        <div class="card border-0 shadow-sm mb-4">
+          <div class="card-body p-3">
+            <h6 class="text-uppercase fw-bold small mb-3">On this page</h6>
+            <div class="list-group list-group-flush small">
+              <a class="list-group-item list-group-item-action" href="#section-1">1. Accuracy &amp; Sourcing</a>
+              <a class="list-group-item list-group-item-action" href="#section-2">2. Independence &amp; Conflicts</a>
+              <a class="list-group-item list-group-item-action" href="#section-3">3. Author Disclosures</a>
+              <a class="list-group-item list-group-item-action" href="#section-4">4. Corrections &amp; Updates</a>
+              <a class="list-group-item list-group-item-action" href="#section-5">5. Sponsored &amp; Guest</a>
+              <a class="list-group-item list-group-item-action" href="#section-6">6. Financial Advice</a>
+              <a class="list-group-item list-group-item-action" href="#section-7">7. AI Tools</a>
+              <a class="list-group-item list-group-item-action" href="#section-8">8. Plagiarism</a>
+              <a class="list-group-item list-group-item-action" href="#section-9">9. Embargoes</a>
+              <a class="list-group-item list-group-item-action" href="#section-10">10. Community</a>
+              <a class="list-group-item list-group-item-action" href="#section-11">11. Third-Party Links</a>
+              <a class="list-group-item list-group-item-action" href="#section-12">12. Contact</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Subscribe -->
+        <div class="card border-0 shadow-sm">
+          <div class="card-body">
+            {% include 'components/email-subscribers.html' %}
+          </div>
+        </div>
+      </div>
+    </aside>
+
+  </div>
 </div>
-
-
 
 {% endblock %}
