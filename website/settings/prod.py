@@ -11,7 +11,6 @@ CSRF_TRUSTED_ORIGINS = [
     'https://*.run.app',
 ]
 
-
 # 🔐 Google Cloud Storage setup (bucket names set in dev.py / prod.py)
 GS_CREDENTIALS, _ = default()
 
