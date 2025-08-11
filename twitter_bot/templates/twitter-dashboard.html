@@ -1,0 +1,29 @@
+{% extends "dashboard/base-template.html" %}
+
+{% block content_wrapper %}
+<section class="container rounded p-3 my-5 home-made-shadow" style="max-width:1150px;">
+  <div class="container my-2">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-2">
+      <h5 class="mb-0"><span class="fw-semibold font-monospace">Twitter terminal</span></h5>
+      <span class="badge bg-info text-black">Total bots: {{ total_bots }}</span>
+    </div>
+    <pre class="small p-2 border-bottom border-dark-subtle" style="white-space:pre-wrap;">
+Pick your bird and let your voice be heard.
+    </pre>
+  </div>
+
+  <div id="bot-list-container"
+       class="container mb-5 mt-2 p-1"
+       hx-get="{% url 'twitter:paginated_twitter_bot_list' %}"
+       hx-trigger="load"
+       hx-target="#bot-list-container"
+       hx-swap="innerHTML">
+  </div>
+
+  <div class="container my-5 d-flex justify-content-end">
+    <a href="{% url 'author:dashboard' %}" class="text-muted small" style="text-decoration:none;">
+      <small>Back to dashboard</small>
+    </a>
+  </div>
+</section>
+{% endblock %}

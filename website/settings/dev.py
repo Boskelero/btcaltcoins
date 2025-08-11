@@ -30,3 +30,4 @@ DATABASES = {
 # ✅ Google Cloud bucket names
 GS_MEDIA_BUCKET_NAME = 'cryptonic-media-dev'
 GS_STATIC_BUCKET_NAME = 'cryptonic-static-dev'
+

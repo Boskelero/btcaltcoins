@@ -71,3 +71,12 @@ Example:
 >
   Theodore
 </h5>
+
+
+
+
+
+
+docker build -t cryptonic .
+docker tag cryptonic europe-west1-docker.pkg.dev/cryptonic-468016/cryptonic-docker/cryptonic:latest
+docker push europe-west1-docker.pkg.dev/cryptonic-468016/cryptonic-docker/cryptonic:latest

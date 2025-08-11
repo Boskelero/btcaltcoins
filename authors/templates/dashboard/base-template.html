@@ -1,0 +1,150 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="{% if request.session.theme == 'dark' %}dark{% else %}light{% endif %}">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Private area: do not index -->
+  <meta name="robots" content="noindex, nofollow">
+
+  <title>{% block title %}Account | Cryptonic{% endblock %}</title>
+
+  {% block generic_html_tags %}{% endblock %}
+  <!-- HTMX for Email form and Article list render-->
+  <script src="https://unpkg.com/htmx.org@2.0.2" integrity="sha384-Y7hw+L/jvKeWIRRkqWYfPcvVxHzVzn5REgzbawhxAuQGwX1XWe70vji+VSeHOThJ" crossorigin="anonymous"></script>
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.10.5/font/bootstrap-icons.min.css">
+
+  <!-- Site CSS -->
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+  <!-- Optional extra head content -->
+  {% block extra_head %}{% endblock %}
+</head>
+
+<style>
+  /* Light Theme (Default) */
+  :root {
+    --bs-body-bg: #fafafa;
+    --bs-body-color: black;
+    --author-card-bg: #e8e5e5;
+    --a-color:#011627;
+    --h-title-color:#011627;
+  }
+  /* Dark Theme */
+  [data-bs-theme="dark"] {
+    --bs-body-bg: #151717;
+    --bs-body-color: white;
+    --author-card-bg: #595858;
+    --a-color:rgb(245, 240, 240);
+    --h-title-color:white;
+  }
+  h1, h2, h3, h4, h5, h6 { color: var(--h-title-color); }
+  a { color: var(--a-color); }
+</style>
+
+<body class="d-flex flex-column min-vh-100">
+
+  <!-- ▸ TOP STRIP (private header) -->
+  <div class="bg-black text-white">
+    <div class="d-flex justify-content-between align-items-center px-3 py-2 small">
+
+      <!-- A • links -->
+      <nav class="flex-grow-1">
+        <!-- desktop links -->
+        <div class="d-none d-lg-flex align-items-center gap-3 small">
+          <a href="{% url 'articles:home_page' %}" class="text-white text-decoration-none">To&nbsp;publication</a>
+
+          {% if user.is_authenticated %}
+            {% if user.is_superuser %}
+              <span class="badge bg-danger">Superadmin</span>
+              <a href="{% url 'twitter:dashboard' %}"  class="text-decoration-none ms-2">Twitter</a>
+              <a href="{% url 'telegram:dashboard' %}" class="text-decoration-none ms-2">Telegram</a>
+            {% elif user.author_profile %}
+              <span class="badge bg-primary">Author: {{ user.author_profile.name|default:user.username }}</span>
+            {% else %}
+              <span class="badge bg-secondary">Logged in: {{ user.username }}</span>
+            {% endif %}
+            {% if user.is_staff %}
+              <a href="/admin/" class="text-decoration-none ms-2 ">Super dashboard</a>
+            {% endif %}
+            <a href="{% url 'author:dashboard' %}" class="text-decoration-none ms-2">Author</a>
+            <a href="{% url 'logout' %}?next={{ request.path }}" class="text-decoration-none ms-2">Logout</a>
+          {% else %}
+            <a href="{% url 'login' %}?next={{ request.path }}" class="text-danger text-decoration-none">
+              Error
+            </a>
+          {% endif %}
+
+        </div>
+
+        <!-- mobile icons -->
+        <div class="d-flex d-lg-none align-items-center gap-2">
+          <a href="#"><img src="{% static 'images/icons/x.svg'  %}" alt="X" width="20"></a>
+          <a href="#"><img src="{% static 'images/icons/tg.svg' %}" alt="TG" width="20"></a>
+          <a href="#"><img src="{% static 'images/icons/rss.svg'%}" alt="RSS" width="20"></a>
+          {% if user.is_authenticated %}
+            <a href="{% url 'author:dashboard' %}" class="text-decoration-none ms-2">Dashboard</a>
+          {% else %}
+            <a href="{% url 'login' %}?next={{ request.path }}" class="text-danger text-decoration-none ms-2">Login</a>
+          {% endif %}
+        </div>
+      </nav>
+
+      <!-- B • theme toggle -->
+      <button id="themeToggleBtn" class="btn p-0 border-0 bg-transparent" style="font-size:1.1rem;">
+        <i id="themeIcon"
+           class="bi {% if request.session.theme == 'dark' %}bi-moon-fill text-warning{% else %}bi-brightness-high text-light{% endif %}"
+           style="opacity:.8;"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Theme toggle logic -->
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const btn = document.getElementById("themeToggleBtn");
+      const icon = document.getElementById("themeIcon");
+
+      btn.addEventListener("click", () => {
+        const dark = icon.classList.contains("bi-moon-fill");
+        icon.classList.toggle("bi-moon-fill", !dark);
+        icon.classList.toggle("bi-brightness-high", dark);
+        icon.classList.toggle("text-warning", !dark);
+        icon.classList.toggle("text-light", dark);
+        const mode = dark ? "light" : "dark";
+        document.documentElement.setAttribute("data-bs-theme", mode);
+        window.location.href = `/set-theme/${mode}/`;
+      });
+    });
+  </script>
+
+
+
+    <main class="flex-grow-1">
+        {% block content_wrapper %}
+        
+		  {% endblock %}
+    </main>
+ 
+   
+    {% include 'components/sections/footer.html' %}
+
+
+    {% if DEBUG %}
+    {% include "partials/reload-script.html" %}
+    {% endif %}
+
+
+  </body>
+  <script src="https://cdn.ckeditor.com/ckeditor5/41.4.2/classic/ckeditor.js"></script>
+
+
+
+</html>

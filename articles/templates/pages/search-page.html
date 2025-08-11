@@ -17,7 +17,7 @@
 
   <!-- Search Form -->
   <div class="m-4 my-5 d-flex justify-content-center">
-    <form id="searchContainer" method="get" action="{% url 'search_articles' %}" class="search-bar"
+    <form id="searchContainer" method="get" action="{% url 'articles:search_articles' %}" class="search-bar"
       style="width:500px;">
       <div class="d-flex">
         <input type="text" name="query" value="{{ query }}"

@@ -2,7 +2,7 @@
 <div class="col-6 col-md-4 d-flex justify-content-center">
     <div style="width: 320px; position: relative;">
         <!-- Link wrapper -->
-        <a href="{% url 'article_page' slug=article.slug %}" class="text-decoration-none d-block">
+        <a href="{% url 'articles:article_page' slug=article.slug %}" class="text-decoration-none d-block">
 
             <!-- Image container -->
             <div class="image-container">
@@ -18,7 +18,7 @@
         <!-- Text -->
         <div class="pt-2">
             <h6 class="fw-bold ">
-                 <a href="{% url 'article_page' slug=article.slug %}">{{ article.title }}</a>
+                 <a href="{% url 'articles:article_page' slug=article.slug %}">{{ article.title }}</a>
             </h6>
             <small class="text-muted">
                 <small class="text-info">By {{ article.author.name }}</small>

@@ -12,6 +12,13 @@ env = environ.Env(
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 environ.Env.read_env(BASE_DIR / ".env")
 
+
+LOGIN_URL = '/account/login/'
+LOGIN_REDIRECT_URL = '/authors/dashboard/'
+LOGOUT_REDIRECT_URL = '/'
+
+
+
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = env("SECRET_KEY")
 
@@ -28,6 +35,8 @@ INSTALLED_APPS = [
     'authors',
     'members',
     'tokenomics',
+    'telegram_bot',
+    'twitter_bot',
     'ckeditor_uploader',
     'django_ckeditor_5',
     'django_select2',
@@ -52,10 +61,11 @@ MIDDLEWARE = [
 
 ROOT_URLCONF = 'website.urls'
 
+# Templates
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [BASE_DIR / 'templates'],  # ✅ Point to your global templates folder
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [

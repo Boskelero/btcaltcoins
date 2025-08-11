@@ -40,7 +40,6 @@ def home_page(request):
         Q(published=True, categories__name__iexact="Finance") |
         Q(published=True, categories__name__iexact="Business")
     )[:6]
-    print('finance_articles: ', combined_articles)
 
     context = {
         'first_article': first_article,

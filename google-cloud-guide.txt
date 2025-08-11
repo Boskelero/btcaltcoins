@@ -1,0 +1,125 @@
+
+# Google Cloud Deployment Guide for Cryptonic (Django + Cloud Run + Cloud SQL)
+
+This guide documents the steps to deploy, update, and manage the Cryptonic Django project on Google Cloud.
+
+---
+
+## 1. First-Time Setup
+
+1. **Install Google Cloud CLI**
+   https://cloud.google.com/sdk/docs/install
+
+2. **Login and Select Project**
+   ```bash
+   gcloud auth login
+   gcloud config set project cryptonic-468016
+   ```
+
+3. **Authenticate Docker with Artifact Registry**
+   ```bash
+   gcloud auth configure-docker europe-west1-docker.pkg.dev --quiet
+   ```
+
+4. **Enable Required APIs**
+   ```bash
+   gcloud services enable run.googleapis.com sqladmin.googleapis.com artifactregistry.googleapis.com
+   ```
+
+---
+
+## 2. Build & Push Docker Image
+
+1. **Build image locally**
+   ```bash
+   docker build -t cryptonic .
+   ```
+
+2. **Tag image for Artifact Registry**
+   ```bash
+   docker tag cryptonic europe-west1-docker.pkg.dev/cryptonic-468016/cryptonic-docker/cryptonic:latest
+   ```
+
+3. **Push to Artifact Registry**
+   ```bash
+   docker push europe-west1-docker.pkg.dev/cryptonic-468016/cryptonic-docker/cryptonic:latest
+   ```
+
+---
+
+## 3. Deploy to Cloud Run
+
+```bash
+gcloud run deploy cryptonic-web   --image europe-west1-docker.pkg.dev/cryptonic-468016/cryptonic-docker/cryptonic:latest   --region europe-west1   --allow-unauthenticated   --add-cloudsql-instances cryptonic-468016:europe-west1:cryptonic-prod   --set-env-vars DB_NAME=cryptonic_prod,DB_USER=postgres,DB_PASSWORD=YOUR_PASSWORD,DB_CONNECTION_NAME=cryptonic-468016:europe-west1:cryptonic-prod,SECRET_KEY=YOUR_SECRET_KEY
+```
+
+> Make sure `ALLOWED_HOSTS` in `prod.py` includes `.run.app`.
+
+---
+
+## 4. Running Migrations
+
+Cloud Run is stateless, so run migrations via a **Cloud Run Job**:
+
+```bash
+gcloud run jobs create run-migrations   --image europe-west1-docker.pkg.dev/cryptonic-468016/cryptonic-docker/cryptonic:latest   --region europe-west1   --add-cloudsql-instances cryptonic-468016:europe-west1:cryptonic-prod   --set-env-vars DB_NAME=cryptonic_prod,DB_USER=postgres,DB_PASSWORD=YOUR_PASSWORD,DB_CONNECTION_NAME=cryptonic-468016:europe-west1:cryptonic-prod,SECRET_KEY=YOUR_SECRET_KEY   --command "python"   --args "manage.py","migrate","--noinput","--settings=website.settings.prod"
+```
+
+Run the job:
+```bash
+gcloud run jobs execute run-migrations --region europe-west1
+```
+
+---
+
+## 5. Collect Static Files
+
+Similar to migrations, run:
+```bash
+gcloud run jobs create collect-static   --image europe-west1-docker.pkg.dev/cryptonic-468016/cryptonic-docker/cryptonic:latest   --region europe-west1   --add-cloudsql-instances cryptonic-468016:europe-west1:cryptonic-prod   --set-env-vars GS_STATIC_BUCKET_NAME=cryptonic-static-prod,SECRET_KEY=YOUR_SECRET_KEY   --command "python"   --args "manage.py","collectstatic","--noinput","--settings=website.settings.prod"
+```
+
+Run:
+```bash
+gcloud run jobs execute collect-static --region europe-west1
+```
+
+---
+
+## 6. Create Superuser
+
+Use a job with environment variables:
+```bash
+gcloud run jobs create createsu   --image europe-west1-docker.pkg.dev/cryptonic-468016/cryptonic-docker/cryptonic:latest   --region europe-west1   --add-cloudsql-instances cryptonic-468016:europe-west1:cryptonic-prod   --set-env-vars DJANGO_SUPERUSER_USERNAME=admin,DJANGO_SUPERUSER_PASSWORD=YOUR_PASSWORD,DJANGO_SUPERUSER_EMAIL=you@example.com,SECRET_KEY=YOUR_SECRET_KEY   --command "python"   --args "manage.py","createsuperuser","--noinput","--settings=website.settings.prod"
+```
+
+Run:
+```bash
+gcloud run jobs execute createsu --region europe-west1
+```
+
+---
+
+## 7. Updating the App
+
+When code changes:
+```bash
+docker build -t cryptonic .
+docker tag cryptonic europe-west1-docker.pkg.dev/cryptonic-468016/cryptonic-docker/cryptonic:latest
+docker push europe-west1-docker.pkg.dev/cryptonic-468016/cryptonic-docker/cryptonic:latest
+gcloud run deploy cryptonic-web --image europe-west1-docker.pkg.dev/cryptonic-468016/cryptonic-docker/cryptonic:latest --region europe-west1
+```
+
+Run migrations and collect static after deploy if needed.
+
+---
+
+## 8. Troubleshooting
+
+- **500 Error**: Check Cloud Run logs in Google Cloud Console → Logging → Error.
+- **Static files missing**: Ensure `collectstatic` job ran successfully and `STATICFILES_STORAGE` is set to GCS.
+- **Database errors**: Verify Cloud SQL connection name and credentials.
+
+---
+
+End of Guide.

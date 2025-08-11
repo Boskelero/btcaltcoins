@@ -9,7 +9,7 @@ from .tokenData import fetch_cryptorank_data, fetch_global_market
 from django.core.paginator import Paginator
 
 
-def tokenomics_home_page(request):
+def tokenomics_dashboard(request):
     data = fetch_cryptorank_data()
     global_market = fetch_global_market()
     # Pretty-print the JSON response for logging purposes

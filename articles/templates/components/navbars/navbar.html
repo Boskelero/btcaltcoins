@@ -5,51 +5,78 @@
   <!-- ▸ TOP STRIP ------------------------------------------------------ -->
   <div class="d-flex justify-content-between align-items-center px-3 py-2 small">
 
-    <!-- A • links -->
-    <nav>
-      <!-- desktop links -->
-      <div class="d-none d-lg-flex align-items-center gap-3 small">
-        <a href="{% url 'about-us' %}" class="text-white text-decoration-none">About&nbsp;us</a>
-        <a href="mailto:contact@cryptonic.co" class="text-white text-decoration-none">Contact</a>
-        <a href="{% url 'newsletter-page' %}" class="text-white text-decoration-none">Newsletter</a>
-        <a href="{% url 'advertise' %}" class="text-warning text-decoration-none">Advertise</a>
-      </div>
+  <!-- A • links -->
+  <nav class="flex-grow-1">
+    <!-- desktop links -->
+    <div class="d-none d-lg-flex align-items-center gap-3 small">
+      <a href="{% url 'articles:about-us' %}" class="text-white text-decoration-none">About&nbsp;us</a>
+      <a href="mailto:contact@cryptonic.co" class="text-white text-decoration-none">Contact</a>
+      <a href="{% url 'articles:newsletter-page' %}" class="text-white text-decoration-none">Newsletter</a>
+      <a href="{% url 'articles:advertise' %}" class="text-warning text-decoration-none">Advertise</a>
 
-      <!-- mobile icons -->
-      <div class="d-flex d-lg-none align-items-center gap-2">
-        <a href="#"><img src="{% static 'images/icons/x.svg'  %}" alt="X" width="20" ></a>
-        <a href="#"><img src="{% static 'images/icons/tg.svg' %}" alt="TG" width="20"></a>
-        <a href="#"><img src="{% static 'images/icons/rss.svg'%}" alt="RSS" width="20"></a>
-      </div>
-    </nav>
+      {% if user.is_authenticated %}
+        {% if user.is_superuser %}
+          <span class="badge bg-danger">Superadmin</span>
+        {% elif user.author_profile %}
+          <span class="badge bg-primary">Author: {{ user.author_profile.name|default:user.username }}</span>
+        {% else %}
+          <span class="badge bg-secondary">Logged in: {{ user.username }}</span>
+        {% endif %}
 
-    <!-- B • theme toggle -->
-    <button id="themeToggleBtn" class="btn p-0 border-0 bg-transparent" style="font-size:1.1rem;">
-      <i id="themeIcon"
-        class="bi {% if request.session.theme == 'dark' %}bi-moon-fill text-warning{% else %}bi-brightness-high text-light{% endif %}"
-        style="opacity:.8;"></i>
-    </button>
+        {% if user.is_staff %}
+          <a href="/admin/" class="text-decoration-none ms-2">Go to Admin</a>
+        {% endif %}
 
-    <!-- ◆ Dark Theme & Light Theme ----------------------------- -->
-    <script>
-      document.addEventListener("DOMContentLoaded", () => {
-        const btn = document.getElementById("themeToggleBtn");
-        const icon = document.getElementById("themeIcon");
+        <a href="{% url 'author:dashboard' %}" class="text-decoration-none ms-2">Dashboard</a>
+        <a href="{% url 'logout' %}?next={{ request.path }}" class="text-decoration-none ms-2">Logout</a>
+      {% else %}
+        <a href="{% url 'login' %}?next={{ request.path }}" class="text-danger text-decoration-none">
+          Login
+        </a>
+      {% endif %}
+    </div>
 
-        btn.addEventListener("click", () => {
-          const dark = icon.classList.contains("bi-moon-fill");
-          icon.classList.toggle("bi-moon-fill", !dark);
-          icon.classList.toggle("bi-brightness-high", dark);
-          icon.classList.toggle("text-warning", !dark);
-          icon.classList.toggle("text-light", dark);
-          const mode = dark ? "light" : "dark";
-          document.documentElement.setAttribute("data-bs-theme", mode);
-          window.location.href = `/set-theme/${mode}/`;
-        });
+    <!-- mobile icons -->
+    <div class="d-flex d-lg-none align-items-center gap-2">
+      <a href="#"><img src="{% static 'images/icons/x.svg'  %}" alt="X" width="20"></a>
+      <a href="#"><img src="{% static 'images/icons/tg.svg' %}" alt="TG" width="20"></a>
+      <a href="#"><img src="{% static 'images/icons/rss.svg'%}" alt="RSS" width="20"></a>
+      {% if user.is_authenticated %}
+        <a href="{% url 'author:dashboard' %}" class="text-decoration-none ms-2">Dashboard</a>
+      {% else %}
+        <a href="{% url 'login' %}?next={{ request.path }}" class="text-danger text-decoration-none ms-2">Login</a>
+      {% endif %}
+    </div>
+  </nav>
+
+  <!-- B • theme toggle -->
+  <button id="themeToggleBtn" class="btn p-0 border-0 bg-transparent" style="font-size:1.1rem;">
+    <i id="themeIcon"
+       class="bi {% if request.session.theme == 'dark' %}bi-moon-fill text-warning{% else %}bi-brightness-high text-light{% endif %}"
+       style="opacity:.8;"></i>
+  </button>
+
+  <!-- ◆ Dark Theme & Light Theme ----------------------------- -->
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const btn = document.getElementById("themeToggleBtn");
+      const icon = document.getElementById("themeIcon");
+
+      btn.addEventListener("click", () => {
+        const dark = icon.classList.contains("bi-moon-fill");
+        icon.classList.toggle("bi-moon-fill", !dark);
+        icon.classList.toggle("bi-brightness-high", dark);
+        icon.classList.toggle("text-warning", !dark);
+        icon.classList.toggle("text-light", dark);
+        const mode = dark ? "light" : "dark";
+        document.documentElement.setAttribute("data-bs-theme", mode);
+        window.location.href = `/set-theme/${mode}/`;
       });
-    </script>
+    });
+  </script>
 
-  </div>
+</div>
+
   <!-- /top strip -->
 </div>
 
@@ -75,13 +102,14 @@
 
       <ul class="navbar-nav mx-auto">
         <li class="nav-item"><a class="nav-link fw-bold text-white text-uppercase"
-          href="{% url 'category' categoryValue='news' %}">News</a></li>
-        <li class="nav-item"><a class="nav-link fw-bold text-white text-uppercase" href="{% url 'view_featured' %}">Feature</a></li>
+          href="{% url 'articles:category' categoryValue='news' %}">News</a></li>
+        <li class="nav-item"><a class="nav-link fw-bold text-white text-uppercase" href="{% url 'articles:view_featured' %}">Feature</a></li>
         <li class="nav-item"><a class="nav-link fw-bold text-white text-uppercase" href="#">Markets</a></li>
+        <li class="nav-item"><a class="nav-link fw-bold text-white text-uppercase" href="{% url 'tokenomics-dashboard' %}">Tokenomics</a></li>
         <li class="nav-item"><a class="nav-link fw-bold text-white text-uppercase"
-          href="{% url 'category' categoryValue='guide' %}">Education</a></li>
+          href="{% url 'articles:category' categoryValue='guide' %}">Education</a></li>
         <li class="nav-item"><a class="nav-link fw-bold text-white text-uppercase" href="#">Reviews</a></li>
-        <li class="nav-item"><a class="nav-link fw-bold text-white text-uppercase" href="/category/press-release">Press releases</a></li>
+        <!-- <li class="nav-item"><a class="nav-link fw-bold text-white text-uppercase" href="/category/press-release">Press releases</a></li> -->
         <!-- <li class="nav-item"><a class="nav-link fw-bold text-white text-uppercase" href="#">Opinion</a></li> -->
         <!-- <li class="nav-item"><a class="nav-link fw-bold text-warning text-uppercase" href="#">Advertise</a></li> -->
       </ul>
@@ -90,7 +118,7 @@
       <div class="d-flex align-items-center gap-3">
 
         <!-- A • desktop search bar (hidden first) -->
-        <form id="desktopSearch" action="{% url 'search_articles' %}" method="get" class="search-bar d-none mb-2"
+        <form id="desktopSearch" action="{% url 'articles:search_articles' %}" method="get" class="search-bar d-none mb-2"
           style="width:400px;">
 
           <input type="text" name="query"
@@ -115,7 +143,7 @@
 
         <!-- C • mobile search bar -->
         <div class="d-block d-lg-none w-100 px-2">
-          <form action="{% url 'search_articles' %}" method="get" class="search-bar d-flex d-lg-none mt-2 w-100">
+          <form action="{% url 'articles:search_articles' %}" method="get" class="search-bar d-flex d-lg-none mt-2 w-100">
             <input type="text" name="query"
               class="form-control bg-dark border-0 text-light rounded-start px-3 flex-grow-1"
               placeholder="Search articles…" style="height:45px;">

@@ -3,37 +3,32 @@ from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib.sitemaps.views import sitemap
-
 from articles.sitemaps import StaticSitemap, ArticlesSitemap
 
-# Sitemaps dictionary
-sitemaps = {
-    'static': StaticSitemap,
-    'articles': ArticlesSitemap,
-}
+sitemaps = {'static': StaticSitemap, 'articles': ArticlesSitemap}
 
 urlpatterns = [
     path('admin/', admin.site.urls),
 
-    # Authentication first, then custom members URLs
-    path('members/', include('django.contrib.auth.urls')),
-    path('members/', include('members.urls')),
+    # Built-in auth (login/logout/password reset)
+    path('account/', include('django.contrib.auth.urls')),  # /account/login/
 
-    # CKEditor 5
+    # namespaced includes
+    path('telegram/', include(('telegram_bot.urls', 'telegram'), namespace='telegram')),
+    path('twitter/', include(('twitter_bot.urls', 'twitter'), namespace='twitter')),
+    
+    # Authors: public pages + private dashboard
+    path('authors/', include(('authors.urls', 'author'), namespace='author')),
+
+    # Other apps
     path('ckeditor5/', include('django_ckeditor_5.urls')),
-
-    # Sitemaps
-    path('sitemap.xml/', sitemap, {'sitemaps': sitemaps}, name='django.contrib.sitemaps.views.sitemap'),
-
-    # Custom app routes
-    path('authors/', include('authors.urls')),
     path('tokenomics/', include('tokenomics.urls')),
     path('api/', include('api.urls')),
-    path('', include('articles.urls')),
-]
+    path('', include(('articles.urls', 'articles'), namespace='articles')),
 
-# Serve media files in development
-urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+    path('sitemap.xml', sitemap, {'sitemaps': sitemaps},
+         name='django.contrib.sitemaps.views.sitemap'),
+] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 
 # Live reload during development
 if settings.DEBUG:

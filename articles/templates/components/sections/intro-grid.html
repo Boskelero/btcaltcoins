@@ -9,7 +9,7 @@
                 <!-- Block First Feature Article:-->
                 <div class="col-12 col-lg-8 ">
                     <div class="position-relative rounded-4 overflow-hidden">
-                        <a href="{% url 'article_page' slug=first_article.slug %}" style="text-decoration: none;">
+                        <a href="{% url 'articles:article_page' slug=first_article.slug %}" style="text-decoration: none;">
                             <!-- Image -->
                             {% if first_article.cover_image %}
                             <img class="w-100 rounded-4 zoom-image" src="{{first_article.cover_image.url}}"
@@ -40,7 +40,7 @@
                     <!-- Title and Meta BELOW the image -->
                     <div class="mt-3 px-1">
                         <h3 class="fw-bold">
-                            <a href="{% url 'article_page' slug=first_article.slug %}" style="text-decoration: none;">
+                            <a href="{% url 'articles:article_page' slug=first_article.slug %}" style="text-decoration: none;">
                                 {{first_article.title}}
                             </a>
                         </h3>
@@ -64,7 +64,7 @@
                         {% endif %}
                     ">
                     <div class="h-100 border-0">
-                        <a href="{% url 'article_page' slug=news.slug %}"
+                        <a href="{% url 'articles:article_page' slug=news.slug %}"
                             class="text-decoration-none d-block text-wrap image-container">
                             {% if news.cover_image %}
                             <img class="img-fluid zoom-image" src="{{ news.cover_image.url }}"
@@ -82,7 +82,7 @@
                                 <span class="text-success fw-bold me-2">Crypto Market News</span>
                             </div>
                             <h6 class="fw-bold">
-                                <a href="{% url 'article_page' slug=news.slug %}">{{ news.title }}</a>
+                                <a href="{% url 'articles:article_page' slug=news.slug %}">{{ news.title }}</a>
                             </h6>
 
                             {% if forloop.first %}

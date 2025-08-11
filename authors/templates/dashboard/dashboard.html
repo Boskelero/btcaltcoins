@@ -1,0 +1,45 @@
+{% extends "dashboard/base-template.html" %}
+{% block content_wrapper %}
+<section class="py-4">
+  <div class="container">
+    <h1 class="h3 mb-3">Author Dashboard</h1>
+    <div class="row g-3">
+      <div class="col-12 col-md-4"><div class="card shadow-sm rounded-4"><div class="card-body">
+        <div class="small text-muted">Total Articles</div><div class="display-6">{{ total_articles }}</div>
+      </div></div></div>
+      <div class="col-12 col-md-4"><div class="card shadow-sm rounded-4"><div class="card-body">
+        <div class="small text-muted">Published</div><div class="display-6">{{ published_count }}</div>
+      </div></div></div>
+      <div class="col-12 col-md-4"><div class="card shadow-sm rounded-4"><div class="card-body">
+        <div class="small text-muted">Drafts</div><div class="display-6">{{ draft_count }}</div>
+      </div></div></div>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mt-4">
+      <h2 class="h5 mb-0">Recent Articles</h2>
+      <div>
+        <a href="{% url 'author:author-my-articles' %}" class="btn btn-outline-secondary btn-sm">All my articles</a>
+        <a href="{% url 'author:author-article-create' %}" class="btn btn-primary btn-sm ms-2">New Article</a>
+      </div>
+    </div>
+
+    <div class="row g-3 mt-1">
+      {% for a in my_articles %}
+      <div class="col-12 col-md-6 col-lg-4">
+        <div class="card h-100 shadow-sm rounded-4">
+          <div class="card-body">
+            <h3 class="h6 mb-1">{{ a.title|truncatechars:80 }}</h3>
+            <div class="small text-muted">
+              {% if a.published %}Published{% else %}Draft{% endif %} • {{ a.publish_at|date:"M d, Y H:i" }}
+            </div>
+            <a href="{% url 'author:author-article-edit' a.pk %}" class="btn btn-sm btn-outline-primary mt-2">Edit</a>
+          </div>
+        </div>
+      </div>
+      {% empty %}
+      <p class="text-muted">No articles yet. Create your first one.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

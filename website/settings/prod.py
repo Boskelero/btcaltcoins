@@ -1,40 +1,59 @@
 from .base import *
 import os
-from google.auth import default
 
 DEBUG = False
 
-ALLOWED_HOSTS = ['.run.app']
-
+ALLOWED_HOSTS = [".run.app"]  # add your custom domain later if you map one
 
 CSRF_TRUSTED_ORIGINS = [
-    'https://*.run.app',
+    "https://*.run.app",
+    "https://cryptonic-web-540632410326.europe-west1.run.app",
 ]
 
-# 🔐 Google Cloud Storage setup (bucket names set in dev.py / prod.py)
-GS_CREDENTIALS, _ = default()
+# Cloud Run proxies HTTPS -> HTTP in the container
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+USE_X_FORWARDED_HOST = True
 
-# Security
+# --- Google Cloud Storage credentials (safe fallback locally) ---
+try:
+    from google.auth import default as google_auth_default
+    GS_CREDENTIALS, _ = google_auth_default()
+except Exception:
+    GS_CREDENTIALS = None  # django-storages will fall back to ADC if available
+
+# --- Security ---
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
 SECURE_SSL_REDIRECT = True
+# Optional but recommended once you confirm HTTPS-only works everywhere:
+# SECURE_HSTS_SECONDS = 31536000
+# SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+# SECURE_HSTS_PRELOAD = True
 
-# Cloud SQL via Unix socket
+# --- Database (Cloud SQL over Unix socket) ---
+DB_NAME = os.environ["DB_NAME"]
+DB_USER = os.environ["DB_USER"]
+DB_PASSWORD = os.environ["DB_PASSWORD"]
+DB_CONNECTION_NAME = os.environ["DB_CONNECTION_NAME"]  # project:region:instance
+
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME': os.getenv('DB_NAME'),
-        'USER': os.getenv('DB_USER'),
-        'PASSWORD': os.getenv('DB_PASSWORD'),
-        'HOST': f"/cloudsql/{os.getenv('DB_CONNECTION_NAME')}",
-        'PORT': '5432',
-        'CONN_MAX_AGE': 60,
+    "default": {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": DB_NAME,
+        "USER": DB_USER,
+        "PASSWORD": DB_PASSWORD,
+        "HOST": f"/cloudsql/{DB_CONNECTION_NAME}",
+        "PORT": "5432",
     }
 }
 
-# Production Google Cloud Storage Images buckets
-GS_MEDIA_BUCKET_NAME = 'cryptonic-media-prod'
-GS_STATIC_BUCKET_NAME = 'cryptonic-static-prod'
+# --- Buckets (must exist & service account must have permissions) ---
+GS_MEDIA_BUCKET_NAME = "cryptonic-media-prod"
+GS_STATIC_BUCKET_NAME = "cryptonic-static-prod"
 
-# A STATIC_ROOT is fine even if you store static in GCS
-STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
+# static served from GCS
+STATIC_URL = f"https://storage.googleapis.com/{GS_STATIC_BUCKET_NAME}/"
+# or with your own domain/CDN later
+
+# not used for serving when using GCS, but Django wants it set
+STATIC_ROOT = BASE_DIR / "staticfiles"

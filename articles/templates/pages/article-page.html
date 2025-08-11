@@ -189,7 +189,7 @@
                 {% for news in latest_news %}
                 <div class="d-flex align-items-start gap-3 p-2 rounded-3 mb-2">
                     {% if news.cover_image %}
-                    <a href="{% url 'article_page' slug=news.slug %}" class="flex-shrink-0">
+                    <a href="{% url 'articles:article_page' slug=news.slug %}" class="flex-shrink-0">
                         <img src="{{ news.cover_image.url }}" alt="{{ news.title|truncatechars:1 }}"
                             style="width:80px; height:80px; object-fit:cover; border-radius:4px;" loading="lazy">
                     </a>
@@ -200,7 +200,7 @@
                             {{ cat.name }}{% if not forloop.last %}, {% endif %}
                             {% endfor %}
                         </div>
-                        <a href="{% url 'article_page' slug=news.slug %}" class="fw-bold text-decoration-none">{{ news.title }}</a>
+                        <a href="{% url 'articles:article_page' slug=news.slug %}" class="fw-bold text-decoration-none">{{ news.title }}</a>
                     </div>
                 </div>
                 {% endfor %}

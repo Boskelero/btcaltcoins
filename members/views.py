@@ -32,14 +32,7 @@ def logout_user(request):
 
 @login_required
 def user_dashboard(request):
-    articles = Article.objects.prefetch_related('categories').filter(author=request.user).order_by('-created_at')
-    for article in articles:
-        # Sort categories so that "News" appears last and limit to 2 categories
-        categories = article.categories.all()
-        sorted_categories = sorted(categories, key=lambda c: (c.name == 'News', c.name))
-        if len(sorted_categories) > 2:
-            sorted_categories = sorted_categories[:1] + sorted_categories[-1:]
-        article.sorted_categories = sorted_categories
+    articles = None
     return render(request, 'user-dashboard.html', {'articles': articles})
 
 @login_required

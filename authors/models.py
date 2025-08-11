@@ -6,13 +6,13 @@ User = get_user_model()
 
 class Author(models.Model):
     RANK_CHOICES = [
-        ('freelancer', 'Freelancer'),       # Ad-hoc or limited access
-        ('external', 'Contributor'),        # Trusted external partner
-        ('internal', 'Staff Writer'),       # In-house writer
-        ('editor', 'Editor'),               # Full access
+        ('freelancer', 'Freelancer'),
+        ('external', 'Contributor'),
+        ('internal', 'Staff Writer'),
+        ('editor', 'Editor'),
     ]
 
-    user = models.OneToOneField(User, null=True, on_delete=models.CASCADE)
+    user = models.OneToOneField(User, null=True, on_delete=models.CASCADE, related_name='author_profile')
     profile_image = models.ImageField(upload_to='user-profile-images', null=True, blank=True)
     name = models.CharField(max_length=50, unique=True)
     slug = models.SlugField(unique=True)
@@ -25,7 +25,7 @@ class Author(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return str(self.name or self.user)
+        return self.name or (self.user and self.user.get_username()) or "Author"
 
     def save(self, *args, **kwargs):
         if not self.slug:
@@ -40,4 +40,4 @@ class Author(models.Model):
         return self.rank == 'editor'
 
     def can_access_dashboard(self):
-        return self.rank in ['internal', 'editor', 'external']
+        return self.rank in ['external', 'internal', 'editor']

@@ -3,7 +3,8 @@ from django.urls import path, include
 from django.views.generic import TemplateView
 from . import views 
 
-# General URL patterns
+app_name = "articles"
+
 urlpatterns = [
     path('', views.home_page, name='home_page'),
     path('search/', views.search_articles, name='search_articles'),

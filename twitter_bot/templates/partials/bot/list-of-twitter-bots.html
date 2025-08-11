@@ -1,0 +1,48 @@
+<div class="container p-3">
+  {% if twitter_bots %}
+    <div class="row g-4">
+      {% for bot in twitter_bots %}
+        <div class="col-md-4">
+          <a href="#" class="text-decoration-none" onclick="selectTwitterBot(this)">
+            <div class="bot-item border rounded p-3 shadow-sm h-100 {% if request.session.theme == 'dark' %}bg-dark text-white{% else %}bg-light{% endif %}">
+              <h6 class="mb-1">🐦 {{ bot.name }}</h6>
+              <p class="text-muted mb-0">Click to open dashboard</p>
+            </div>
+          </a>
+        </div>
+      {% endfor %}
+    </div>
+
+    <div class="mt-4 d-flex justify-content-center">
+      {% if page_obj.has_previous %}
+        <button class="btn btn-outline-primary btn-sm me-2"
+                hx-get="{% url 'twitter:paginated_twitter_bot_list' %}?page={{ page_obj.previous_page_number }}"
+                hx-target="#bot-list-container"
+                hx-swap="innerHTML">← Prev</button>
+      {% endif %}
+
+      <span class="btn btn-outline-secondary btn-sm disabled">
+        Page {{ page_obj.number }} of {{ paginator.num_pages }}
+      </span>
+
+      {% if page_obj.has_next %}
+        <button class="btn btn-outline-primary btn-sm ms-2"
+                hx-get="{% url 'twitter:paginated_twitter_bot_list' %}?page={{ page_obj.next_page_number }}"
+                hx-target="#bot-list-container"
+                hx-swap="innerHTML">Next →</button>
+      {% endif %}
+    </div>
+  {% else %}
+    <p class="text-muted">No bots found.</p>
+  {% endif %}
+</div>
+
+<script>
+  function selectTwitterBot(selected) {
+    const $ = window.jQuery || null;
+    if ($) {
+      $(".bot-item").removeClass("border-success");
+      $(selected).find(".bot-item").addClass("border-success");
+    }
+  }
+</script>

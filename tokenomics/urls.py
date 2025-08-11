@@ -6,5 +6,5 @@ from .import views
 #  path '' looks like this: http://localhost:8000/tokenomics/
 
 urlpatterns = [
-    path('', views.tokenomics_home_page, name='tokenomics_home_page'),
+    path('', views.tokenomics_dashboard, name='tokenomics-dashboard'),
 ] 
