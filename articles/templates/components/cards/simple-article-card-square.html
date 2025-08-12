@@ -3,7 +3,7 @@
 
 <div class="{{ col_class|default:'col-sm-3' }}">
     <div class="h-100 border-0">
-        <a href="{% url 'article_page' slug=article.slug %}"
+        <a href="{% url 'articles:article_page' slug=article.slug %}"
            class="text-decoration-none d-block text-wrap image-container">
 
             {% if article.cover_image %}
@@ -37,7 +37,7 @@
            {% comment %}  {% endcomment %} 
 
             <h6 class="fw-bold">
-                <a href="{% url 'article_page' slug=article.slug %}">
+                <a href="{% url 'articles:article_page' slug=article.slug %}">
                     {{ article.title }}
                 </a>
             </h6>

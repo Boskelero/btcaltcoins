@@ -55,55 +55,59 @@
   <div class="bg-black text-white">
     <div class="d-flex justify-content-between align-items-center px-3 py-2 small">
 
-      <!-- A • links -->
-      <nav class="flex-grow-1">
-        <!-- desktop links -->
-        <div class="d-none d-lg-flex align-items-center gap-3 small">
-          <a href="{% url 'articles:home_page' %}" class="text-white text-decoration-none">To&nbsp;publication</a>
+        <!-- A • links -->
+        <nav class="flex-grow-1">
+          <!-- desktop links -->
+          <div class="d-none d-lg-flex align-items-center gap-3 small">
+              <a href="{% url 'articles:home_page' %}" class="text-white text-decoration-none">To&nbsp;publication</a>
+              <a href="{% url 'logout' %}?next={{ request.path }}" class="text-decoration-none ms-2">Logout</a>
 
-          {% if user.is_authenticated %}
-            {% if user.is_superuser %}
-              <span class="badge bg-danger">Superadmin</span>
-              <a href="{% url 'twitter:dashboard' %}"  class="text-decoration-none ms-2">Twitter</a>
-              <a href="{% url 'telegram:dashboard' %}" class="text-decoration-none ms-2">Telegram</a>
-            {% elif user.author_profile %}
-              <span class="badge bg-primary">Author: {{ user.author_profile.name|default:user.username }}</span>
+              {% if user.is_authenticated %}
+                {% if user.is_superuser %}
+                  <span class="badge bg-danger">Superadmin</span>
+                 
+                  
+                {% elif user.author_profile %}
+                  <span class="badge bg-primary">Author: {{ user.author_profile.name|default:user.username }}</span>
+                {% else %}
+                  <span class="badge bg-secondary">Logged in: {{ user.username }}</span>
+                {% endif %}
+                {% if user.is_staff %}
+                    <a href="/admin/" class="text-decoration-none ms-2 ">Super dashboard</a>
+                    <a href="{% url 'twitter:dashboard' %}"  class="text-decoration-none ms-2">Twitter</a>
+                    <a href="{% url 'telegram:dashboard' %}" class="text-decoration-none ms-2">Telegram</a>
+                    <a href="{% url 'chatgpt:dashboard' %}" class="text-decoration-none ms-2">Chatgpt</a>
+                    <a href="{% url 'prompts:dashboard' %}" class="text-decoration-none ms-2">Prompts</a>
+                {% endif %}
+                <a href="{% url 'author:dashboard' %}" class="text-decoration-none ms-2">Author</a>
+              {% else %}
+                <a href="{% url 'login' %}?next={{ request.path }}" class="text-danger text-decoration-none">
+                  Error
+                </a>
+              {% endif %}
+
+          </div>
+
+          <!-- mobile icons -->
+          <div class="d-flex d-lg-none align-items-center gap-2">
+            <a href="#"><img src="{% static 'images/icons/x.svg'  %}" alt="X" width="20"></a>
+            <a href="#"><img src="{% static 'images/icons/tg.svg' %}" alt="TG" width="20"></a>
+            <a href="#"><img src="{% static 'images/icons/rss.svg'%}" alt="RSS" width="20"></a>
+            {% if user.is_authenticated %}
+              <a href="{% url 'author:dashboard' %}" class="text-decoration-none ms-2">Dashboard</a>
             {% else %}
-              <span class="badge bg-secondary">Logged in: {{ user.username }}</span>
+              <a href="{% url 'login' %}?next={{ request.path }}" class="text-danger text-decoration-none ms-2">Login</a>
             {% endif %}
-            {% if user.is_staff %}
-              <a href="/admin/" class="text-decoration-none ms-2 ">Super dashboard</a>
-            {% endif %}
-            <a href="{% url 'author:dashboard' %}" class="text-decoration-none ms-2">Author</a>
-            <a href="{% url 'logout' %}?next={{ request.path }}" class="text-decoration-none ms-2">Logout</a>
-          {% else %}
-            <a href="{% url 'login' %}?next={{ request.path }}" class="text-danger text-decoration-none">
-              Error
-            </a>
-          {% endif %}
+          </div>
+        </nav>
 
-        </div>
-
-        <!-- mobile icons -->
-        <div class="d-flex d-lg-none align-items-center gap-2">
-          <a href="#"><img src="{% static 'images/icons/x.svg'  %}" alt="X" width="20"></a>
-          <a href="#"><img src="{% static 'images/icons/tg.svg' %}" alt="TG" width="20"></a>
-          <a href="#"><img src="{% static 'images/icons/rss.svg'%}" alt="RSS" width="20"></a>
-          {% if user.is_authenticated %}
-            <a href="{% url 'author:dashboard' %}" class="text-decoration-none ms-2">Dashboard</a>
-          {% else %}
-            <a href="{% url 'login' %}?next={{ request.path }}" class="text-danger text-decoration-none ms-2">Login</a>
-          {% endif %}
-        </div>
-      </nav>
-
-      <!-- B • theme toggle -->
-      <button id="themeToggleBtn" class="btn p-0 border-0 bg-transparent" style="font-size:1.1rem;">
-        <i id="themeIcon"
-           class="bi {% if request.session.theme == 'dark' %}bi-moon-fill text-warning{% else %}bi-brightness-high text-light{% endif %}"
-           style="opacity:.8;"></i>
-      </button>
-    </div>
+        <!-- B • theme toggle -->
+        <button id="themeToggleBtn" class="btn p-0 border-0 bg-transparent" style="font-size:1.1rem;">
+          <i id="themeIcon"
+            class="bi {% if request.session.theme == 'dark' %}bi-moon-fill text-warning{% else %}bi-brightness-high text-light{% endif %}"
+            style="opacity:.8;"></i>
+        </button>
+      </div>
   </div>
 
   <!-- Theme toggle logic -->

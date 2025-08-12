@@ -84,7 +84,17 @@ class Article(models.Model):
     pinned_until = models.DateTimeField(null=True, blank=True)
     preview_token = models.UUIDField(default=uuid.uuid4, editable=False, unique=True, null=True, blank=True)
     google_index = models.BooleanField(default=True, help_text="Uncheck to prevent Google from indexing this article.")
+    ai_generated = models.BooleanField(default=False, db_index=True)
 
+    @property
+    def status(self) -> str:
+
+        if self.published:
+            return "published"
+        if self.publish_at and self.publish_at > timezone.now():
+            return "scheduled"
+        return "draft"
+    
     @property
     def is_actively_pinned(self):
         return self.is_pinned and (not self.pinned_until or self.pinned_until > timezone.now())

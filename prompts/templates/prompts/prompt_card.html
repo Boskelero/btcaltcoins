@@ -1,0 +1,33 @@
+<div id="base-template-{{ template.id }}" class="card h-100 shadow-sm">
+  <div class="card-body">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <strong class="me-2">{{ template.name }}</strong>
+      <span class="badge bg-secondary fw-semibold">{{ template.category }}</span>
+    </div>
+
+    <div id="toggleBaseTemplatePanel-{{ template.id }}" style="display:none;" class="mt-3">
+      <div class="d-flex justify-content-end">
+        <button type="button" class="btn btn-sm btn-link"
+                onclick="togglePromptsFeaturePanel('toggleBaseTemplatePanel-{{ template.id }}')">Close</button>
+      </div>
+      <pre class="small border rounded p-2" style="white-space:pre-wrap;">{{ template.template_text }}</pre>
+    </div>
+  </div>
+
+  <div class="card-footer d-flex justify-content-between align-items-center">
+    <small class="text-muted">Updated {{ template.updated_at|date:"Y-m-d H:i" }}</small>
+    <div class="d-flex gap-2 align-items-center">
+      <button type="button" class="btn btn-outline-secondary btn-sm"
+              onclick="togglePromptsFeaturePanel('toggleBaseTemplatePanel-{{ template.id }}')">
+        View
+      </button>
+      <button class="btn btn-outline-secondary btn-sm"
+        hx-get="{% url 'prompts:edit_base_template' template.id %}"
+        hx-target="#base-template-{{ template.id }}"
+        hx-swap="outerHTML">
+        ✏️ Edit
+      </button>
+
+    </div>
+  </div>
+</div>

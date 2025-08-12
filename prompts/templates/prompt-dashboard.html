@@ -1,0 +1,65 @@
+{% extends "dashboard/base-template.html" %}
+
+
+{% block title %}Prompt Dashboard{% endblock %}
+{% block meta_description %}Manage base and category prompts.{% endblock %}
+
+{% block content_wrapper %}
+<form style="display:none;">{% csrf_token %}</form>
+
+<section class="container rounded-2 p-3 my-5 home-made-shadow" style="max-width:1150px;">
+  <div class="container my-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-2">
+      <h5 class="mb-0"><span class="fw-semibold font-monospace">Prompts</span></h5>
+      <h5>🪄</h5>
+    </div>
+    <pre class="small p-2" style="white-space:pre-wrap;">
+        Here you can add and change prompts for base and categories.
+    </pre>
+  </div>
+
+  <div class="container my-2">
+    <div class="d-flex justify-content-between align-items-center border-bottom pb-2 my-2 text-muted"
+         style="cursor:pointer;" onclick="togglePromptsFeaturePanel('toogle-chatgpt-base-template-panel')">
+      <small class="mb-0">📂 Prompt Templates</small>
+      <small id="toogle-chatgpt-base-template-panel-arrow">⬇️</small>
+    </div>
+
+    <div id="toogle-chatgpt-base-template-panel" style="display:none;" class="container shadow-sm p-1">
+      {% if base_prompts %}
+        <div class="row g-4">
+          {% for template in base_prompts %}
+            <div class="col-md-6">
+              {% include 'prompts/prompt_card.html' with template=template %}
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="text-muted small">No prompts found.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="container my-5 d-flex justify-content-end">
+    <a href="{% url 'prompts:dashboard' %}" class="text-muted small" style="text-decoration:none;">
+      <small>Back to dashboard</small>
+    </a>
+  </div>
+</section>
+
+<script>
+  function togglePromptsFeaturePanel(id) {
+    const content = document.getElementById(id);
+    const arrow = document.getElementById(id + "-arrow");
+    const isVisible = content.style.display === "block";
+    content.style.display = isVisible ? "none" : "block";
+    if (arrow) arrow.textContent = isVisible ? "⬇️" : "⬆️";
+  }
+
+  // Add CSRF to HTMX
+  document.body.addEventListener("htmx:configRequest", function (event) {
+    const token = document.querySelector("[name=csrfmiddlewaretoken]")?.value;
+    if (token) event.detail.headers["X-CSRFToken"] = token;
+  });
+</script>
+{% endblock %}

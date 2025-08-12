@@ -42,7 +42,7 @@
 
                 {% for category in categories %}
                 <div class="col-6 col-md-4 col-lg-3 category-card">
-                    <a href="{% url 'category' categoryValue=category.slug %}"
+                    <a href="{% url 'articles:category' categoryValue=category.slug %}"
                         class="d-block w-100 text-decoration-none text-center fw-bold fst-italic opacity-80 border rounded-5 p-3 neon-green-hover category-name">
                         {{ category.name }}
                     </a>

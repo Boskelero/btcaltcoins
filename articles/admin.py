@@ -71,6 +71,8 @@ class ArticleAdmin(admin.ModelAdmin):
         "is_pinned",
         "pinned_until",
         "preview_link",
+        'ai_generated',
+
     )
 
     # Custom column: Preview Link

@@ -12,6 +12,7 @@ env = environ.Env(
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 environ.Env.read_env(BASE_DIR / ".env")
 
+OPENAI_API_KEY = os.getenv("OPENAI_KEY")
 
 LOGIN_URL = '/account/login/'
 LOGIN_REDIRECT_URL = '/authors/dashboard/'
@@ -33,7 +34,9 @@ INSTALLED_APPS = [
     'django.contrib.sitemaps',
     'articles',
     'authors',
+    'chatgpt',
     'members',
+    'prompts',
     'tokenomics',
     'telegram_bot',
     'twitter_bot',

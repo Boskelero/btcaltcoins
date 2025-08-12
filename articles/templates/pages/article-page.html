@@ -97,7 +97,7 @@
             {% if article.categories.all %}
             <div class="d-flex flex-wrap gap-2 mb-3">
                 {% for category in article.categories.all|slice:":3" %}
-                <a href="{% url 'category' categoryValue=category.slug %}"
+                <a href="{% url 'articles:category' categoryValue=category.slug %}"
                     class="badge bg-warning text-dark text-decoration-none opacity-75">
                     {{ category.name }}
                 </a>
@@ -118,7 +118,7 @@
                         class="rounded-circle" style="width:35px;height:35px;object-fit:cover;" loading="lazy">
                     {% endif %}
                     <span>By&nbsp;
-                        <a href="{% url 'author-page' slug=article.author.slug %}"
+                        <a href="{% url 'author:author-page' slug=article.author.slug %}"
                             class="fw-semibold text-info opacity-75">{{ article.author }}</a>
                     </span>
                 </div>
@@ -156,7 +156,7 @@
                     <div class="d-flex mt-3" style="font-style:italic; color:#E8713B; opacity:0.7;">
                         <small class="m-1">Tags: </small>
                         {% for tag in article.tags.all %}
-                            <small class="m-1"><a href="{% url 'tag' tag_value=tag.slug %}"> #{{ tag.name }}, </a> </small>
+                            <small class="m-1"><a href="{% url 'articles:tag' tag_value=tag.slug %}"> #{{ tag.name }}, </a> </small>
                         {% endfor %}
                     </div>
                 {% endif %}

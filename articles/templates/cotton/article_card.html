@@ -5,7 +5,7 @@
     <!-- Text -->
     <div class="p-3 d-flex flex-column justify-content-between flex-grow-1">
       <!-- Title -->
-      <a href="{% url 'article_page' slug=article.slug %}" class="text-decoration-none fw-bold h5 mb-2 d-block">
+      <a href="{% url 'articles:article_page' slug=article.slug %}" class="text-decoration-none fw-bold h5 mb-2 d-block">
         {{ article.title }}
       </a>
 

@@ -55,7 +55,7 @@ class MyArticleCreateView(LoginRequiredMixin, AuthorOnlyMixin, CreateView):
     model = Article
     form_class = ArticleForm
     template_name = "dashboard/article_form.html"
-    success_url = reverse_lazy('author-my-articles')
+    success_url = reverse_lazy('author:author-my-articles')
     login_url = reverse_lazy('login')
 
     def form_valid(self, form):
@@ -66,7 +66,7 @@ class MyArticleUpdateView(LoginRequiredMixin, AuthorOnlyMixin, UpdateView):
     model = Article
     form_class = ArticleForm
     template_name = "dashboard/article_form.html"
-    success_url = reverse_lazy('author-my-articles')
+    success_url = reverse_lazy('author:author-my-articles')
     login_url = reverse_lazy('login')
 
     def get_queryset(self):

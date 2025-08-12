@@ -36,13 +36,13 @@
                         <div class="col-12 col-lg-4 order-1 d-flex">
                             <div class="card border-0 w-100">
                                 <div class="ratio ratio-16x9 image-container">
-                                    <a href="{% url 'article_page' slug=article.slug %}" class="text-decoration-none">
+                                    <a href="{% url 'articles:article_page' slug=article.slug %}" class="text-decoration-none">
                                         <img src="{{ article.cover_image.url }}" class="zoom-image card-img-top object-fit-cover" alt="{{ article.title }}" loading="lazy">
                                     </a>
                                 </div>
                                 <div class="card-body">
                                     <small class="text-uppercase text-primary">{{ article.category_string }}</small>
-                                    <a href="{% url 'article_page' slug=article.slug %}" class="text-decoration-none">
+                                    <a href="{% url 'articles:article_page' slug=article.slug %}" class="text-decoration-none">
                                         <h5 class="card-title fw-bold">{{ article.title }}</h5>
                                     </a>
                                 </div>
@@ -53,13 +53,13 @@
                         <div class="col-12 col-lg-4 order-3 order-lg-2 d-flex">
                             <div class="card border-0 w-100">
                                 <div class="ratio ratio-16x9 image-container">
-                                    <a href="{% url 'article_page' slug=article.slug %}" class="text-decoration-none">
+                                    <a href="{% url 'articles:article_page' slug=article.slug %}" class="text-decoration-none">
                                         <img src="{{ article.cover_image.url }}" class="zoom-image card-img-top object-fit-cover" alt="{{ article.title }}" loading="lazy">
                                     </a>
                                 </div>
                                 <div class="card-body">
                                     <small class="text-uppercase text-success">{{ article.category_string }}</small>
-                                    <a href="{% url 'article_page' slug=article.slug %}" class="text-decoration-none">
+                                    <a href="{% url 'articles:article_page' slug=article.slug %}" class="text-decoration-none">
                                         <h5 class="card-title fw-bold">{{ article.title }}</h5>
                                     </a>
                                 </div>
@@ -71,7 +71,7 @@
                             <div class="d-flex flex-column gap-3">
                     {% elif forloop.counter <= 6 %}
                         <!-- Stacked Small Cards -->
-                        <a href="{% url 'article_page' slug=article.slug %}" class="text-decoration-none">
+                        <a href="{% url 'articles:article_page' slug=article.slug %}" class="text-decoration-none">
                             <div class="image-container card border-0 d-flex flex-row align-items-center">
                                 <img src="{{ article.cover_image.url }}" class="zoom-image rounded-start img-fluid w-25 flex-shrink-0" alt="{{ article.title }}" loading="lazy">
                                 <div class="card-body p-2">

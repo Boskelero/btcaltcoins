@@ -1,0 +1,53 @@
+<div id="base-template-{{ template.id }}" class="card border-primary">
+  <div class="card-body">
+    <form method="POST"
+        hx-post="{% url 'prompts:edit_base_template' template.id %}"
+        hx-target="#base-template-{{ template.id }}"
+        hx-swap="outerHTML">
+      {% csrf_token %}
+
+      <div class="mb-2">
+        <label class="form-label">Name</label>
+        <input type="text" class="form-control" name="name" value="{{ template.name }}" required>
+      </div>
+
+      <div class="mb-2">
+        <label class="form-label">Category</label>
+        <select class="form-select" name="category" required>
+          {% for val,label in template.CATEGORY_CHOICES %}
+            <option value="{{ val }}" {% if template.category == val %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="mb-2">
+        <label class="form-label">Description</label>
+        <textarea class="form-control" name="description" rows="3">{{ template.description }}</textarea>
+      </div>
+
+      <div class="mb-2">
+        <label class="form-label">Template Text</label>
+        <textarea class="form-control" name="template_text" rows="8">{{ template.template_text }}</textarea>
+      </div>
+
+      <div class="my-3 d-flex justify-content-between">
+        <button class="btn btn-sm btn-outline-success" type="submit">💾 Save</button>
+
+        <button class="btn btn-outline-danger btn-sm"
+                hx-delete="{% url 'prompts:delete_base_template' template.id %}"
+                hx-target="#base-template-{{ template.id }}"
+                hx-swap="outerHTML"
+                onclick="return confirm('Delete this template?');">
+          🗑️ Delete
+        </button>
+
+        <button class="btn btn-sm btn-outline-secondary"
+                hx-get="{% url 'prompts:display_base_template' template.id %}"
+                hx-target="#base-template-{{ template.id }}"
+                hx-swap="outerHTML">
+          ❌ Cancel
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

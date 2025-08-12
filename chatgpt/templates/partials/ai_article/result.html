@@ -1,0 +1,22 @@
+{% if ok %}
+<div class="alert alert-success small mb-2">✅ Preview (not saved yet)</div>
+<ul class="small">
+  <li><b>Title:</b> {{ data.title }}</li>
+  <li><b>Publication:</b> {{ data.publication }}</li>
+  <li><b>Author:</b> {{ data.author }}</li>
+  <li><b>Categories:</b> {{ data.categories|join:", " }}</li>
+  <li><b>Publish:</b> {{ data.publish_mode }}{% if data.publish_mode == "schedule" %} at {{ data.publish_at }}{% endif %}</li>
+</ul>
+<div class="border rounded p-3 mt-2">
+  <div class="small text-muted">Summary</div>
+  <div class="mb-2">{{ data.summary|default:"(none)" }}</div>
+  <div class="small text-muted">Content</div>
+  <pre class="small" style="white-space:pre-wrap;">{{ data.content }}</pre>
+</div>
+<p class="small text-muted mt-3 mb-0">Next step: hook this to your real generator + DB save flow.</p>
+{% else %}
+<div class="alert alert-danger small mb-2">Please fix the following:</div>
+<ul class="small mb-0">
+  {% for e in errors %}<li>❌ {{ e }}</li>{% endfor %}
+</ul>
+{% endif %}

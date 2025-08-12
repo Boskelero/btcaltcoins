@@ -1,0 +1,43 @@
+<div id="toogle-create-url-panel" class="container my-2 p-2">
+  <form
+    hx-post="{% url 'chatgpt:generate-article' %}"
+    hx-target="#ai-step2"
+    hx-swap="innerHTML"
+    hx-indicator="#generate-article-spinner" 
+    class="d-flex flex-column gap-3"
+  >
+    {% csrf_token %}
+
+    <!-- URL -->
+    <div>
+      <small class="form-label text-muted">Article Source URL</small>
+      <input name="url" class="form-control" placeholder="https://example.com/article">
+    </div>
+
+    <!-- Optional Prompt -->
+    <div>
+      <small class="form-label text-muted">Optional Text Prompt</small>
+      <textarea name="text_prompt" class="form-control" rows="3"
+                placeholder="Or write your own prompt…"></textarea>
+    </div>
+
+    <!-- Content type -->
+    <div>
+      <small class="form-label text-muted">Content Type</small>
+      <select name="content_type" class="form-select">
+        <option value="news">News</option>
+        <option value="editorial">Editorial</option>
+        <option value="press_release">Press Release</option>
+        <option value="article" selected>General Article</option>
+      </select>
+    </div>
+
+    <button type="submit" class="btn btn-outline-success w-100">Generate Draft ✍️</button>
+
+    <!-- Spinner (hidden until HTMX request starts) -->
+    <div id="draft-spinner" class="htmx-indicator text-center mt-2" style="display:none;">
+      <div class="spinner-border" role="status" aria-label="Loading"></div>
+      <div class="small text-muted mt-2">Generating draft…</div>
+    </div>
+  </form>
+</div>
