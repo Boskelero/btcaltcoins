@@ -12,7 +12,7 @@
 
 <div class="p-2 d-flex justify-content-between">
     <label style="font-style:italic;">Published Articles: {{ request.user.article_set.count }}</label>
-    <a href="{% url 'add-article' %}"><button class="btn btn-success">Create Article</button></a>
+    <a href="{% url 'members:add-article' %}"><button class="btn btn-success">Create Article</button></a>
 </div>
 <ul 
     class="list-group"
@@ -38,10 +38,10 @@
                 <div class="">
                     <div class="m-2 d-flex justify-content-around">
                         <div class="m-2">
-                            <a href="{% url 'delete-article' article.id %}" class="btn btn-danger">Delete</a> 
+                            <a href="{% url 'members:delete-article' article.id %}" class="btn btn-danger">Delete</a> 
                         </div>
                         <div class="m-2">
-                            <a href="{% url 'edit-article' article.id %}" class="btn btn-info">Edit</a>
+                            <a href="{% url 'members:edit-article' article.id %}" class="btn btn-info">Edit</a>
                         </div>
                     </div>
                 </div>

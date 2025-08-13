@@ -25,7 +25,7 @@ def paginated_bot_list(request):
 
     if request.headers.get("HX-Request"):
         html = render_to_string(
-            "partials/bot/list-of-twitter-bots.html",   # ← namespaced + correct filename
+            "partials/bot/list-of-twitter-bots.html", 
             context,
             request=request,
         )

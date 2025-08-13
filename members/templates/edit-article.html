@@ -6,14 +6,14 @@
 <div class="p-2 d-flex justify-content-between">
     <h3 style="font-style:italic;">Edit article</h3>
     <div class="">
-        <a href="{% url 'user-dashboard' %}" class="btn btn-info">
+        <a href="{% url 'members:user-dashboard' %}" class="btn btn-info">
             Back to Dashboard
         </a>
     </div>
 </div>
 
 <div class="p-2 form-group">
-    <form action="{% url 'edit-article' article.id%}" 
+    <form action="{% url 'members:edit-article' article.id%}" 
         method="POST" enctype="multipart/form-data">
         {% csrf_token %}
         {{form.as_p}}
@@ -23,7 +23,7 @@
         <div class="d-flex justify-content-between">
             <button type="submit" value="edit-article" class="btn btn-success">Save Edits</button>
             <div class="">
-                <a href="{% url 'user-dashboard' %}" class="btn btn-info">
+                <a href="{% url 'members:user-dashboard' %}" class="btn btn-info">
                     Back to Dashboard
                 </a>
             </div>

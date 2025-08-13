@@ -12,6 +12,7 @@ urlpatterns = [
 
     # Built-in auth (login/logout/password reset)
     path('account/', include('django.contrib.auth.urls')),  # /account/login/
+    path('members/', include(('members.urls', 'members'), namespace='members')),
 
     # namespaced includes
     path('telegram/', include(('telegram_bot.urls', 'telegram'), namespace='telegram')),

@@ -6,7 +6,7 @@ from .import views
 # members/login
 # members/dashboard
 
-
+app_name = 'memebers'
 urlpatterns = [
     path('login', views.login_user, name='login'),
     path('logout', views.logout_user, name='logout'),

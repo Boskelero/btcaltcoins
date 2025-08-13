@@ -8,15 +8,9 @@
   >
     {% csrf_token %}
 
-    <!-- URL -->
+    <!-- Text Prompt to Chatgpt sent to views.py -->
     <div>
-      <small class="form-label text-muted">Article Source URL</small>
-      <input name="url" class="form-control" placeholder="https://example.com/article">
-    </div>
-
-    <!-- Optional Prompt -->
-    <div>
-      <small class="form-label text-muted">Optional Text Prompt</small>
+      <small class="form-label text-muted">Text Prompt</small>
       <textarea name="text_prompt" class="form-control" rows="3"
                 placeholder="Or write your own prompt…"></textarea>
     </div>
@@ -25,10 +19,8 @@
     <div>
       <small class="form-label text-muted">Content Type</small>
       <select name="content_type" class="form-select">
-        <option value="news">News</option>
-        <option value="editorial">Editorial</option>
-        <option value="press_release">Press Release</option>
-        <option value="article" selected>General Article</option>
+        <option value="editorial" selected>Editorial</option>
+        <option value="Press release">Press Release</option>
       </select>
     </div>
 

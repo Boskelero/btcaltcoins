@@ -31,3 +31,8 @@ DATABASES = {
 GS_MEDIA_BUCKET_NAME = 'cryptonic-media-dev'
 GS_STATIC_BUCKET_NAME = 'cryptonic-static-dev'
 
+# dev.py
+# IMPORTANT: use ONLY ONE STATICFILES_STORAGE in this file
+STATICFILES_STORAGE = "django.contrib.staticfiles.storage.StaticFilesStorage"
+STATIC_URL = "/static/"
+STATICFILES_DIRS = [BASE_DIR / "static"] 

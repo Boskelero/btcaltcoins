@@ -7,7 +7,7 @@
 <div class="p-2 d-flex justify-content-between">
     <h3 style="font-style:italic;">Add article</h3>
     <div class="">
-        <a href="{% url 'user-dashboard' %}" class="btn btn-info">
+        <a href="{% url 'members:user-dashboard' %}" class="btn btn-info">
             Back to Dashboard
         </a>
     </div>
@@ -15,7 +15,7 @@
 
 
 
-<form method="POST" action="{% url 'add-article' %}" method="POST" enctype="multipart/form-data">
+<form method="POST" action="{% url 'members:add-article' %}" method="POST" enctype="multipart/form-data">
     {% csrf_token %}
     {{ form.as_p }}
     {% block header %}
@@ -24,7 +24,7 @@
     <div class="d-flex justify-content-between">
         <button type="submit" class="btn btn-success">Save Article</button>
         <div>
-            <a href="{% url 'user-dashboard' %}" class="btn btn-info">Back to Dashboard</a>
+            <a href="{% url 'members:user-dashboard' %}" class="btn btn-info">Back to Dashboard</a>
         </div>
     </div>
 

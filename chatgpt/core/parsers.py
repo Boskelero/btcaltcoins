@@ -4,7 +4,7 @@ from bs4 import BeautifulSoup
 
 def parse_content_fields(generated_content):
     """Parse fields from the generated article."""
-    print('Parsing article fields...')
+    print('Parsing article fields... \n', generated_content)
 
     fields = {
         'slug': '',

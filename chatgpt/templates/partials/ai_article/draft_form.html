@@ -1,0 +1,130 @@
+{# templates/partials/ai_article/draft_form.html #}
+<div class="card shadow-sm">
+  <div class="card-body">
+    <form
+      hx-post="{% url 'chatgpt:preview-article' %}"
+      hx-target="#ai-result"
+      hx-swap="innerHTML"
+      hx-indicator="#preview-spinner"
+      method="post"
+      enctype="multipart/form-data"
+      class="d-flex flex-column gap-4"
+    >
+      {% csrf_token %}
+
+      <!-- Title -->
+      <div>
+        <label class="form-label fw-semibold">Title</label>
+        {{ form.title }}
+      </div>
+
+      <!-- Content (CKEditor5) -->
+      <div>
+        <label class="form-label fw-semibold">Content (HTML)</label>
+        {{ form.content }}
+        <div class="form-text">Paste or edit the generated content. Images can be inserted via the editor toolbar.</div>
+      </div>
+
+      <!-- Meta fields -->
+      <div class="row g-3">
+        <div class="col-12 col-lg-6">
+          <label class="form-label fw-semibold">Meta title</label>
+          {{ form.meta_title }}
+        </div>
+        <div class="col-12 col-lg-6">
+          <label class="form-label fw-semibold">Meta description</label>
+          {{ form.meta_description }}
+        </div>
+      </div>
+
+      <!-- Author / Categories -->
+      <div class="row g-3">
+        <div class="col-12 col-lg-6">
+          <label class="form-label fw-semibold">Author</label>
+          {{ form.author }}
+        </div>
+        <div class="col-12 col-lg-6">
+          <label class="form-label fw-semibold">Categories</label>
+          {{ form.categories }}
+          <div class="form-text">Hold Ctrl/Cmd to select multiple.</div>
+        </div>
+      </div>
+
+      <!-- Cover / Tags -->
+      <div class="row g-3">
+        <div class="col-12 col-lg-6">
+          <label class="form-label fw-semibold">Cover image</label>
+          {{ form.cover_image }}
+        </div>
+        <div class="col-12 col-lg-6">
+          <label class="form-label fw-semibold">Tags</label>
+          {{ form.tags }}
+          <div class="form-text">Comma separated (e.g., Ethereum, Cryptocurrency, Markets).</div>
+        </div>
+      </div>
+
+      <!-- Publish controls -->
+      <div class="row g-3 align-items-end">
+        <div class="col-12 col-lg-6">
+          <label class="form-label fw-semibold d-block">Publish</label>
+          <div class="d-flex gap-4">
+            <label class="form-check">
+              <input class="form-check-input" type="radio" name="publish_mode" value="now" checked>
+              <span class="form-check-label">Now</span>
+            </label>
+            <label class="form-check">
+              <input class="form-check-input" type="radio" name="publish_mode" value="schedule">
+              <span class="form-check-label">Schedule</span>
+            </label>
+          </div>
+        </div>
+        <div class="col-12 col-lg-6">
+          <label class="form-label fw-semibold">Publish at</label>
+          {{ form.publish_at }}
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-lg w-100">Review Preview →</button>
+
+      <div id="preview-spinner" class="htmx-indicator text-center mt-3" style="display:none;">
+        <div class="spinner-border" role="status" aria-label="Loading"></div>
+        <div class="small text-muted mt-2">Preparing preview…</div>
+      </div>
+    </form>
+
+    <div id="ai-result" class="mt-4"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  // Robust enable/disable of the datetime input
+  function wirePublishToggle(scope) {
+    const form = scope.querySelector('form');
+    if (!form) return;
+    const dt = form.querySelector('#publish_at_input');
+    const radios = form.querySelectorAll('input[name="publish_mode"]');
+
+    function sync() {
+      const checked = form.querySelector('input[name="publish_mode"]:checked');
+      const schedule = checked && checked.value === 'schedule';
+      if (!dt) return;
+      dt.disabled = !schedule;
+      dt.required = schedule;
+    }
+
+    radios.forEach(r => r.addEventListener('change', sync));
+    // Ensure initial state
+    sync();
+  }
+
+  // Run when this partial lands via HTMX
+  document.currentScript && wirePublishToggle(document.currentScript.closest('.card'));
+
+  // Safety: if inserted in other ways
+  document.addEventListener('DOMContentLoaded', function () {
+    const card = document.querySelector('#ai-result')?.closest('.card') || document.querySelector('.card');
+    if (card) wirePublishToggle(card);
+  });
+})();
+</script>
