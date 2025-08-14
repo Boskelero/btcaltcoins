@@ -1,0 +1,21 @@
+<div class="container my-2">
+    <div class="d-flex justify-content-between align-items-center border-bottom pb-2 my-2 text-muted"
+        style="cursor:pointer;" onclick="toggleChatGptFeaturePanel('toogle-chatgpt-view-prompts-panel')">
+        <small class="mb-0">📂 ChatGPT Prompts</small>
+        <small id="toogle-chatgpt-view-prompts-panel-arrow">⬇️</small>
+    </div>
+
+    <div id="toogle-chatgpt-view-prompts-panel" style="display:none;" class="container shadow-sm p-1">
+        {% if chatgpt_prompts %}
+        <div class="row row-cols-1 row-cols-md-2 g-4">
+            {% for template in chatgpt_prompts %}
+            <div class="col">
+                {% include 'prompts/prompt_card.html' with template=template %}
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-muted small mb-0">No prompts found.</p>
+        {% endif %}
+    </div>
+</div>

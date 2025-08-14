@@ -1,0 +1,32 @@
+<div class="container my-2">
+    <div class="d-flex justify-content-between align-items-center border-bottom pb-2 my-2 text-muted"
+        style="cursor:pointer;" onclick="toggleChatGptFeaturePanel('toogle-chatgpt-create-content-panel')">
+        <small class="mb-0">✍️ Create Article with Chatgpt </small>
+        <small id="toogle-chatgpt-create-content-panel-arrow">⬇️</small>
+    </div>
+
+    <div id="toogle-chatgpt-create-content-panel" style="display:none;" class="container shadow-sm p-1">
+        {% include 'partials/ai_article/create-article.html' %}
+
+        {# ⬇️ This is the missing target for HTMX response #}
+        <div id="ai-step2" class="mt-3"></div>
+    </div>
+</div>
+
+
+<script>
+    function toggleChatGptFeaturePanel(id) {
+    const content = document.getElementById(id);
+    const arrow = document.getElementById(`${id}-arrow`) ||
+      document.getElementById('toogle-chatgpt-view-prompts-panel-arrow');
+    const isVisible = content && content.style.display === "block";
+    if (content) content.style.display = isVisible ? "none" : "block";
+    if (arrow) arrow.textContent = isVisible ? "⬇️" : "⬆️";
+  }
+
+    // 👇 Alias used by prompts/prompt_card.html internally
+  if (!window.togglePromptsFeaturePanel) {
+    window.togglePromptsFeaturePanel = toggleChatGptFeaturePanel;
+  }
+  
+</script>

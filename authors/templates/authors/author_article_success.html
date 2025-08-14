@@ -1,0 +1,8 @@
+{% extends "dashboard/base-template.html" %}
+{% block title %}Article saved{% endblock %}
+{% block content_wrapper %}
+<section class="container rounded-2 p-3 my-5 home-made-shadow" style="max-width:1150px;">
+  <h5>✅ Article saved</h5>
+  <p><a href="{% url 'articles:article_page' slug=article.slug %}" target="_blank" rel="noopener">View live</a></p>
+</section>
+{% endblock %}

@@ -5,12 +5,16 @@
     <div class="card h-100 shadow-sm" id="article-{{ article.id }}">
         <div class="card-header">
             <div class="d-flex justify-content-between">
-                <div>
-                    <span class="text-primary">{{ article.category }}</span>
-                </div>
+                <a href="{% url 'articles:article_page' slug=article.slug %}" target="_blank" rel="noopener noreferrer" class="text-muted">
+                    View live
+                </a>
                 <div>
                     <span class="text-warning">
-                        {{ article.client.name|default:"Scraper" }}
+                        {% if article.ai_generated %}
+                        <span class="text-primary">Ai generated</span>
+                        {% else %}
+                        <span class="text-primary">Human edits</span>
+                        {% endif %}
                     </span>
                 </div>
             </div>

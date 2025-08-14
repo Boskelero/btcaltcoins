@@ -1,0 +1,48 @@
+<section class="py-4">
+  <div class="container"
+       id="author-article-table"
+       hx-boost="true"
+       hx-target="#author-article-table"
+       hx-swap="innerHTML"
+       hx-push-url="true">
+
+    <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center">
+      <h1 class="h4 mb-0">My Articles</h1>
+      <div class="d-flex gap-2">
+        <a href="{% url 'authors:author-my-articles' %}" class="btn btn-outline-secondary btn-sm">Refresh</a>
+        <a href="{% url 'authors:author-article-create' %}" class="btn btn-primary btn-sm">New Article</a>
+      </div>
+    </div>
+
+    <form method="get" class="row g-2 mt-3 align-items-end">
+      <div class="col-12 col-md-4">
+        <label class="form-label small mb-1">Search</label>
+        <input name="q" value="{{ current_q }}" class="form-control form-control-sm" placeholder="Search title…">
+      </div>
+      <div class="col-6 col-md-3">
+        <label class="form-label small mb-1">Status</label>
+        <select name="status" class="form-select form-select-sm">
+          <option value="" {% if not current_status %}selected{% endif %}>All</option>
+          <option value="published" {% if current_status == 'published' %}selected{% endif %}>Published</option>
+          <option value="draft" {% if current_status == 'draft' %}selected{% endif %}>Draft</option>
+        </select>
+      </div>
+      <div class="col-6 col-md-3">
+        <label class="form-label small mb-1">Sort</label>
+        <select name="sort" class="form-select form-select-sm">
+          <option value="publish_desc" {% if current_sort == 'publish_desc' %}selected{% endif %}>Newest first</option>
+          <option value="publish_asc"  {% if current_sort == 'publish_asc' %}selected{% endif %}>Oldest first</option>
+          <option value="created_desc" {% if current_sort == 'created_desc' %}selected{% endif %}>Created (newest)</option>
+          <option value="created_asc"  {% if current_sort == 'created_asc' %}selected{% endif %}>Created (oldest)</option>
+        </select>
+      </div>
+      <div class="col-12 col-md-2 d-flex gap-2">
+        <button class="btn btn-sm btn-outline-secondary w-100">Apply</button>
+        <a class="btn btn-sm btn-link w-100" href="{% url 'authors:author-my-articles' %}">Reset</a>
+      </div>
+    </form>
+
+    {# inner table + pagination #}
+    {% include "dashboard/_my_articles_table_inner.html" %}
+  </div>
+</section>

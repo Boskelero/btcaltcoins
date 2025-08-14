@@ -7,18 +7,6 @@ env\Scripts\activate.bat
 
 
 
-
-
-
-django_browser_reload-1.18.0
-
-
-
-
-python manage.py livereload
-
-
-
 Only visible on large screens
 d-none d-lg-block
 
@@ -47,32 +35,6 @@ d-block d-lg-none
     </div>
   </div>
 </div>
-
-
-Color Title Colors:
-background: linear-gradient(to right, #ff512f, #dd2476);
-background: linear-gradient(to right, #1e3c72, #2a5298);
-background: linear-gradient(to right, #f7971e, #ffd200);
-background: linear-gradient(to right, #1e3c72, #434343);
-background-clip: text;
--webkit-background-clip: text;
--webkit-text-fill-color: transparent;
-display: inline-block;">
-
-Example:
-<h5
-  style={{
-    background: 'linear-gradient(to right, #ff512f, #dd2476)',
-    backgroundClip: 'text',
-    WebkitBackgroundClip: 'text',
-    WebkitTextFillColor: 'transparent',
-    display: 'inline-block',
-  }}
->
-  Theodore
-</h5>
-
-
 
 
 

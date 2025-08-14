@@ -1,0 +1,26 @@
+<!-- ═══════════ Article list (collapsible) ═══════════ -->
+<div class="container my-2">
+
+    <div class="d-flex justify-content-between align-items-center border-bottom pb-2 my-2 text-muted"
+        style="cursor:pointer;" onclick="toggleChatGptFeaturePanel('toogle-chatgpt-articles-panel')">
+        <small class="mb-0">📂 Articles</small>
+        <small id="toogle-chatgpt-articles-panel-arrow">⬇️</small>
+    </div>
+
+    <div id="toogle-chatgpt-articles-panel" style="display:none;" class="container shadow-sm p-1">
+        <div class="container mt-2 mb-5">
+            {% if articles %}
+            <div class="container mt-2 mb-5">
+                <div class="row g-3" id="article-list" hx-get="{% url 'chatgpt:dashboard' %}" hx-trigger="load"
+                    hx-target="#article-list" hx-swap="innerHTML">
+                    {% include "partials/ai_article/article_card.html" %}
+                </div>
+            </div>
+
+            {% else %}
+            <p class="text-muted small">No articles found.</p>
+            {% endif %}
+        </div>
+    </div>
+
+</div>

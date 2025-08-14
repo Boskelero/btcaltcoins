@@ -1,0 +1,74 @@
+{# ─────────────── Generate image (collapsible) ─────────────── #}
+<div class="text-muted"
+     style="cursor:pointer;" onclick="toggleGenerateAiImage('toggle-ai-image-generator')">
+  <small class="mb-0">Generate image</small>
+  <small id="toggle-ai-image-generator-arrow">⬇️</small>
+</div>
+
+<div id="toggle-ai-image-generator" style="display:none;" class="container shadow-sm p-3">
+  <div class="row g-3 align-items-start" id="generate-ai-image-container">
+
+    <!-- Left: form -->
+    <div class="col-12">
+      <form
+        hx-target="#ai-image-result"
+        hx-swap="innerHTML"
+        hx-indicator="#ai-image-indicator"
+        method="post"
+        class="d-flex flex-column gap-3">
+        {% csrf_token %}
+
+        <div>
+          <label class="form-label fw-semibold">Prompt</label>
+          <textarea name="prompt" class="form-control" rows="3" placeholder="Describe the image…"></textarea>
+        </div>
+
+        <div class="my-3">
+          <div class="">
+            <label class="form-label">Style</label>
+            <select name="style" class="form-select">
+              <option value="photo" selected>Photo</option>
+              <option value="illustration">Illustration</option>
+              <option value="3d">3D</option>
+            </select>
+          </div>
+        </div>
+
+
+        <div id="ai-image-indicator" class="htmx-indicator text-center mt-2" style="display:none;">
+          <div class="spinner-border" role="status" aria-label="Loading"></div>
+          <div class="small text-muted mt-2">Generating…</div>
+        </div>
+
+        <div class="d-flex justify-content-between gap-2">
+          <button type="submit" class="btn btn-outline-primary">Generate</button>
+          <button type="button" class="btn btn-outline-secondary" onclick="toggleGenerateAiImage('toggle-ai-image-generator')">Close</button>
+        </div>
+
+      </form>
+    </div>
+
+    <!-- Right: result -->
+    <div class="col-12">
+      <div id="ai-image-result" class="border rounded p-3 text-center text-muted">
+        No AI image yet.
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function toggleGenerateAiImage(id) {
+    const panel = document.getElementById(id);
+    const arrow = document.getElementById(id + '-arrow');
+    const open = panel.style.display === 'block';
+    panel.style.display = open ? 'none' : 'block';
+    if (arrow) arrow.textContent = open ? '⬇️' : '⬆️';
+  }
+
+  // HTMX CSRF (safe even if you already added this globally)
+  document.body.addEventListener('htmx:configRequest', function (e) {
+    const token = document.querySelector('input[name=csrfmiddlewaretoken]')?.value;
+    if (token) e.detail.headers['X-CSRFToken'] = token;
+  });
+</script>

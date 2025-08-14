@@ -1,18 +1,12 @@
 <div id="toogle-create-url-panel" class="container my-2 p-2">
-  <form
-    hx-post="{% url 'chatgpt:generate-article' %}"
-    hx-target="#ai-step2"
-    hx-swap="innerHTML"
-    hx-indicator="#generate-article-spinner" 
-    class="d-flex flex-column gap-3"
-  >
+  <form hx-post="{% url 'chatgpt:generate-article' %}" hx-target="#ai-step2" hx-swap="innerHTML"
+    hx-indicator="#generate-article-spinner" class="d-flex flex-column gap-3">
     {% csrf_token %}
 
     <!-- Text Prompt to Chatgpt sent to views.py -->
     <div>
       <small class="form-label text-muted">Text Prompt</small>
-      <textarea name="text_prompt" class="form-control" rows="3"
-                placeholder="Or write your own prompt…"></textarea>
+      <textarea name="text_prompt" class="form-control" rows="3" placeholder="Or write your own prompt…"></textarea>
     </div>
 
     <!-- Content type -->
@@ -24,7 +18,11 @@
       </select>
     </div>
 
-    <button type="submit" class="btn btn-outline-success w-100">Generate Draft ✍️</button>
+    <button type="submit" id="generate-btn" class="btn btn-outline-success w-100"
+      hx-on::beforeRequest="this.dataset.old=this.innerHTML; this.innerHTML='Generating…'; this.disabled=true"
+      hx-on::afterRequest="this.innerHTML=this.dataset.old; this.disabled=false">
+      Generate Draft ✍️
+    </button>
 
     <!-- Spinner (hidden until HTMX request starts) -->
     <div id="draft-spinner" class="htmx-indicator text-center mt-2" style="display:none;">

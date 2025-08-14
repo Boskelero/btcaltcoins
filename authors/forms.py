@@ -1,13 +1,149 @@
+# authors/forms.py
+from __future__ import annotations
+
+from datetime import timedelta
+from typing import Optional
+
 from django import forms
-from articles.models import Article
+from django.utils import timezone
+from django_ckeditor_5.widgets import CKEditor5Widget
+
+from articles.models import Article, Category, Disclaimer
+from authors.models import Author
+
 
 class ArticleForm(forms.ModelForm):
     class Meta:
         model = Article
+        fields = ["title", "slug", "content", "cover_image", "published", "publish_at", "categories"]
+        widgets = {"publish_at": forms.DateTimeInput(attrs={"type": "datetime-local"})}
+
+
+PUBLISH_CHOICES = (("now", "Now"), ("schedule", "Schedule"))
+PIN_CHOICES     = (("12", "12 hours"), ("24", "24 hours"))
+
+class ArticleAuthorForm(forms.ModelForm):
+    """
+    Role-aware create/edit form for authors.
+    - Normal authors: limited fields; their own author preselected; disclaimer forced if external.
+    - Staff: can see pinning, google_index, ai_generated, social push, all authors & all disclaimers.
+    - Superuser: same as staff (everything).
+    """
+
+    # Publish controls
+    publish_mode = forms.ChoiceField(choices=PUBLISH_CHOICES, initial="now", widget=forms.RadioSelect)
+    publish_at   = forms.DateTimeField(
+        required=False,
+        widget=forms.DateTimeInput(attrs={"type": "datetime-local", "id": "publish_at_input", "class": "form-control"})
+    )
+
+    # Core selects
+    author     = forms.ModelChoiceField(queryset=Author.objects.none(), widget=forms.Select(attrs={"class": "form-select"}))
+    categories = forms.ModelMultipleChoiceField(
+        queryset=Category.objects.order_by("name"),
+        widget=forms.SelectMultiple(attrs={"class": "form-select", "size": 6}),
+        required=False,
+    )
+    disclaimer = forms.ModelChoiceField(
+        queryset=Disclaimer.objects.none(),
+        required=False,
+        widget=forms.Select(attrs={"class": "form-select"}),
+    )
+
+    # Flags (these will be hidden/removed for non-staff in __init__)
+    social_media_push = forms.BooleanField(required=False, widget=forms.CheckboxInput(attrs={"class": "form-check-input"}))
+    is_featured       = forms.BooleanField(required=False, widget=forms.CheckboxInput(attrs={"class": "form-check-input"}))
+    google_index      = forms.BooleanField(required=False, initial=True, widget=forms.CheckboxInput(attrs={"class": "form-check-input"}))
+    ai_generated      = forms.BooleanField(required=False, initial=False, widget=forms.CheckboxInput(attrs={"class": "form-check-input"}))
+
+    # Pinning (staff only; computed)
+    is_pinned       = forms.BooleanField(required=False, widget=forms.CheckboxInput(attrs={"class": "form-check-input"}))
+    pinned_duration = forms.ChoiceField(choices=PIN_CHOICES, required=False, widget=forms.RadioSelect)
+    pinned_until    = forms.DateTimeField(required=False, widget=forms.HiddenInput)
+
+    class Meta:
+        model = Article
         fields = [
-            'title', 'slug', 'content', 'cover_image',
-            'published', 'publish_at', 'categories',
+            "title",
+            "content",
+            "meta_title",
+            "meta_description",
+            "keywords",            # SEO keywords
+            "tags",                # Article tags
+            "cover_image",
+            "image_source_name",
+            "image_url_source",
+            "author",
+            "categories",
+            "disclaimer",
+            # flags & pinning
+            "social_media_push",
+            "is_featured",
+            "google_index",
+            "ai_generated",
+            "is_pinned",
+            "pinned_until",        # pinned_until is set in clean()
         ]
         widgets = {
-            'publish_at': forms.DateTimeInput(attrs={'type': 'datetime-local'}),
+            "title":  forms.TextInput(attrs={"class": "form-control"}),
+            "meta_title": forms.TextInput(attrs={"class": "form-control"}),
+            "meta_description": forms.Textarea(attrs={"class": "form-control", "rows": 4}),
+            "keywords": forms.TextInput(attrs={"class": "form-control", "placeholder": "Comma separated"}),
+            "tags": forms.TextInput(attrs={"class": "form-control", "placeholder": "Comma separated"}),
+            "cover_image": forms.ClearableFileInput(attrs={"class": "form-control"}),
+            "image_source_name": forms.TextInput(attrs={"class": "form-control"}),
+            "image_url_source": forms.URLInput(attrs={"class": "form-control"}),
+            "content": CKEditor5Widget(config_name="extends"),
         }
+
+    def __init__(self, *args, user=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        assert user is not None, "ArticleAuthorForm requires user=..."
+
+        is_super = user.is_superuser
+        is_staff = user.is_staff
+
+        # Authors & disclaimers
+        if is_staff or is_super:
+            self.fields["author"].queryset     = Author.objects.order_by("name")
+            # Use the correct Disclaimer field ("label"), not "name"
+            self.fields["disclaimer"].queryset = Disclaimer.objects.order_by("label")
+        else:
+            # Normal author → bind to their own Author profile & hide the field
+            my_author = Author.objects.filter(user=user).first()
+            self.fields["author"].queryset = Author.objects.filter(pk=getattr(my_author, "pk", None))
+            self.fields["author"].initial  = my_author
+            self.fields["author"].widget   = forms.HiddenInput()
+
+            # External contributors → force “Sponsor” disclaimer (best-effort)
+            sponsor_qs = Disclaimer.objects.filter(label__icontains="sponsor")
+            if getattr(my_author, "rank", "") == "external" and sponsor_qs.exists():
+                self.fields["disclaimer"].queryset = sponsor_qs
+                self.fields["disclaimer"].initial  = sponsor_qs.first()
+                self.fields["disclaimer"].widget   = forms.HiddenInput()
+            else:
+                self.fields["disclaimer"].queryset = Disclaimer.objects.order_by("label")
+
+            # Hide staff-only flags & pinning
+            for name in ("social_media_push", "is_featured", "google_index", "ai_generated", "is_pinned", "pinned_duration", "pinned_until"):
+                self.fields.pop(name, None)
+
+    def clean(self):
+        data = super().clean()
+
+        # Publish rule
+        if data.get("publish_mode") == "schedule" and not data.get("publish_at"):
+            self.add_error("publish_at", "Select a date/time for scheduled publish.")
+
+        # Pinning rule (only if fields exist -> staff/superuser)
+        if "is_pinned" in self.fields and data.get("is_pinned"):
+            duration = data.get("pinned_duration")
+            if duration not in {"12", "24"}:
+                self.add_error("pinned_duration", "Choose 12h or 24h.")
+            else:
+                data["pinned_until"] = timezone.now() + timedelta(hours=int(duration))
+        else:
+            if "pinned_until" in data:
+                data["pinned_until"] = None
+
+        return data

@@ -1,11 +1,17 @@
 {# templates/partials/ai_article/draft_form.html #}
 <div class="card shadow-sm">
   <div class="card-body">
+
+    {# show non-field form errors at the top #}
+    {% if form.non_field_errors %}
+      <div class="alert alert-danger">{{ form.non_field_errors|striptags }}</div>
+    {% endif %}
+
     <form
-      hx-post="{% url 'chatgpt:preview-article' %}"
-      hx-target="#ai-result"
-      hx-swap="innerHTML"
-      hx-indicator="#preview-spinner"
+      hx-post="{% url 'chatgpt:save-article' %}"
+      hx-target="closest .card"
+      hx-swap="outerHTML"
+      hx-indicator="#save-indicator"
       method="post"
       enctype="multipart/form-data"
       class="d-flex flex-column gap-4"
@@ -14,52 +20,96 @@
 
       <!-- Title -->
       <div>
-        <label class="form-label fw-semibold">Title</label>
+        <label for="{{ form.title.id_for_label }}" class="form-label fw-semibold">Title</label>
         {{ form.title }}
+        {% if form.title.errors %}<div class="text-danger small">{{ form.title.errors|striptags }}</div>{% endif %}
       </div>
 
       <!-- Content (CKEditor5) -->
       <div>
-        <label class="form-label fw-semibold">Content (HTML)</label>
+        <label for="{{ form.content.id_for_label }}" class="form-label fw-semibold">Content (HTML)</label>
         {{ form.content }}
-        <div class="form-text">Paste or edit the generated content. Images can be inserted via the editor toolbar.</div>
+        {% if form.content.errors %}<div class="text-danger small">{{ form.content.errors|striptags }}</div>{% endif %}
+        <div class="form-text">Use the toolbar to insert images.</div>
       </div>
 
-      <!-- Meta fields -->
+      <!-- Meta + SEO -->
       <div class="row g-3">
         <div class="col-12 col-lg-6">
-          <label class="form-label fw-semibold">Meta title</label>
+          <label for="{{ form.meta_title.id_for_label }}" class="form-label fw-semibold">Meta title</label>
           {{ form.meta_title }}
+          {% if form.meta_title.errors %}<div class="text-danger small">{{ form.meta_title.errors|striptags }}</div>{% endif %}
         </div>
         <div class="col-12 col-lg-6">
-          <label class="form-label fw-semibold">Meta description</label>
+          <label for="{{ form.meta_description.id_for_label }}" class="form-label fw-semibold">Meta description</label>
           {{ form.meta_description }}
+          {% if form.meta_description.errors %}<div class="text-danger small">{{ form.meta_description.errors|striptags }}</div>{% endif %}
+        </div>
+        <div class="col-12">
+          <label for="{{ form.keywords.id_for_label }}" class="form-label fw-semibold">SEO keywords</label>
+          {{ form.keywords }}
+          {% if form.keywords.errors %}<div class="text-danger small">{{ form.keywords.errors|striptags }}</div>{% endif %}
+          <div class="form-text">Auto-filled from article tags if left empty.</div>
         </div>
       </div>
 
-      <!-- Author / Categories -->
+      <!-- Tags -->
+      <div>
+        <label for="{{ form.tags.id_for_label }}" class="form-label fw-semibold">Article tags</label>
+        {{ form.tags }}
+        {% if form.tags.errors %}<div class="text-danger small">{{ form.tags.errors|striptags }}</div>{% endif %}
+        <div class="form-text">Comma separated (e.g., Ethereum, Cryptocurrency, Markets).</div>
+      </div>
+
+      <!-- Authorship / Taxonomy -->
       <div class="row g-3">
-        <div class="col-12 col-lg-6">
-          <label class="form-label fw-semibold">Author</label>
+        <div class="col-12 col-lg-4">
+          <label for="{{ form.author.id_for_label }}" class="form-label fw-semibold">Author</label>
           {{ form.author }}
+          {% if form.author.errors %}<div class="text-danger small">{{ form.author.errors|striptags }}</div>{% endif %}
         </div>
-        <div class="col-12 col-lg-6">
-          <label class="form-label fw-semibold">Categories</label>
+        <div class="col-12 col-lg-4">
+          <label for="{{ form.disclaimer.id_for_label }}" class="form-label fw-semibold">Disclaimer</label>
+          {{ form.disclaimer }}
+          {% if form.disclaimer.errors %}<div class="text-danger small">{{ form.disclaimer.errors|striptags }}</div>{% endif %}
+        </div>
+        <div class="col-12 col-lg-4">
+          <label for="{{ form.categories.id_for_label }}" class="form-label fw-semibold">Categories</label>
           {{ form.categories }}
+          {% if form.categories.errors %}<div class="text-danger small">{{ form.categories.errors|striptags }}</div>{% endif %}
           <div class="form-text">Hold Ctrl/Cmd to select multiple.</div>
         </div>
       </div>
 
-      <!-- Cover / Tags -->
+      <!-- Media -->
       <div class="row g-3">
         <div class="col-12 col-lg-6">
-          <label class="form-label fw-semibold">Cover image</label>
+          <label for="{{ form.cover_image.id_for_label }}" class="form-label fw-semibold">Cover image</label>
           {{ form.cover_image }}
+          {% if form.cover_image.errors %}<div class="text-danger small">{{ form.cover_image.errors|striptags }}</div>{% endif %}
         </div>
+      </div>
+
+      <!-- Flags -->
+      <div class="row g-3">
         <div class="col-12 col-lg-6">
-          <label class="form-label fw-semibold">Tags</label>
-          {{ form.tags }}
-          <div class="form-text">Comma separated (e.g., Ethereum, Cryptocurrency, Markets).</div>
+          <label class="form-label fw-semibold d-block">Flags</label>
+          <div class="form-check mb-2">
+            {{ form.social_media_push }}
+            <label for="{{ form.social_media_push.id_for_label }}" class="form-check-label">Push to social media</label>
+          </div>
+          <div class="form-check mb-2">
+            {{ form.is_featured }}
+            <label for="{{ form.is_featured.id_for_label }}" class="form-check-label">Featured</label>
+          </div>
+          <div class="form-check mb-2">
+            {{ form.google_index }}
+            <label for="{{ form.google_index.id_for_label }}" class="form-check-label">Allow Google to index</label>
+          </div>
+          <div class="form-check mb-2">
+            {{ form.ai_generated }}
+            <label for="{{ form.ai_generated.id_for_label }}" class="form-check-label">AI-generated</label>
+          </div>
         </div>
       </div>
 
@@ -79,52 +129,45 @@
           </div>
         </div>
         <div class="col-12 col-lg-6">
-          <label class="form-label fw-semibold">Publish at</label>
+          <label for="{{ form.publish_at.id_for_label }}" class="form-label fw-semibold">Publish at</label>
           {{ form.publish_at }}
+          {% if form.publish_at.errors %}<div class="text-danger small">{{ form.publish_at.errors|striptags }}</div>{% endif %}
         </div>
       </div>
 
-      <button type="submit" class="btn btn-primary btn-lg w-100">Review Preview →</button>
+      <button type="submit" class="btn btn-primary btn-lg w-100">Save Article</button>
 
-      <div id="preview-spinner" class="htmx-indicator text-center mt-3" style="display:none;">
+      <div id="save-indicator" class="htmx-indicator text-center mt-3" style="display:none;">
         <div class="spinner-border" role="status" aria-label="Loading"></div>
-        <div class="small text-muted mt-2">Preparing preview…</div>
+        <div class="small text-muted mt-2">Saving article…</div>
       </div>
     </form>
-
-    <div id="ai-result" class="mt-4"></div>
   </div>
 </div>
 
 <script>
 (function () {
-  // Robust enable/disable of the datetime input
-  function wirePublishToggle(scope) {
-    const form = scope.querySelector('form');
-    if (!form) return;
-    const dt = form.querySelector('#publish_at_input');
-    const radios = form.querySelectorAll('input[name="publish_mode"]');
+  // Toggle the datetime input based on "Now" vs "Schedule"
+  const card = document.currentScript.closest('.card');
+  const form = card.querySelector('form');
+  if (!form) return;
 
-    function sync() {
-      const checked = form.querySelector('input[name="publish_mode"]:checked');
-      const schedule = checked && checked.value === 'schedule';
-      if (!dt) return;
+  const dt = form.querySelector('#publish_at_input');
+
+  function syncPublishDT() {
+    const mode = form.querySelector('input[name="publish_mode"]:checked')?.value;
+    const schedule = mode === 'schedule';
+    if (dt) {
       dt.disabled = !schedule;
       dt.required = schedule;
     }
-
-    radios.forEach(r => r.addEventListener('change', sync));
-    // Ensure initial state
-    sync();
   }
 
-  // Run when this partial lands via HTMX
-  document.currentScript && wirePublishToggle(document.currentScript.closest('.card'));
-
-  // Safety: if inserted in other ways
-  document.addEventListener('DOMContentLoaded', function () {
-    const card = document.querySelector('#ai-result')?.closest('.card') || document.querySelector('.card');
-    if (card) wirePublishToggle(card);
+  form.addEventListener('change', (e) => {
+    if (e.target && e.target.name === 'publish_mode') syncPublishDT();
   });
+
+  // initial state
+  syncPublishDT();
 })();
 </script>
