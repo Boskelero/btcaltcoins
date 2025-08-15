@@ -127,6 +127,7 @@ def author_dashboard(request: HttpRequest) -> HttpResponse:
         return author
     # Any stats you want:
     ctx = {
+        'author':author,
         "total_articles": Article.objects.filter(author=author).count(),
         "published_count": Article.objects.filter(author=author, published=True).count(),
         "draft_count": Article.objects.filter(author=author, published=False).count(),

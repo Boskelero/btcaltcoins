@@ -4,8 +4,8 @@
 {% block content_wrapper %}
 <section class="py-4">
   <div class="container">
-    <h1 class="h3 mb-3">Author {{author.name}}</h1>
-    <div class="row g-3">
+    <h4 class="my-3">Author: {{author.name}}</h4>
+    <div class="row g-3 font-monospace">
       <div class="col-12 col-md-4">
         <div class="card shadow-sm rounded-4">
           <div class="card-body">
@@ -25,7 +25,7 @@
       <div class="col-12 col-md-4">
         <div class="card shadow-sm rounded-4">
           <div class="card-body">
-            <div class="small text-muted">Drafts</div>
+            <div class="small text-muted">Scheduled</div>
             <div class="display-6">{{ draft_count }}</div>
           </div>
         </div>
@@ -38,10 +38,15 @@
 
       <div class="d-flex gap-3">
         {% if user.is_staff %}
-        <div class="btn btn-outline-info btn-sm" style="cursor:pointer;"
-          onclick="toggleAuthorFeaturePanel('toogle-author-create-chatgpt-article')">
-          Create Article with Chatgpt
-        </div>
+          <div class="btn btn-outline-info btn-sm" style="cursor:pointer;"
+            onclick="toggleAuthorFeaturePanel('toogle-author-create-chatgpt-article')">
+            Edit author details
+          </div>
+
+          <div class="btn btn-outline-info btn-sm" style="cursor:pointer;"
+            onclick="toggleAuthorFeaturePanel('toogle-author-create-chatgpt-article')">
+            Create Article with Chatgpt
+          </div>
         {% endif %}
         <a href="{% url 'authors:create-article' %}" class="btn btn-outline-warning btn-sm">Create Article</a>
       </div>
@@ -58,15 +63,10 @@
     </div>
 
     <!-- ═══════════ Author articles ═══════════ -->
-{# authors/templates/dashboard/dashboard.html #}
-
-<div id="author-article-table"
-     hx-get="{% url 'authors:author-my-articles' %}?embed=1"
-     hx-trigger="load"
-     hx-target="#author-article-table"
-     hx-swap="outerHTML">
-  <div class="text-muted small">Loading articles…</div>
-</div>
+    <div id="author-article-table" hx-get="{% url 'authors:author-my-articles' %}?embed=1" hx-trigger="load"
+      hx-target="#author-article-table" hx-swap="outerHTML">
+      <div class="text-muted small">Loading articles…</div>
+    </div>
 
 
   </div>
