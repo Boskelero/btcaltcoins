@@ -1,5 +1,6 @@
 {% extends "dashboard/base-template.html" %}
 
+{% block title %}Author {{author.name}} Dashboard{% endblock %}
 
 {% block content_wrapper %}
 <section class="py-4">
@@ -38,19 +39,38 @@
 
       <div class="d-flex gap-3">
         {% if user.is_staff %}
-          <div class="btn btn-outline-info btn-sm" style="cursor:pointer;"
-            onclick="toggleAuthorFeaturePanel('toogle-author-create-chatgpt-article')">
-            Edit author details
-          </div>
+        <div class="btn btn-outline-secondary btn-sm" style="cursor:pointer;"
+          onclick="toggleAuthorFeaturePanel('toogle-author-create-chatgpt-article')">
+          Edit author details
+        </div>
 
-          <div class="btn btn-outline-info btn-sm" style="cursor:pointer;"
-            onclick="toggleAuthorFeaturePanel('toogle-author-create-chatgpt-article')">
-            Create Article with Chatgpt
-          </div>
+        <div class="btn btn-outline-secondary btn-sm" style="cursor:pointer;"
+          onclick="toggleAuthorFeaturePanel('toogle-author-create-chatgpt-article')">
+          Create Article with Chatgpt
+        </div>
         {% endif %}
-        <a href="{% url 'authors:create-article' %}" class="btn btn-outline-warning btn-sm">Create Article</a>
+        <a href="{% url 'authors:create-article' %}" class="btn btn-outline-info btn-sm">Create Article</a>
       </div>
     </div>
+
+    <div class="container">
+      {# ✅ Flash messages #}
+
+      {% if messages %}
+      <div class="my-3">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+          {{ message|safe }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+    </div>
+
+
+
 
     <!-- ═══════════ Create Chatgpt Article (collapsible) ═══════════ -->
     <div id="toogle-author-create-chatgpt-article" style="display:none;" class="container shadow-sm p-1">
@@ -71,6 +91,7 @@
 
   </div>
 </section>
+
 
 
 <script>

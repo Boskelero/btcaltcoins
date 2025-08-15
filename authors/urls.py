@@ -7,8 +7,7 @@ app_name = "authors"
 urlpatterns = [
     path("dashboard/", views.author_dashboard, name="dashboard"),
     path("articles/", views.author_articles_list, name="author-my-articles"),
-    path("articles/create-article/", views.author_article_create, name="create-article"), 
-    path("articles/new/", views.my_article_create, name="author-article-create"),         
+    path("articles/create-article/", views.author_article_create, name="create-article"),
     # Public
-    path('author/<slug>/', views.view_author, name='author-page'),
+    path("author/<slug:slug>/", views.view_author, name="author-page"),
 ]

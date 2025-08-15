@@ -31,7 +31,7 @@
               hx-trigger="change"
               hx-get="{% url 'authors:author-my-articles' %}?fragment=table{% if embed %}&embed=1{% endif %}"
               hx-target="#article-table"
-              hx-swap="innerHTML">  {# ⬅ change to innerHTML #}
+              hx-swap="innerHTML">
         <option value="newest" {% if current_sort == 'newest' %}selected{% endif %}>Newest first</option>
         <option value="oldest" {% if current_sort == 'oldest' %}selected{% endif %}>Oldest first</option>
       </select>

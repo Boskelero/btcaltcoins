@@ -74,7 +74,7 @@ def article_page(request, slug):
 def preview_article(request, slug):
     article = get_object_or_404(Article, slug=slug)
     if article.published:
-        return redirect('article_page', slug=slug)
+        return redirect('articles:article_page', slug=slug)
 
     latest_news = Article.objects.filter(published=True).order_by('-created_at')[:3]
     context = {
