@@ -1,12 +1,13 @@
-# authors/forms.py
 from __future__ import annotations
 
+import re
 from datetime import timedelta
-from typing import Optional
+from typing import Optional, Iterable
 
 from django import forms
 from django.utils import timezone
 from django_ckeditor_5.widgets import CKEditor5Widget
+from taggit.forms import TagField, TagWidget  # ← use taggit’s field/widget
 
 from articles.models import Article, Category, Disclaimer
 from authors.models import Author
@@ -22,14 +23,8 @@ class ArticleForm(forms.ModelForm):
 PUBLISH_CHOICES = (("now", "Now"), ("schedule", "Schedule"))
 PIN_CHOICES     = (("12", "12 hours"), ("24", "24 hours"))
 
-class ArticleAuthorForm(forms.ModelForm):
-    """
-    Role-aware create/edit form for authors.
-    - Normal authors: limited fields; their own author preselected; disclaimer forced if external.
-    - Staff: can see pinning, google_index, ai_generated, social push, all authors & all disclaimers.
-    - Superuser: same as staff (everything).
-    """
 
+class ArticleAuthorForm(forms.ModelForm):
     # Publish controls
     publish_mode = forms.ChoiceField(choices=PUBLISH_CHOICES, initial="now", widget=forms.RadioSelect)
     publish_at   = forms.DateTimeField(
@@ -38,7 +33,8 @@ class ArticleAuthorForm(forms.ModelForm):
     )
 
     # Core selects
-    author     = forms.ModelChoiceField(queryset=Author.objects.none(), widget=forms.Select(attrs={"class": "form-select"}))
+    author     = forms.ModelChoiceField(queryset=Author.objects.none(),
+                                        widget=forms.Select(attrs={"class": "form-select"}))
     categories = forms.ModelMultipleChoiceField(
         queryset=Category.objects.order_by("name"),
         widget=forms.SelectMultiple(attrs={"class": "form-select", "size": 6}),
@@ -50,7 +46,11 @@ class ArticleAuthorForm(forms.ModelForm):
         widget=forms.Select(attrs={"class": "form-select"}),
     )
 
-    # Flags (these will be hidden/removed for non-staff in __init__)
+    # Use taggit’s field/widget so the textbox is just "a, b, c"
+    tags = TagField(required=False, widget=TagWidget(attrs={"class": "form-control",
+                                                            "placeholder": "Comma separated"}))
+
+    # Flags (hidden/removed for non-staff)
     social_media_push = forms.BooleanField(required=False, widget=forms.CheckboxInput(attrs={"class": "form-check-input"}))
     is_featured       = forms.BooleanField(required=False, widget=forms.CheckboxInput(attrs={"class": "form-check-input"}))
     google_index      = forms.BooleanField(required=False, initial=True, widget=forms.CheckboxInput(attrs={"class": "form-check-input"}))
@@ -68,8 +68,8 @@ class ArticleAuthorForm(forms.ModelForm):
             "content",
             "meta_title",
             "meta_description",
-            "keywords",            # SEO keywords
-            "tags",                # Article tags
+            "keywords",
+            "tags",                # ← this is our TagField above
             "cover_image",
             "image_source_name",
             "image_url_source",
@@ -82,19 +82,28 @@ class ArticleAuthorForm(forms.ModelForm):
             "google_index",
             "ai_generated",
             "is_pinned",
-            "pinned_until",        # pinned_until is set in clean()
+            "pinned_until",
         ]
         widgets = {
             "title":  forms.TextInput(attrs={"class": "form-control"}),
             "meta_title": forms.TextInput(attrs={"class": "form-control"}),
             "meta_description": forms.Textarea(attrs={"class": "form-control", "rows": 4}),
             "keywords": forms.TextInput(attrs={"class": "form-control", "placeholder": "Comma separated"}),
-            "tags": forms.TextInput(attrs={"class": "form-control", "placeholder": "Comma separated"}),
             "cover_image": forms.ClearableFileInput(attrs={"class": "form-control"}),
             "image_source_name": forms.TextInput(attrs={"class": "form-control"}),
             "image_url_source": forms.URLInput(attrs={"class": "form-control"}),
             "content": CKEditor5Widget(config_name="extends"),
         }
+
+    # ---------- helpers ----------
+    @staticmethod
+    def _csv_to_list(value: str) -> list[str]:
+        if not value:
+            return []
+        # split by comma or newline; strip brackets/quotes
+        value = value.strip().strip("[]")
+        parts = re.split(r"[,\n]+", value)
+        return [p.strip().strip("'").strip('"') for p in parts if p.strip().strip("'").strip('"')]
 
     def __init__(self, *args, user=None, **kwargs):
         super().__init__(*args, **kwargs)
@@ -106,14 +115,14 @@ class ArticleAuthorForm(forms.ModelForm):
         # Authors & disclaimers
         if is_staff or is_super:
             self.fields["author"].queryset     = Author.objects.order_by("name")
-            # Use the correct Disclaimer field ("label"), not "name"
             self.fields["disclaimer"].queryset = Disclaimer.objects.order_by("label")
         else:
-            # Normal author → bind to their own Author profile & hide the field
+            # Normal author → bind to their own Author profile, and REMOVE the field
             my_author = Author.objects.filter(user=user).first()
-            self.fields["author"].queryset = Author.objects.filter(pk=getattr(my_author, "pk", None))
-            self.fields["author"].initial  = my_author
-            self.fields["author"].widget   = forms.HiddenInput()
+            # Remove field completely so validation can't complain
+            self.fields.pop("author", None)
+            # Keep a pointer for the view if you want (optional)
+            self._bound_nonstaff_author = my_author
 
             # External contributors → force “Sponsor” disclaimer (best-effort)
             sponsor_qs = Disclaimer.objects.filter(label__icontains="sponsor")
@@ -125,9 +134,24 @@ class ArticleAuthorForm(forms.ModelForm):
                 self.fields["disclaimer"].queryset = Disclaimer.objects.order_by("label")
 
             # Hide staff-only flags & pinning
-            for name in ("social_media_push", "is_featured", "google_index", "ai_generated", "is_pinned", "pinned_duration", "pinned_until"):
+            for name in ("social_media_push", "is_featured", "google_index",
+                         "ai_generated", "is_pinned", "pinned_duration", "pinned_until"):
                 self.fields.pop(name, None)
 
+        # Prefill tags nicely on edit
+        if self.instance.pk and "tags" in self.fields:
+            try:
+                self.fields["tags"].initial = ", ".join(self.instance.tags.names())
+            except Exception:
+                pass
+
+        # Prefill keywords as CSV if the model stores a list/array
+        if self.instance.pk and "keywords" in self.fields:
+            kw = getattr(self.instance, "keywords", None)
+            if isinstance(kw, (list, tuple)):
+                self.initial["keywords"] = ", ".join(str(k) for k in kw if str(k).strip())
+
+    # ---------- cleaning ----------
     def clean(self):
         data = super().clean()
 
@@ -147,3 +171,58 @@ class ArticleAuthorForm(forms.ModelForm):
                 data["pinned_until"] = None
 
         return data
+
+    def clean_keywords(self):
+        kw = self.cleaned_data.get("keywords")
+        # If keywords is a CSV string, convert to list for ArrayField/JSONField
+        if isinstance(kw, str):
+            return self._csv_to_list(kw)
+        return kw
+
+    def clean_tags(self):
+        """Be lenient: if someone pasted '[<Tag: A>, <Tag: B>]' clean it to ['A','B']"""
+        tags = self.cleaned_data.get("tags")
+        if isinstance(tags, str):
+            # Strip <Tag: …> wrappers if present
+            cleaned = re.sub(r"<\s*Tag\s*:\s*", "", tags)
+            cleaned = cleaned.replace(">", "")
+            cleaned = cleaned.strip("[]")
+            return self._csv_to_list(cleaned)
+        # TagField normally returns a list already
+        return tags or []
+
+
+
+
+
+
+class AuthorEditForm(forms.ModelForm):
+    class Meta:
+        model = Author
+        fields = [
+            "profile_image",
+            "name",
+            "bio",
+            "x",
+            "telegram",
+            "linkedin",
+            "email",
+            "rank",        # <-- visible only to staff (hidden/removed for others)
+        ]
+        widgets = {
+            "name":     forms.TextInput(attrs={"class": "form-control"}),
+            "bio":      forms.Textarea(attrs={"class": "form-control", "rows": 4}),
+            "x":        forms.URLInput(attrs={"class": "form-control"}),
+            "telegram": forms.URLInput(attrs={"class": "form-control"}),
+            "linkedin": forms.URLInput(attrs={"class": "form-control"}),
+            "email":    forms.EmailInput(attrs={"class": "form-control"}),
+            "rank":     forms.Select(attrs={"class": "form-select"}),
+            "profile_image": forms.ClearableFileInput(attrs={"class": "form-control"}),
+        }
+
+    def __init__(self, *args, user=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        assert user is not None, "AuthorEditForm requires user=..."
+        # Only staff/superusers can see/edit rank
+        if not (user.is_staff or user.is_superuser):
+            self.fields.pop("rank", None)  # remove from form for non-staff

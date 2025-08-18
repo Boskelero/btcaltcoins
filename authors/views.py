@@ -2,26 +2,29 @@
 from __future__ import annotations
 from datetime import datetime
 from typing import Optional
-
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import redirect_to_login
 from django.core.paginator import Paginator
 from django.db.models import Q
-from django.http import HttpRequest, HttpResponse
+from django.http import HttpRequest, HttpResponse, HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
-from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
 from django.utils import timezone
+from django.utils.html import format_html
 from django.utils.text import slugify
 from django.views.decorators.http import require_http_methods
-
+from django.utils.text import Truncator
 from articles.models import Article, Disclaimer
 from authors.models import Author
-from .forms import ArticleAuthorForm
+from .forms import ArticleAuthorForm, AuthorEditForm
 from articles.forms import EmailSubscriptionForm
+
 
 HTMX_HEADER = "HX-Request"
 email_subscribe_form = EmailSubscriptionForm()
 
+# ───────── Helpers ─────────
 def get_user_author(user) -> Optional[Author]:
     return getattr(user, "author_profile", None)
 
@@ -45,42 +48,42 @@ def _author_only_or_login(request: HttpRequest) -> Author | HttpResponse:
         return redirect_to_login(request.get_full_path(), login_url=reverse_lazy("login"))
     return author
 
-# ---------- Create (role-aware) ----------
-from django.contrib.auth.decorators import login_required
-from django.contrib import messages
-from django.http import HttpRequest, HttpResponse
-from django.shortcuts import render, redirect
-from django.urls import reverse
-from django.utils.html import format_html
-from django.utils import timezone
-from django.views.decorators.http import require_http_methods
-
-from articles.models import Article, Disclaimer
-from authors.models import Author
-
-
+# ───────── Create article ─────────
 @login_required
 @require_http_methods(["GET", "POST"])
 def author_article_create(request: HttpRequest) -> HttpResponse:
     def display_user(u):
         return (u.get_full_name() or u.get_username()).strip()
 
-    my_author = get_user_author(request.user)
+    my_author    = get_user_author(request.user)
     user_display = display_user(request.user)
+    action_url   = reverse("authors:create-article")
 
     if request.method == "GET":
         form = ArticleAuthorForm(user=request.user)
         acting_author = form.initial.get("author") or my_author
         return render(
             request,
-            "authors/author_article_form.html",
-            {"form": form, "user_display": user_display, "acting_author": acting_author},
+            "authors/create-and-edit-article-form.html",
+            {
+                "form": form,
+                "user_display": user_display,
+                "acting_author": acting_author,
+                "is_edit": False,
+                "action_url": action_url,
+                "hx_enabled": False,   # keep navigation as normal redirect
+            },
         )
 
-    # POST
-    form = ArticleAuthorForm(request.POST, request.FILES, user=request.user)
+    # --- POST ---
+    post_data = request.POST
+    if not (request.user.is_staff or request.user.is_superuser):
+        post_data = request.POST.copy()
+        if my_author and not post_data.get("author"):
+            post_data["author"] = str(my_author.pk)
 
-    # Keep “Writing as” label in sync if errors
+    form = ArticleAuthorForm(post_data, request.FILES, user=request.user)
+
     acting_author = my_author
     if request.user.is_staff or request.user.is_superuser:
         sel_id = request.POST.get("author")
@@ -88,11 +91,17 @@ def author_article_create(request: HttpRequest) -> HttpResponse:
             acting_author = Author.objects.filter(pk=sel_id).first() or my_author
 
     if not form.is_valid():
-        # return 200 so HTMX swaps the form with inline errors
         return render(
             request,
-            "authors/author_article_form.html",
-            {"form": form, "user_display": user_display, "acting_author": acting_author},
+            "authors/create-and-edit-article-form.html",
+            {
+                "form": form,
+                "user_display": user_display,
+                "acting_author": acting_author,
+                "is_edit": False,
+                "action_url": action_url,
+                "hx_enabled": False,
+            },
         )
 
     cd = form.cleaned_data
@@ -101,16 +110,16 @@ def author_article_create(request: HttpRequest) -> HttpResponse:
 
     article: Article = form.save(commit=False)
 
-    # Lock down for non-staff
+    # Non-staff lock
     if not (request.user.is_staff or request.user.is_superuser):
+        my_author = get_user_author(request.user)
         if my_author:
             article.author = my_author
-        if getattr(my_author, "rank", "") == "external":
-            sponsor = Disclaimer.objects.filter(label__icontains="sponsor").first()
-            if sponsor:
-                article.disclaimer = sponsor
+            if getattr(my_author, "rank", "") == "external":
+                sponsor = Disclaimer.objects.filter(label__icontains="sponsor").first()
+                if sponsor:
+                    article.disclaimer = sponsor
 
-    # Slug + publish flags
     article.slug = _unique_slug(article.title)
 
     if publish_mode == "schedule":
@@ -118,45 +127,165 @@ def author_article_create(request: HttpRequest) -> HttpResponse:
             form.add_error("publish_at", "Select a date/time for scheduled publish.")
             return render(
                 request,
-                "authors/author_article_form.html",
-                {"form": form, "user_display": user_display, "acting_author": acting_author},
+                "authors/create-and-edit-article-form.html",
+                {
+                    "form": form,
+                    "user_display": user_display,
+                    "acting_author": acting_author,
+                    "is_edit": False,
+                    "action_url": action_url,
+                    "hx_enabled": False,
+                },
             )
         article.publish_at = publish_at
-        article.published = False
+        article.published  = False
     else:
         article.publish_at = timezone.now()
-        article.published = True
+        article.published  = True
 
     article.save()
     form.save_m2m()
 
-    # ✅ Flash message with link (View for published, Preview for scheduled)
+    # Flash with link
     if article.published:
         url = reverse("articles:article_page", kwargs={"slug": article.slug})
-        messages.success(
-            request,
-            format_html('✅ Article published: “{}”. <a href="{}" target="_blank" rel="noopener">View</a>.',
-                        article.title, url)
-        )
+        link_label = "View live"
+        verb = "published"
     else:
         url = reverse("articles:preview_article", kwargs={"slug": article.slug})
-        messages.success(
-            request,
-            format_html('✅ Article scheduled: “{}”. <a href="{}" target="_blank" rel="noopener">Preview</a>.',
-                        article.title, url)
-        )
+        link_label = "Preview"
+        verb = "created"
 
-    # ✅ HTMX: redirect back to dashboard (messages will display there)
-    if request.headers.get("HX-Request"):
-        resp = HttpResponse(status=204)
-        resp["HX-Redirect"] = reverse("authors:dashboard")
-        return resp
+    # Optional: trim very long titles for the flash
+    title = Truncator(article.title or "Untitled").chars(80)
 
-    # Non-HTMX fallback
+    # Flash with title + link
+    messages.success(
+        request,
+        format_html('✅ Article {}: “{}”. <a href="{}" target="_blank" rel="noopener" class="ms-4 text-muted">{}</a>',
+            verb, title, url, link_label)
+    )
+
     return redirect("authors:dashboard")
 
+# ─────────Edit article ─────────
+@login_required
+@require_http_methods(["GET", "POST"])
+def author_article_edit(request: HttpRequest, pk: int) -> HttpResponse:
+    author_or_redirect = _author_only_or_login(request)
+    if not isinstance(author_or_redirect, Author):
+        return author_or_redirect
+    my_author = author_or_redirect
 
-# ---------- Dashboard + list (unchanged, keep your working versions) ----------
+    # staff can edit any; non-staff only theirs
+    if request.user.is_staff or request.user.is_superuser:
+        article = get_object_or_404(Article, pk=pk)
+    else:
+        article = get_object_or_404(Article, pk=pk, author=my_author)
+
+    def display_user(u):
+        return (u.get_full_name() or u.get_username()).strip()
+    user_display  = display_user(request.user)
+    action_url    = reverse("authors:edit-article", kwargs={"pk": article.pk})
+    acting_author = article.author
+
+    if request.method == "GET":
+        form = ArticleAuthorForm(instance=article, user=request.user)
+        return render(
+            request,
+            "authors/create-and-edit-article-form.html",
+            {
+                "form": form,
+                "user_display": user_display,
+                "acting_author": acting_author,
+                "is_edit": True,
+                "action_url": action_url,
+                "object": article,
+                "hx_enabled": False,   # keep as normal page submit + redirect
+            },
+        )
+
+    # --- POST ---
+    post_data = request.POST
+    if not (request.user.is_staff or request.user.is_superuser):
+        post_data = request.POST.copy()
+        if not post_data.get("author"):
+            post_data["author"] = str(my_author.pk)
+
+    form = ArticleAuthorForm(post_data, request.FILES, instance=article, user=request.user)
+    if not form.is_valid():
+        print("EDIT form invalid:", form.errors.as_json())
+        return render(
+            request,
+            "authors/create-and-edit-article-form.html",
+            {
+                "form": form,
+                "user_display": user_display,
+                "acting_author": acting_author,
+                "is_edit": True,
+                "action_url": action_url,
+                "object": article,
+                "hx_enabled": False,
+            },
+        )
+
+    cd = form.cleaned_data
+    publish_mode = cd.get("publish_mode")
+    publish_at   = _aware(cd.get("publish_at"))
+
+    obj: Article = form.save(commit=False)
+
+    if not (request.user.is_staff or request.user.is_superuser):
+        obj.author = my_author
+        if getattr(my_author, "rank", "") == "external":
+            sponsor = Disclaimer.objects.filter(label__icontains="sponsor").first()
+            if sponsor:
+                obj.disclaimer = sponsor
+
+    if not obj.slug:
+        obj.slug = _unique_slug(obj.title)
+
+    if publish_mode:
+        if publish_mode == "schedule":
+            if not publish_at:
+                form.add_error("publish_at", "Select a date/time for scheduled publish.")
+                return render(
+                    request,
+                    "authors/create-and-edit-article-form.html",
+                    {
+                        "form": form,
+                        "user_display": user_display,
+                        "acting_author": acting_author,
+                        "is_edit": True,
+                        "action_url": action_url,
+                        "object": article,
+                        "hx_enabled": False,
+                    },
+                )
+            obj.publish_at = publish_at
+            obj.published  = False
+        else:
+            obj.publish_at = timezone.now()
+            obj.published  = True
+
+    obj.save()
+    form.save_m2m()
+
+    # Flash with link
+    verb = "updated"
+    link_label = "| View live" if obj.published else "Preview"
+    url = reverse("articles:article_page" if obj.published else "articles:preview_article",
+                kwargs={"slug": obj.slug})
+    title = Truncator(obj.title or "Untitled").chars(80)
+    messages.success(
+        request,
+        format_html('✅ Article {}: “{}”. <a href="{}" target="_blank" rel="noopener" class="text-musted ms-2">{}</a>',
+            verb, title, url, link_label)
+    )
+
+    return redirect("authors:dashboard")
+
+# ───────── Dashboard ─────────
 @login_required
 def author_dashboard(request: HttpRequest) -> HttpResponse:
     author = _author_only_or_login(request)
@@ -170,6 +299,7 @@ def author_dashboard(request: HttpRequest) -> HttpResponse:
     }
     return render(request, "dashboard/dashboard.html", ctx)
 
+# ───────── author article list  ─────────
 @login_required
 def author_articles_list(request: HttpRequest) -> HttpResponse:
     author = _author_only_or_login(request)
@@ -210,7 +340,62 @@ def author_articles_list(request: HttpRequest) -> HttpResponse:
 
     return render(request, "dashboard/articles_page.html", ctx)
 
-# ---------- Public author page ----------
+# ───────── Edit author page ─────────
+@login_required
+@require_http_methods(["GET", "POST"])
+def author_edit(request: HttpRequest, pk: int | None = None) -> HttpResponse:
+    """
+    - Staff/superuser: may edit any author (by pk) or their own if pk omitted.
+    - Non-staff: may only edit their own Author profile; cannot see/edit rank.
+    Renders a partial for HTMX, or a full page if not HTMX.
+    """
+    # who are we editing?
+    my_author = getattr(request.user, "author_profile", None)
+    if request.user.is_staff or request.user.is_superuser:
+        author = get_object_or_404(Author, pk=pk) if pk else my_author
+    else:
+        # non-staff can only edit themselves
+        if pk and (not my_author or my_author.pk != pk):
+            return HttpResponseForbidden("You cannot edit this author.")
+        author = my_author
+
+    if not author:
+        return HttpResponseForbidden("No author profile available to edit.")
+
+    def display_user(u): return (u.get_full_name() or u.get_username()).strip()
+    user_display = display_user(request.user)
+
+    if request.method == "GET":
+        form = AuthorEditForm(instance=author, user=request.user)
+        ctx = {"form": form, "object": author, "user_display": user_display}
+        # HTMX fragment vs full page
+        template = "authors/_author_edit_form.html" if request.headers.get("HX-Request") else "authors/author_edit_page.html"
+        return render(request, template, ctx)
+
+    # POST
+    form = AuthorEditForm(request.POST, request.FILES, instance=author, user=request.user)
+
+    if not form.is_valid():
+        ctx = {"form": form, "object": author, "user_display": user_display}
+        template = "authors/_author_edit_form.html" if request.headers.get("HX-Request") else "authors/author_edit_page.html"
+        return render(request, template, ctx)
+
+    # Non-staff cannot change rank even if they hack a POST
+    if not (request.user.is_staff or request.user.is_superuser):
+        form.instance.rank = author.rank
+
+    form.save()
+
+    messages.success(request, "✅ Author profile updated.")
+
+    if request.headers.get("HX-Request"):
+        # Re-render the form area with the success flash visible
+        ctx = {"form": AuthorEditForm(instance=author, user=request.user), "object": author, "user_display": user_display}
+        return render(request, "authors/_author_edit_form.html", ctx)
+
+    return redirect("authors:dashboard")
+
+# ───────── Public author page ─────────
 def view_author(request: HttpRequest, slug: str) -> HttpResponse:
     author = get_object_or_404(Author, slug=slug)
     featured_articles = Article.objects.filter(published=True).order_by("-created_at")[:3]

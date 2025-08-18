@@ -1,0 +1,81 @@
+{# templates/authors/_author_edit_form.html #}
+<div class="d-flex justify-content-end my-3" onclick="toggleAuthorFeaturePanel('toogle-edit-author-panel')">
+  <div class="" style="cursor:pointer;">
+    x
+  </div>
+</div>
+
+<div class="card shadow-sm mb-5">
+  <div class="card-body">
+
+    {# flash messages (HTMX will also show them) #}
+    {% if messages %}
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+      {{ message }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    <form
+      hx-post="{% if request.user.is_staff or request.user.is_superuser %}{% url 'authors:edit-author-pk' pk=object.pk %}{% else %}{% url 'authors:edit-author' %}{% endif %}"
+      hx-target="closest .card" hx-swap="outerHTML" method="post" enctype="multipart/form-data"
+      class="d-flex flex-column gap-3">
+      {% csrf_token %}
+
+      <div class="row g-3">
+        <div class="col-12 col-md-6">
+          <label class="form-label">Display name</label>
+          {{ form.name }}
+          <div class="text-danger small">{{ form.name.errors|striptags }}</div>
+        </div>
+        <div class="col-12 col-md-6">
+          <label class="form-label">Email</label>
+          {{ form.email }}
+          <div class="text-danger small">{{ form.email.errors|striptags }}</div>
+        </div>
+
+        <div class="col-12">
+          <label class="form-label">Bio</label>
+          {{ form.bio }}
+          <div class="text-danger small">{{ form.bio.errors|striptags }}</div>
+        </div>
+
+        <div class="col-12 col-md-6">
+          <label class="form-label">Profile image</label>
+          {{ form.profile_image }}
+          <div class="text-danger small">{{ form.profile_image.errors|striptags }}</div>
+        </div>
+
+        <div class="col-12 col-md-6">
+          {% if request.user.is_staff or request.user.is_superuser %}
+          <label class="form-label">Rank</label>
+          {{ form.rank }}
+          <div class="text-danger small">{{ form.rank.errors|striptags }}</div>
+          {% endif %}
+        </div>
+
+        <div class="col-12 col-md-4">
+          <label class="form-label">X (Twitter)</label>
+          {{ form.x }}
+          <div class="text-danger small">{{ form.x.errors|striptags }}</div>
+        </div>
+        <div class="col-12 col-md-4">
+          <label class="form-label">Telegram</label>
+          {{ form.telegram }}
+          <div class="text-danger small">{{ form.telegram.errors|striptags }}</div>
+        </div>
+        <div class="col-12 col-md-4">
+          <label class="form-label">LinkedIn</label>
+          {{ form.linkedin }}
+          <div class="text-danger small">{{ form.linkedin.errors|striptags }}</div>
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-end">
+        <button class="btn btn-outline-primary">Save profile</button>
+      </div>
+    </form>
+  </div>
+</div>

@@ -4,14 +4,22 @@
 {% block generic_html_tags %}
   {{ form.media }}
   <link rel="stylesheet" href="{% static 'css/home_made_ckeditor5/ckeditor-dark.css' %}">
-  {# HTMX, only if not already in your base-template #}
   <script src="https://unpkg.com/htmx.org@1.9.12" defer></script>
 {% endblock %}
 
-{% block title %}Create Article{% endblock %}
+{% block title %}{% if is_edit %}Edit Article{% else %}Create Article{% endif %}{% endblock %}
 
 {% block content_wrapper %}
 <section id="create-article-card" class="container rounded-2 p-3 my-5 border shadow-sm" style="max-width:1150px;">
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+        {{ message|safe }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    {% endfor %}
+  {% endif %}
+
   <div class="mb-3 d-flex justify-content-between align-items-start">
     <div>
       <div class="small text-muted">Logged in as</div>
@@ -26,19 +34,20 @@
     </a>
   </div>
 
-  {# 🔴 IMPORTANT: id, action, method, and hx-* all set #}
   <form
     id="article-form"
-    action="{% url 'authors:create-article' %}"
+    action="{{ action_url }}"
     method="post"
     enctype="multipart/form-data"
-    hx-post="{% url 'authors:create-article' %}"
-    hx-target="#create-article-card"
-    hx-swap="outerHTML"
-    hx-indicator="#save-indicator">
+    {% if hx_enabled %}
+      hx-post="{{ action_url }}"
+      hx-target="#create-article-card"
+      hx-swap="outerHTML"
+      hx-indicator="#save-indicator"
+    {% endif %}
+  >
     {% csrf_token %}
 
-    {# --- your fields here --- #}
     <div>
       <label class="form-label fw-semibold">Title</label>
       {{ form.title }}
@@ -51,27 +60,22 @@
       <div class="text-danger small">{{ form.content.errors|striptags }}</div>
     </div>
 
-
     <div class="row g-3">
       <div class="col-md-6">
         <label class="form-label fw-semibold">Meta title</label>
-        {{ form.meta_title }}
-        <div class="text-danger small">{{ form.meta_title.errors|striptags }}</div>
+        {{ form.meta_title }} <div class="text-danger small">{{ form.meta_title.errors|striptags }}</div>
       </div>
       <div class="col-md-6">
         <label class="form-label fw-semibold">Meta description</label>
-        {{ form.meta_description }}
-        <div class="text-danger small">{{ form.meta_description.errors|striptags }}</div>
+        {{ form.meta_description }} <div class="text-danger small">{{ form.meta_description.errors|striptags }}</div>
       </div>
       <div class="col-12">
         <label class="form-label fw-semibold">SEO keywords</label>
-        {{ form.keywords }}
-        <div class="text-danger small">{{ form.keywords.errors|striptags }}</div>
+        {{ form.keywords }} <div class="text-danger small">{{ form.keywords.errors|striptags }}</div>
       </div>
       <div class="col-12">
         <label class="form-label fw-semibold">Article tags</label>
-        {{ form.tags }}
-        <div class="text-danger small">{{ form.tags.errors|striptags }}</div>
+        {{ form.tags }} <div class="text-danger small">{{ form.tags.errors|striptags }}</div>
         <small class="text-muted">Comma separated (e.g., Ethereum, Cryptocurrency, Markets).</small>
       </div>
     </div>
@@ -80,19 +84,16 @@
       {% if user.is_staff %}
       <div class="col-md">
         <label class="form-label fw-semibold">Author</label>
-        {{ form.author }}
-        <div class="text-danger small">{{ form.author.errors|striptags }}</div>
+        {{ form.author }} <div class="text-danger small">{{ form.author.errors|striptags }}</div>
       </div>
       {% endif %}
       <div class="col-md">
         <label class="form-label fw-semibold">Disclaimer</label>
-        {{ form.disclaimer }}
-        <div class="text-danger small">{{ form.disclaimer.errors|striptags }}</div>
+        {{ form.disclaimer }} <div class="text-danger small">{{ form.disclaimer.errors|striptags }}</div>
       </div>
       <div class="col-md">
         <label class="form-label fw-semibold">Categories</label>
-        {{ form.categories }}
-        <div class="text-danger small">{{ form.categories.errors|striptags }}</div>
+        {{ form.categories }} <div class="text-danger small">{{ form.categories.errors|striptags }}</div>
         <small class="text-muted">Hold Ctrl/Cmd to select multiple.</small>
       </div>
     </div>
@@ -100,8 +101,7 @@
     <div class="row g-3 mb-4">
       <div class="col-md-6">
         <label class="form-label fw-semibold">Cover image</label>
-        {{ form.cover_image }}
-        <div class="text-danger small">{{ form.cover_image.errors|striptags }}</div>
+        {{ form.cover_image }} <div class="text-danger small">{{ form.cover_image.errors|striptags }}</div>
       </div>
       <div class="col-md-6">
         {% include 'authors/image-upload-or-ai-image.html' %}
@@ -143,7 +143,7 @@
                   <label class="form-check-label" for="{{ radio.id_for_label }}">{{ radio.choice_label }}</label>
                 </div>
               {% endfor %}
-              {{ form.pinned_until }} {# hidden; set in form.clean() #}
+              {{ form.pinned_until }}
             </div>
           </div>
         </div>
@@ -189,37 +189,22 @@
       </div>
       <div class="col-md-6">
         <label class="form-label fw-semibold">Publish at</label>
-        {{ form.publish_at }}
-        <div class="text-danger small">{{ form.publish_at.errors|striptags }}</div>
+        {{ form.publish_at }} <div class="text-danger small">{{ form.publish_at.errors|striptags }}</div>
       </div>
     </div>
 
     <button id="save-btn" class="my-3 btn btn-outline-primary btn-lg w-100" type="submit" form="article-form">
-      Save Article
+      {% if is_edit %}Save Changes{% else %}Save Article{% endif %}
     </button>
 
+    {% if hx_enabled %}
     <div id="save-indicator" class="htmx-indicator text-center mt-3" style="display:none;">
       <div class="spinner-border" role="status" aria-label="Loading"></div>
       <div class="small text-muted mt-2">Saving…</div>
     </div>
+    {% endif %}
   </form>
 </section>
-
-{# Tiny diagnostics to prove the client side is wired #}
-<script>
-  document.addEventListener('DOMContentLoaded', function () {
-    console.log('HTMX present?', !!window.htmx);
-    console.log('POST to:', "{% url 'authors:create-article' %}");
-
-    const f = document.getElementById('article-form');
-    if (f) {
-      f.addEventListener('submit', function () {
-        console.log('Submitting form…');   // ➜ you should see this in DevTools console
-      });
-    }
-  });
-</script>
-
 
 <script>
   function toggleAdvanced(blockId, arrowId) {
@@ -251,7 +236,7 @@
       const opt = authorSelect.options[authorSelect.selectedIndex];
       badge.textContent = (opt && opt.text) ? opt.text : '';
     }
-    authorSelect.addEventListener('change', sync);
+    authorSelect?.addEventListener('change', sync);
   })();
 </script>
 {% endblock %}

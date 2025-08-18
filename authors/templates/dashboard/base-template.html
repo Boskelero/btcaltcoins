@@ -60,9 +60,9 @@
         <!-- A • links -->
         <nav class="flex-grow-1">
           <!-- desktop links -->
-          <div class="d-none d-lg-flex align-items-center gap-3 small">
+          <div class="d-none d-lg-flex align-items-center gap-3 small ">
               <a href="{% url 'articles:home_page' %}" class="text-white text-decoration-none">To&nbsp;publication</a>
-              <a href="{% url 'logout' %}?next={{ request.path }}" class="text-decoration-none ms-2">Logout</a>
+              <a href="{% url 'logout' %}?next={{ request.path }}" class="text-decoration-none ms-2 text-white">Logout</a>
 
               {% if user.is_authenticated %}
                 {% if user.is_superuser %}
@@ -75,13 +75,13 @@
                   <span class="badge bg-secondary">Logged in: {{ user.username }}</span>
                 {% endif %}
                 {% if user.is_staff %}
-                    <a href="/admin/" class="text-decoration-none ms-2 ">Super dashboard</a>
-                    <a href="{% url 'twitter:dashboard' %}"  class="text-decoration-none ms-2">Twitter</a>
-                    <a href="{% url 'telegram:dashboard' %}" class="text-decoration-none ms-2">Telegram</a>
-                    <a href="{% url 'chatgpt:dashboard' %}" class="text-decoration-none ms-2">Chatgpt</a>
-                    <a href="{% url 'prompts:dashboard' %}" class="text-decoration-none ms-2">Prompts</a>
+                    <a href="/admin/" class="text-white text-decoration-none ms-2 ">Super dashboard</a>
+                    <a href="{% url 'twitter:dashboard' %}"  class="text-white text-decoration-none ms-2">Twitter</a>
+                    <a href="{% url 'telegram:dashboard' %}" class="text-white text-decoration-none ms-2">Telegram</a>
+                    <a href="{% url 'chatgpt:dashboard' %}" class="text-white text-decoration-none ms-2">Chatgpt</a>
+                    <a href="{% url 'prompts:dashboard' %}" class="text-white text-decoration-none ms-2">Prompts</a>
                 {% endif %}
-                <a href="{% url 'author:dashboard' %}" class="text-decoration-none ms-2">Author</a>
+                <a href="{% url 'author:dashboard' %}" class="text-white text-decoration-none ms-2">Author</a>
               {% else %}
                 <a href="{% url 'login' %}?next={{ request.path }}" class="text-danger text-decoration-none">
                   Error

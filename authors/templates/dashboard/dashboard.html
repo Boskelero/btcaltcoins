@@ -5,7 +5,9 @@
 {% block content_wrapper %}
 <section class="py-4">
   <div class="container">
+    
     <h4 class="my-3">Author: {{author.name}}</h4>
+    <!-- ═══════════ Author Stats panel ═══════════ -->
     <div class="row g-3 font-monospace">
       <div class="col-12 col-md-4">
         <div class="card shadow-sm rounded-4">
@@ -33,17 +35,14 @@
       </div>
     </div>
 
-
     <!-- ═══════════ Author Feature panel ═══════════ -->
     <div class="d-flex justify-content-end  my-4">
-
       <div class="d-flex gap-3">
-        {% if user.is_staff %}
         <div class="btn btn-outline-secondary btn-sm" style="cursor:pointer;"
-          onclick="toggleAuthorFeaturePanel('toogle-author-create-chatgpt-article')">
-          Edit author details
+          onclick="toggleAuthorFeaturePanel('toogle-edit-author-panel')">
+          Author details
         </div>
-
+        {% if user.is_staff %}
         <div class="btn btn-outline-secondary btn-sm" style="cursor:pointer;"
           onclick="toggleAuthorFeaturePanel('toogle-author-create-chatgpt-article')">
           Create Article with Chatgpt
@@ -53,9 +52,9 @@
       </div>
     </div>
 
+    <!-- ═══════════ Flash messages ═══════════ -->
     <div class="container">
       {# ✅ Flash messages #}
-
       {% if messages %}
       <div class="my-3">
         {% for message in messages %}
@@ -66,11 +65,16 @@
         {% endfor %}
       </div>
       {% endif %}
-
     </div>
 
-
-
+    <!-- ═══════════ Edit Author (collapsible) ═══════════ -->
+    <div class="container my-2">
+      <div id="toogle-edit-author-panel" style="display:none;" class="container"
+        hx-get="{% url 'authors:edit-author' %}" hx-trigger="revealed once" hx-target="#toogle-edit-author-panel"
+        hx-swap="innerHTML">
+        <div class="text-muted small">Loading…</div>
+      </div>
+    </div>
 
     <!-- ═══════════ Create Chatgpt Article (collapsible) ═══════════ -->
     <div id="toogle-author-create-chatgpt-article" style="display:none;" class="container shadow-sm p-1">
@@ -80,6 +84,7 @@
         <small>x</small>
       </div>
       {% include "partials/ai_article/create-article.html" %}
+      <div id="ai-step2" class="mt-3"></div>
     </div>
 
     <!-- ═══════════ Author articles ═══════════ -->
@@ -88,25 +93,15 @@
       <div class="text-muted small">Loading articles…</div>
     </div>
 
-
   </div>
 </section>
 
-
-
 <script>
+
   function toggleAuthorFeaturePanel(id) {
     const content = document.getElementById(id);
-    const arrow = document.getElementById(`${id}-arrow`) ||
-      document.getElementById('toogle-author-create-chatgpt-article-arrow');
     const isVisible = content && content.style.display === "block";
     if (content) content.style.display = isVisible ? "none" : "block";
-    if (arrow) arrow.textContent = isVisible ? "⬇️" : "⬆️";
-  }
-
-  // 👇 Alias used by prompts/prompt_card.html internally
-  if (!window.togglePromptsFeaturePanel) {
-    window.togglePromptsFeaturePanel = toggleChatGptFeaturePanel;
   }
 
 </script>
