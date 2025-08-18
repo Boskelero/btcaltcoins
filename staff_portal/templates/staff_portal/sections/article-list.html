@@ -1,0 +1,17 @@
+<div class="card p-3">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <h5 class="mb-0">Articles</h5>
+    </div>
+
+    <div id="articles-box" hx-get="{% url 'staff_portal:articles' %}" hx-trigger="load" hx-target="#articles-box"
+        hx-swap="outerHTML">
+        <div class="text-muted small">Loading articles…</div>
+
+
+        <div id="articles-spinner" class="htmx-indicator text-center py-3">
+            <div class="spinner-border spinner-border-sm" role="status"></div>
+            <div class="small text-muted mt-2">Loading articles…</div>
+        </div>
+        <div class="text-muted small">Loading articles…</div>
+    </div>
+</div>

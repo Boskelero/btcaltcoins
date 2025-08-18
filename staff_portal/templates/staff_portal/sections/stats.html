@@ -1,0 +1,26 @@
+<div class="row g-3 font-monospace mb-4">
+    <div class="col-12 col-md-3">
+      <div class="card shadow-sm rounded-4"><div class="card-body">
+        <div class="small text-muted">Authors</div>
+        <div class="display-6">{{ authors_count }}</div>
+      </div></div>
+    </div>
+    <div class="col-12 col-md-3">
+      <div class="card shadow-sm rounded-4"><div class="card-body">
+        <div class="small text-muted">Users (staff/super)</div>
+        <div class="display-6">{{ staff_count }}/{{ superusers_count }}</div>
+      </div></div>
+    </div>
+    <div class="col-12 col-md-3">
+      <div class="card shadow-sm rounded-4"><div class="card-body">
+        <div class="small text-muted">Articles (total)</div>
+        <div class="display-6">{{ articles_total }}</div>
+      </div></div>
+    </div>
+    <div class="col-12 col-md-3">
+      <div class="card shadow-sm rounded-4"><div class="card-body">
+        <div class="small text-muted">Published / Scheduled</div>
+        <div class="display-6">{{ articles_published }} / {{ articles_scheduled }}</div>
+      </div></div>
+    </div>
+  </div>

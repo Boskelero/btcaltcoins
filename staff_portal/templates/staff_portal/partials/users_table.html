@@ -1,0 +1,145 @@
+{% load static %}
+
+<div id="users-box">
+  <form id="users-search-form"
+        class="row g-2 mb-3"
+        hx-get="{% url 'staff_portal:users' %}"
+        hx-target="#users-box"
+        hx-swap="outerHTML"
+        hx-push-url="{{ push_url|default:'false' }}"
+        hx-trigger="
+          keyup changed delay:250ms from:#users-q,
+          change from:select,
+          submit
+        ">
+
+    <!-- q -->
+    <div class="col-md-7">
+      <div class="input-group">
+        <input id="users-q"
+               class="form-control"
+               type="search"
+               name="q"
+               placeholder="Search username / name / email…"
+               value="{{ current_q }}">
+        <button class="btn btn-outline-secondary"
+                type="button"
+                title="Clear"
+                hx-get="{% url 'staff_portal:users' %}"
+                hx-target="#users-box"
+                hx-swap="outerHTML"
+                hx-push-url="{{ push_url|default:'false' }}"
+                hx-include="#users-search-form"
+                hx-vals='{"q": ""}'>×</button>
+      </div>
+    </div>
+
+    <!-- role -->
+    <div class="col-md-3">
+      <select class="form-select" name="role" aria-label="Role">
+        <option value="">All</option>
+        <option value="staff"    {% if current_role == "staff" %}selected{% endif %}>Staff</option>
+        <option value="super"    {% if current_role == "super" %}selected{% endif %}>Superusers</option>
+        <option value="active"   {% if current_role == "active" %}selected{% endif %}>Active</option>
+        <option value="inactive" {% if current_role == "inactive" %}selected{% endif %}>Inactive</option>
+      </select>
+    </div>
+
+    <!-- optional manual submit -->
+    <div class="col-md-2 d-grid">
+      <button class="btn btn-outline-secondary" type="submit">Filter</button>
+    </div>
+
+    <input type="hidden" name="push_url" value="{{ push_url|default:'false' }}">
+  </form>
+
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead class="table-dark">
+        <tr>
+          <th style="min-width:260px;">User</th>
+          <th>Author</th>
+          <th>Status</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for u in users %}
+        <tr style="cursor:pointer;"
+            hx-get="{% url 'staff_portal:user-card' u.pk %}"
+            hx-target="#user-card"
+            hx-swap="innerHTML">
+          <td class="text-break">
+            <div class="fw-semibold">{{ u.username }}</div>
+            <div class="small text-muted">
+              {% if u.get_full_name %}{{ u.get_full_name }} · {% endif %}{{ u.email|default:"—" }}
+            </div>
+          </td>
+          <td>
+            {% if u.author_profile %}
+              {{ u.author_profile.name }}
+            {% else %}
+              <span class="text-muted">—</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if u.is_superuser %}<span class="badge bg-danger">super</span>{% endif %}
+            {% if u.is_staff %}<span class="badge bg-primary">staff</span>{% endif %}
+            {% if u.is_active %}<span class="badge text-bg-light">active</span>{% else %}<span class="badge bg-secondary">inactive</span>{% endif %}
+          </td>
+          <td class="text-end">
+            <div class="btn-group btn-group-sm gap-2">
+              <a class="btn btn-outline-primary"
+                 href="{% url 'staff_portal:user-card' u.pk %}"
+                 hx-get="{% url 'staff_portal:user-card' u.pk %}"
+                 hx-target="#user-card"
+                 hx-swap="innerHTML"
+                 onclick="event.preventDefault(); event.stopPropagation();">
+                Details
+              </a>
+              {# Quick "Edit" via Django admin (works now); replace later with your own edit view #}
+              <a class="btn btn-outline-secondary"
+                 href="{% url 'admin:auth_user_change' u.pk %}"
+                 target="_blank" rel="noopener"
+                 onclick="event.stopPropagation();">
+                Edit
+              </a>
+            </div>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="4" class="text-muted">No users found.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if page_obj.paginator.num_pages > 1 %}
+    <nav class="mt-3 d-flex justify-content-between align-items-center font-monospace">
+      <div>
+        {% if page_obj.has_previous %}
+          <button type="button"
+                  class="btn btn-sm btn-outline-warning"
+                  hx-get="{% url 'staff_portal:users' %}?q={{ current_q|urlencode }}&role={{ current_role }}&page={{ page_obj.previous_page_number }}&push_url={{ push_url|default:'false' }}"
+                  hx-target="#users-box" hx-swap="outerHTML" hx-push-url="{{ push_url|default:'false' }}">
+            Previous
+          </button>
+        {% endif %}
+      </div>
+      <div class="small text-muted">
+        Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }} |
+        Total: {{ page_obj.paginator.count }}
+      </div>
+      <div>
+        {% if page_obj.has_next %}
+          <button type="button"
+                  class="btn btn-sm btn-outline-secondary"
+                  hx-get="{% url 'staff_portal:users' %}?q={{ current_q|urlencode }}&role={{ current_role }}&page={{ page_obj.next_page_number }}&push_url={{ push_url|default:'false' }}"
+                  hx-target="#users-box" hx-swap="outerHTML" hx-push-url="{{ push_url|default:'false' }}">
+            Next
+          </button>
+        {% endif %}
+      </div>
+    </nav>
+  {% endif %}
+</div>

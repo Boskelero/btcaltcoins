@@ -19,6 +19,8 @@ urlpatterns = [
     path('twitter/', include(('twitter_bot.urls', 'twitter'), namespace='twitter')),
     path('chatgpt/', include(('chatgpt.urls', 'chatgpt'), namespace='chatgpt')),
     path('prompts/', include(('prompts.urls', 'prompts'), namespace='prompts')),
+    path("staff-portal/", include("staff_portal.urls", namespace="staff_portal")),
+
     
     # Authors: public pages + private dashboard
     path('authors/', include(('authors.urls', 'author'), namespace='author')),

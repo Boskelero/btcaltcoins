@@ -37,6 +37,7 @@ INSTALLED_APPS = [
     'chatgpt',
     'members',
     'prompts',
+    'staff_portal',
     'tokenomics',
     'telegram_bot',
     'twitter_bot',

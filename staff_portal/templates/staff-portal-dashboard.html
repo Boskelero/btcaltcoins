@@ -1,0 +1,80 @@
+{% extends "dashboard/base-template.html" %}
+{% load static %}
+
+{% block title %}Staff Portal{% endblock %}
+
+{% block content_wrapper %}
+<section class="container rounded-2 p-3 my-5">
+
+    <!-- Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+        <h4 class="mb-0 d-flex align-items-center gap-2">
+            🏛️ <span class="fw-semibold font-monospace">Staff Portal</span>
+        </h4>
+        <div class="small text-muted">
+            Signed in as {{ user.get_full_name|default:user.username }}
+            {% if user.is_superuser %}(Superuser){% endif %}
+        </div>
+    </div>
+
+    <!-- ═══════════ Stats ═══════════ -->
+    {% include "staff_portal/sections/stats.html" %}
+
+
+
+
+
+    <!-- ═══════════ Staff Feature panel ═══════════ -->
+    <div class="d-flex justify-content-end  my-5">
+      <div class="d-flex gap-3">
+        <a href="{% url 'staff_portal:users' %}" class="btn btn-outline-secondary btn-sm">view users</a>
+
+        <a href="{% url 'staff_portal:authors' %}" class="btn btn-outline-secondary btn-sm">view authors</a>
+
+        <div class="btn btn-outline-secondary btn-sm" style="cursor:pointer;"
+          onclick="toggleStaffFeaturePanel('toogle-staff-create-chatgpt-article')">
+          Create Article with Chatgpt
+        </div>
+        
+        <a href="{% url 'authors:create-article' %}" class="btn btn-outline-success btn-sm">Create Article</a>
+      </div>
+    </div>
+    <!-- ═══════════ Create Chatgpt Article (collapsible) ═══════════ -->
+    <div id="toogle-staff-create-chatgpt-article" style="display:none;" class="container shadow-sm p-1">
+      <div class="d-flex justify-content-between align-items-center border-bottom pb-2 my-2 text-muted"
+        style="cursor:pointer;" onclick="toggleStaffFeaturePanel('toogle-staff-create-chatgpt-article')">
+        <small class="mb-0"> Create article</small>
+        <small>x</small>
+      </div>
+      {% include "partials/ai_article/create-article.html" %}
+      <div id="ai-step2" class="mt-3"></div>
+    </div>
+
+
+
+    <!-- ═══════════ Articles Search and query ═══════════ -->
+    {% include "staff_portal/sections/article-list.html" %}
+
+
+
+    <!-- Footer link -->
+    <div class="container my-5 d-flex justify-content-end">
+        <a href="{% url 'staff_portal:dashboard' %}" class="text-muted small" style="text-decoration:none;">
+            <small>Back to dashboard</small>
+        </a>
+    </div>
+</section>
+
+
+
+
+<script>
+
+  function toggleStaffFeaturePanel(id) {
+    const content = document.getElementById(id);
+    const isVisible = content && content.style.display === "block";
+    if (content) content.style.display = isVisible ? "none" : "block";
+  }
+
+</script>
+{% endblock %}

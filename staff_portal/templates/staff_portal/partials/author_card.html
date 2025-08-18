@@ -1,0 +1,56 @@
+<div class="card shadow-sm">
+  <div class="card-body">
+    <div class="d-flex align-items-start justify-content-between">
+      <div>
+        <h5 class="mb-0">{{ a.name }}</h5>
+        <div class="small text-muted">{{ a.get_rank_display }}</div>
+      </div>
+      {% if a.profile_image %}
+        <img src="{{ a.profile_image.url }}" alt="" class="rounded" style="width:64px;height:64px;object-fit:cover;">
+      {% endif %}
+    </div>
+
+    <hr>
+
+    <dl class="row mb-0">
+      <dt class="col-4">Email</dt>
+      <dd class="col-8">{% if a.email %}{{ a.email }}{% else %}<span class="text-muted">—</span>{% endif %}</dd>
+
+      <dt class="col-4">User</dt>
+      <dd class="col-8">
+        {% if a.user %}
+          {{ a.user.username }}
+          {% if a.user.is_staff %}<span class="badge bg-primary ms-1">staff</span>{% endif %}
+          {% if a.user.is_superuser %}<span class="badge bg-danger ms-1">super</span>{% endif %}
+        {% else %}
+          <span class="text-muted">—</span>
+        {% endif %}
+      </dd>
+
+      <dt class="col-4">Links</dt>
+      <dd class="col-8">
+        {% if a.x %}<a href="{{ a.x }}" target="_blank" rel="noopener">X</a>&nbsp;{% endif %}
+        {% if a.telegram %}<a href="{{ a.telegram }}" target="_blank" rel="noopener">Telegram</a>&nbsp;{% endif %}
+        {% if a.linkedin %}<a href="{{ a.linkedin }}" target="_blank" rel="noopener">LinkedIn</a>{% endif %}
+        {% if not a.x and not a.telegram and not a.linkedin %}<span class="text-muted">—</span>{% endif %}
+      </dd>
+
+      <dt class="col-4">Articles</dt>
+      <dd class="col-8">{{ a.articles_pub }}/{{ a.articles_total }} published</dd>
+    </dl>
+
+    <div class="mt-3">
+      <div class="small text-muted mb-2">Latest</div>
+      <ul class="list-unstyled mb-0">
+        {% for art in latest %}
+          <li class="mb-1">
+            <span class="text-muted small">{{ art.publish_at|date:"Y-m-d H:i" }}</span>
+            &nbsp;—&nbsp; {{ art.title|truncatechars:80 }}
+          </li>
+        {% empty %}
+          <li class="text-muted">No articles yet.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>

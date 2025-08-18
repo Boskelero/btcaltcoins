@@ -1,0 +1,30 @@
+{% extends "dashboard/base-template.html" %}
+
+{% block title %}Staff Portal · Users{% endblock %}
+
+{% block content_wrapper %}
+<section class="container my-4" style="max-width:1200px;">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">👥 Users</h4>
+    <a class="btn btn-sm btn-outline-secondary" href="{% url 'staff_portal:dashboard' %}">Portal Home</a>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-lg-7">
+      <div id="users-box"
+           hx-get="{% url 'staff_portal:users' %}"
+           hx-trigger="load"
+           hx-target="#users-box"
+           hx-swap="outerHTML">
+        <div class="text-muted small">Loading users…</div>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div id="user-card" class="card shadow-sm">
+        <div class="card-body text-muted">Select a user to see details…</div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

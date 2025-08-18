@@ -80,6 +80,7 @@
                     <a href="{% url 'telegram:dashboard' %}" class="text-white text-decoration-none ms-2">Telegram</a>
                     <a href="{% url 'chatgpt:dashboard' %}" class="text-white text-decoration-none ms-2">Chatgpt</a>
                     <a href="{% url 'prompts:dashboard' %}" class="text-white text-decoration-none ms-2">Prompts</a>
+                    <a href="{% url 'staff_portal:dashboard' %}" class="text-white text-decoration-none ms-2">Staff Portal</a>
                 {% endif %}
                 <a href="{% url 'author:dashboard' %}" class="text-white text-decoration-none ms-2">Author</a>
               {% else %}
@@ -140,7 +141,7 @@
     </main>
  
    
-    {% include 'components/sections/footer.html' %}
+   
 
 
     {% if DEBUG %}
