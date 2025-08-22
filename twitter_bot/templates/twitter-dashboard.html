@@ -1,25 +1,183 @@
 {% extends "dashboard/base-template.html" %}
 
-{% block title %} Twitter · Dashboard {% endblock %}
+{% block title %} Twitter Bot {{bot.name}} {% endblock %}
 
 {% block content_wrapper %}
-<section class="container rounded p-3 my-5 home-made-shadow" style="max-width:1150px;">
-  <div class="container my-2">
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-2">
-      <h5 class="mb-0"><span class="fw-semibold font-monospace">Twitter terminal</span></h5>
-      <span class="badge bg-info text-black">Total bots: {{ total_bots }}</span>
+
+<section class="container rounded-2 p-3 home-made-shadow mt-5" style="max-width:1150px;">
+
+
+
+
+  <div class="row g-3 align-items-stretch mb-3 flex-column-reverse flex-lg-row">
+    <div class="col-12 col-lg-8">
+      <!-- ═══════════ Bot Description ═══════════ -->
+      {% include 'twitter/bot/bot-description.html' %}
+
     </div>
-    <pre class="small p-2 border-bottom border-dark-subtle" style="white-space:pre-wrap;">
-      Pick your bird and let your voice be heard.
-    </pre>
+
+    <div class="col-12 col-lg-4">
+      <!-- ═══════════ Twitter Stats panel ═══════════ -->
+      {% include 'twitter/bot/bot-stats-card.html' %}
+    </div>
   </div>
 
-    {% include 'twitter/bot/list-of-twitter-bots.html' with twitter_bots=bots %}
 
-  <div class="container my-5 d-flex justify-content-end">
-    <a href="{% url 'staff_portal:dashboard' %}" class="text-muted small" style="text-decoration:none;">
-      <small>Back to staff dashboard</small>
-    </a>
+
+
+  <!-- ═══════════ Flash messages ═══════════ -->
+  <div class="container">
+    {# ✅ Flash messages #}
+    {% if messages %}
+    <div class="my-3">
+      {% for message in messages %}
+      <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+        {{ message|safe }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
   </div>
+
+  <!-- ═══════════ Twitter Create Simple Tweet  (collapsible) ═══════════ -->
+  <div class="container my-2">
+    <div id="toggle-twitter-create-tweet-panel" style="display:none;" class="container shadow-sm p-1">
+      <div class="d-flex justify-content-between align-items-center border-bottom pb-2 my-2 text-muted"
+        style="cursor:pointer;" onclick="toggleTwitterFeaturePanel('toggle-twitter-create-tweet-panel')">
+        <small class="mb-0">Create Simple Tweet 🛠️</small>
+        <small>x</small>
+      </div>
+
+      <div id="create_tweet_container" class="container">
+        {% include 'twitter/tweet/create-simple-tweet.html' %}
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ Twitter Generate AI Tweet  (collapsible) ═══════════ -->
+  <div class="container my-2">
+    <div id="toggle-twitter-create-ai-tweet-panel" style="display:none;" class="container shadow-sm p-1">
+      <div class="d-flex justify-content-between align-items-center border-bottom pb-2 my-2 text-muted"
+        style="cursor:pointer;" onclick="toggleTwitterFeaturePanel('toggle-twitter-create-ai-tweet-panel')">
+        <small class="mb-0">Create AI Tweet 🛠️</small>
+        <small>x</small>
+      </div>
+      <div id="create-ai-tweet-container" class="container">
+        {% include 'twitter/tweet/create-ai-tweet.html' %}
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ Twitter Base Prompts  (collapsible) ═══════════ -->
+  <div class="container my-2">
+    <div id="toggle-twitter-base-promt-panel" style="display:none;" class="container shadow-sm p-1">
+      <div class="d-flex justify-content-between align-items-center border-bottom pb-2 my-2 text-muted"
+        style="cursor:pointer;" onclick="toggleTwitterFeaturePanel('toggle-twitter-base-promt-panel')">
+        <small class="mb-0">Twitter Prompts</small>
+        <small>x</small>
+      </div>
+      <div class="my-3">
+        {% include 'twitter/sections/base-prompt.html' %}
+
+      </div>
+      <div class="mb-2">
+        <small class="mt-3 text-muted" style="font-size:0.7rem;">Base prompt is always included in your request if the
+          prompt is active | click edit to unactivate the prompt</small>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ Bot details (view + edit together) ═══════════ -->
+  <div class="container my-2">
+    <div id="toggle-twitter-bot-edit-panel" style="display:none;" class="container shadow-sm p-1">
+      <div class="d-flex justify-content-between align-items-center border-bottom pb-2 my-2 text-muted"
+        style="cursor:pointer;" onclick="toggleTwitterFeaturePanel('toggle-twitter-bot-edit-panel')">
+        <small class="mb-0">Bot details</small>
+        <small>x</small>
+      </div>
+
+      <div id="bot-details-panel" hx-get="{% url 'twitter:bot_details_panel' bot.id %}" hx-trigger="load"
+        hx-target="#bot-details-panel" hx-swap="outerHTML">
+        <div class="text-muted small p-3">Loading details…</div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═══════════ Previous Tweets paginator ═══════════ -->
+  <div class="container my-5 shadow-sm p-1">
+    <div id="delete-response" class="mb-2"></div>
+    <div class="container mt-3">
+      <!-- Search -->
+      <form id="tweet-search-form" class="row g-2 align-items-stretch mb-3"
+        hx-get="{% url 'twitter:paginated_tweet_list' bot.id %}" hx-target="#tweet-list-container" hx-swap="innerHTML"
+        hx-push-url="false">
+        <div class="col-md-8">
+          <div class="input-group">
+            <input id="tweet-q" class="form-control" type="search" name="q" placeholder="Search tweet text or URL…"
+              hx-get="{% url 'twitter:paginated_tweet_list' bot.id %}" hx-trigger="keyup changed delay:250ms"
+              hx-target="#tweet-list-container" hx-swap="innerHTML" hx-include="#tweet-search-form">
+            <button class="btn btn-outline-secondary" type="button" title="Clear"
+              hx-get="{% url 'twitter:paginated_tweet_list' bot.id %}" hx-target="#tweet-list-container"
+              hx-swap="innerHTML" hx-include="#tweet-search-form" hx-vals='{"q": ""}'>×</button>
+          </div>
+        </div>
+        <div class="col-md-4 d-grid">
+          <button class="btn btn-outline-primary" type="submit">Search</button>
+        </div>
+      </form>
+
+      <!-- Results -->
+      <div class="row g-3" id="tweet-list-container" hx-get="{% url 'twitter:paginated_tweet_list' bot.id %}"
+        hx-trigger="load" hx-target="#tweet-list-container" hx-swap="innerHTML">
+        <!-- Tweets load here -->
+      </div>
+    </div>
+  </div>
+
+
 </section>
+
+<!-- Toggle Logic -->
+<script>
+  function toggleTwitterFeaturePanel(id) {
+    const panel = document.getElementById(id);
+    const arrow = document.getElementById(`${id}-arrow`);
+    const isVisible = panel.style.display === "block";
+    panel.style.display = isVisible ? "none" : "block";
+    if (arrow) arrow.textContent = isVisible ? "⬇️" : "x";
+  }
+
+  // 👇 Alias used by prompts/prompt_card.html internally
+  if (!window.togglePromptsFeaturePanel) {
+    window.togglePromptsFeaturePanel = toggleTwitterFeaturePanel;
+  }
+</script>
+
+
+
+
+<script>
+  // When the AI endpoint returns, HTMX fires this custom event (from HX-Trigger)
+  document.body.addEventListener('ai_draft', function (e) {
+    const text = (e.detail && e.detail.text) || e.detail || "";
+    const ta = document.getElementById('tweet-text');   // ← left composer textarea
+    if (!ta) return;
+    ta.value = text;
+    // update any counters bound to 'input'
+    ta.dispatchEvent(new Event('input', { bubbles: true }));
+    ta.focus();
+  });
+</script>
+
+
+
+
+
+
+
+
+
+
 {% endblock %}

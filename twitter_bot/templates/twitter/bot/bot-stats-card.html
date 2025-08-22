@@ -1,29 +1,33 @@
 {# templates/twitter/bot/bot-stats-card.html #}
-<div id="bot-stats">
+<section class="my-0">
   <div class="row g-3 font-monospace">
-    <div class="col-12 col-md-4">
-      <div class="card shadow-sm rounded-4">
-        <div class="card-body">
-          <div class="small text-muted">Total Tweets</div>
-          <div class="display-6">{{total_tweets}}</div>
+    <div class="col-12">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body d-flex justify-content-between align-items-center">
+          <div>
+            <div class="small text-muted">Published Tweets</div>
+            <div class="display-6 fw-semibold mb-0">
+              {{ stats_total|default:bot.tweets.count }}
+            </div>
+          </div>
+          <div class="opacity-75 fs-3" aria-hidden="true">🐦</div>
         </div>
       </div>
     </div>
-    <div class="col-12 col-md-4">
-      <div class="card shadow-sm rounded-4">
-        <div class="card-body">
-          <div class="small text-muted">Published</div>
-          <div class="display-6">2</div>
-        </div>
-      </div>
-    </div>
-    <div class="col-12 col-md-4">
-      <div class="card shadow-sm rounded-4">
-        <div class="card-body">
-          <div class="small text-muted">Scheduled</div>
-          <div class="display-6">2</div>
+
+
+    <div class="col-12">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body d-flex justify-content-between align-items-center">
+          <div>
+            <div class="small text-muted">Scheduled</div>
+            <div class="display-6 fw-semibold mb-0">
+              {{ stats_scheduled|default:0 }}
+            </div>
+          </div>
+          <div class="opacity-75 fs-3" aria-hidden="true">🗓️</div>
         </div>
       </div>
     </div>
   </div>
-</div>
+</section>

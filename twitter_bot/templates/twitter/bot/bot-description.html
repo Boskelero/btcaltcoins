@@ -1,13 +1,22 @@
-<div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
-    <h5 class="mb-0">
-        <span class="fw-semibold font-monospace">{{ bot.name }}</span> 🐦
-    </h5>
-    <span class="badge bg-info text-dark fs-7">
-        Rank: {{ bot.get_bot_rank_display }}
-    </span>
-</div>
+<!-- Bot header / description -->
+<div class="card border-0 shadow-sm h-100">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+            <h4 class="fw-semibold mb-0">{{ bot.name }}</h4>
+            <span class="badge rounded-pill bg-info text-dark">Rank: {{ bot.get_bot_rank_display }} </span>
+        </div>
 
-<!-- Description -->
-<div class="my-4 small">
-    <pre class="small p-2" style="white-space:pre-wrap;">{{ bot.description|default:"No description provided." }}</pre>
+        {% if bot.description %}
+        <p class="text-muted mb-0">{{ bot.description|safe|linebreaksbr }}</p>
+        {% else %}
+        <p class="text-muted mb-0">I’m managing {{ bot.name }} Twitter channel.</p>
+        {% endif %}
+
+    </div>
+
+    <div class="ms-3">
+        <!-- ═══════════ Twitter Feature panel ═══════════ -->
+        {% include 'twitter/twitter-feature-panel.html' %}
+    </div>
+
 </div>

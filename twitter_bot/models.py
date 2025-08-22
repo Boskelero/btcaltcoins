@@ -48,6 +48,7 @@ class Tweet(models.Model):
     bot = models.ForeignKey(TwitterBot, on_delete=models.CASCADE, related_name="tweets")
     text = models.TextField()
     tweet_url = models.URLField()
+    tweet_id = models.CharField(max_length=40, blank=True, db_index=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):

@@ -1,0 +1,50 @@
+<div class="row gap-3">
+
+    <div class="col-sm">
+        <div class="container">
+            <div class="d-flex justify-content-between">
+                <b class="fw-bold text-muted"> Generate AI Tweet ✨</b>
+                <!-- Spinner uses HTMX indicator -->
+                <div id="tweet-spinner" class="text-center htmx-indicator">
+                    <div class="spinner-border spinner-border-sm text-success" role="status"></div>
+                </div>
+            </div>
+
+            <form id="tweet-form" method="POST" hx-post="{% url 'twitter:generate_tweet' bot.id %}"
+                hx-target="#tweet-preview-container" hx-swap="innerHTML" hx-indicator="#tweet-spinner">
+                {% csrf_token %}
+                <textarea id="prompt-input" name="prompt" class="form-control" rows="6"
+                    placeholder="Write your custom prompt..."></textarea>
+
+                <button class="btn btn-outline-success w-100 my-3">Generate Tweet 🐥</button>
+            </form>
+
+            <div
+                class="alert alert-info d-flex flex-wrap align-items-center justify-content-between gap-2 py-2 px-3 mb-2">
+                <div class="small mb-0">
+                    🧩 <strong>Twitter prompt</strong> is automatically included in every request when it’s
+                    <em>Active</em>.
+                    To exclude it, click <strong>Edit</strong> and switch it off.
+                </div>
+                <button type="button" class="btn btn-outline-success btn-sm" style="white-space:nowrap;"
+                    onclick="toggleTwitterFeaturePanel('toggle-twitter-base-promt-panel')"
+                    aria-controls="toggle-twitter-base-promt-panel" aria-expanded="false">
+                    View base prompt
+                </button>
+            </div>
+
+            <pre id="response-box" class="small mt-3 text-white-50"></pre>
+        </div>
+    </div>
+    <!-- Preview tweet -->
+    <div class="col-sm ">
+
+        <!-- Preview content and publish -->
+        <div id="tweet-preview-container">
+            {% include 'twitter/forms/tweet_preview_form.html' %}
+        </div>
+
+    </div>
+
+
+</div>

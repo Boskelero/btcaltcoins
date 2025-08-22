@@ -1,0 +1,21 @@
+{% if ok %}
+  <div class="alert alert-success">
+    ✅ Tweet posted successfully.
+    <div class="mt-2">
+      <a href="{{ tweet_url }}" target="_blank" rel="noopener" class="btn btn-sm btn-success">
+        View on X / Twitter
+      </a>
+    </div>
+  </div>
+  {% if text %}
+    <div class="card mt-3">
+      <div class="card-header small text-muted">Posted text</div>
+      <div class="card-body"><pre class="mb-0" style="white-space:pre-wrap;">{{ text }}</pre></div>
+    </div>
+  {% endif %}
+{% else %}
+  <div class="alert alert-danger">
+    ⚠️ Failed to post tweet.
+    {% if error %}<div class="small mt-2">{{ error }}</div>{% endif %}
+  </div>
+{% endif %}

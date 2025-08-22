@@ -66,3 +66,61 @@ def post_tweet(bot, text, image_bytes=None):
 
     except Exception as e:
         raise Exception(f"❌ Twitter post failed: {str(e)}")
+
+
+
+# twitter_bot/core/twitter_api.py
+import os
+from io import BytesIO
+from PIL import Image
+import tweepy
+
+# --- keep your existing post_tweet(...) here ---
+
+
+def _client_from_bot(bot) -> tweepy.Client:
+    """
+    Build a Tweepy v2 client using the bot's credentials.
+    """
+    return tweepy.Client(
+        bearer_token=bot.bearer_token or None,
+        consumer_key=bot.consumer_key,
+        consumer_secret=bot.consumer_secret,
+        access_token=bot.access_token,
+        access_token_secret=bot.access_token_secret,
+        wait_on_rate_limit=False,
+    )
+
+
+def delete_tweet(bot, tweet_id: str) -> None:
+    """
+    Delete a tweet by ID using the given bot's credentials.
+
+    Raises:
+        Exception: with a friendly message if deletion fails.
+    """
+    client = _client_from_bot(bot)
+
+    try:
+        resp = client.delete_tweet(tweet_id)
+        # Tweepy returns an object whose .data looks like: {"deleted": True}
+        if not getattr(resp, "data", None) or not resp.data.get("deleted"):
+            raise Exception("Twitter did not confirm deletion.")
+    except tweepy.TweepyException as e:
+        # Try to surface API error details clearly
+        if hasattr(e, "response") and e.response is not None:
+            try:
+                err = e.response.json()
+                # v2 errors are usually in "detail" / "title" or "errors"
+                msg = (
+                    err.get("detail")
+                    or err.get("title")
+                    or (err.get("errors") or [{}])[0].get("message")
+                    or str(e)
+                )
+                raise Exception(f"Twitter delete failed: {msg}")
+            except Exception:
+                raise Exception(f"Twitter delete failed: {str(e)}")
+        raise Exception(f"Twitter delete failed: {str(e)}")
+    except Exception as e:
+        raise Exception(f"Twitter delete failed: {str(e)}")

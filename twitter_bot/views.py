@@ -52,31 +52,7 @@ def twitter_dashboard(request):
         "twitter_base_prompts": twitter_base_prompts, 
     }
 
-    return render(request, "twitter/bot/bot-dashboard.html", ctx)
-
-# ── Bot Details (container page for a bot) ─────────────────────
-# @staff_or_super_required
-# def get_twitter_bot_details(request, bot_id):
-#     bot = get_object_or_404(TwitterBot, pk=bot_id)
-#         # Tiny stats for context
-#     total_tweets  = bot.tweets.count()
-#     latest_tweet  = bot.tweets.order_by("-created_at").first()
-
-#     twitter_base_prompts = (
-#         PromptTemplate.objects
-#         .filter(app="twitter", is_active=True)
-#         .order_by("category", "name")
-#     )
-#     print('Twitter_base_prompts', twitter_base_prompts)
-
-#     ctx = {
-#         "bot": bot,
-#         "total_tweets": total_tweets,
-#         "latest_tweet": latest_tweet,
-#         "twitter_base_prompts": twitter_base_prompts, 
-#     }
-
-#     return render(request, "twitter/bot/bot-dashboard.html", ctx)
+    return render(request, "twitter-dashboard.html", ctx)
 
 
 # ── Paginated Tweet List (HTMX fragment) ───────────────────────
@@ -175,7 +151,6 @@ def get_bot_prompt_card(request, pk):
 
 
 # ── Generate Tweet with AI (POST + CSRF exempt) ────────────────
-# csrf_exempt should wrap the final callable, so keep it as the outermost decorator.
 @csrf_exempt
 @staff_or_super_required
 @require_POST
@@ -186,12 +161,9 @@ def generate_tweet_view(request, pk):
         return HttpResponse("<div class='alert alert-danger'>⚠️ Bot not found.</div>")
 
     prompt = (request.POST.get("prompt") or "").strip()
-    image  = request.FILES.get("image")
 
-    if not image and not prompt:
-        return HttpResponse("<div class='alert alert-warning'>⚠️ Please provide an image or a prompt.</div>")
 
-    tweet_text = generate_tweet_text(prompt=prompt, image_file=image)
+    tweet_text = generate_tweet_text(prompt=prompt)
     if not tweet_text:
         return HttpResponse("<div class='alert alert-danger'>⚠️ Error generating tweet text. Please try again later.</div>")
 
@@ -201,30 +173,114 @@ def generate_tweet_view(request, pk):
     return render(request, "twitter/forms/tweet_preview_form.html", {"tweet_text": tweet_text, "bot": bot})
 
 
-# ── Publish Tweet (POST + CSRF exempt) ─────────────────────────
-@csrf_exempt
+# ── Publish Simple Tweet  ─────────────────────────
 @staff_or_super_required
 @require_POST
 def publish_tweet_view(request, pk):
-    tweet_text = request.POST.get("tweet_text", "")
-    image_b64  = request.session.get("tweet_image")  # may be None if not set earlier
+    bot = get_object_or_404(TwitterBot, pk=pk)
+
+    text = (request.POST.get("tweet_text") or "").strip()
+    print('Tweet text \n', text)
+    if not text:
+        return render(request, "twitter/tweet/publish_result.html", {
+            "ok": False,
+            "error": "Please enter some tweet text.",
+        })
+
+    image_file = request.FILES.get("image")
+    image_bytes = image_file.read() if image_file else None
 
     try:
-        bot = TwitterBot.objects.get(pk=pk)
-    except TwitterBot.DoesNotExist:
-        return HttpResponse("<div class='alert alert-danger'>⚠️ Bot not found.</div>")
-
-    image_bytes = base64.b64decode(image_b64) if image_b64 else None
-
-    try:
-        tweet_url = post_tweet(bot, tweet_text, image_bytes=image_bytes)
+        tweet_url = post_tweet(bot, text, image_bytes=image_bytes)
     except Exception as e:
-        return HttpResponse(f"<div class='alert alert-danger'>⚠️ Failed to post: {e}</div>")
+        return render(request, "twitter/tweet/publish_result.html", {
+            "ok": False,
+            "error": str(e),
+        })
 
-    # Clear the session image after a successful post
-    request.session.pop("tweet_image", None)
+    # Save to DB
+    Tweet.objects.create(bot=bot, text=text, tweet_url=tweet_url)
 
-    # Persist to DB
-    Tweet.objects.create(bot=bot, text=tweet_text, tweet_url=tweet_url)
+    return render(request, "twitter/tweet/publish_result.html", {
+        "ok": True,
+        "tweet_url": tweet_url,
+        "text": text,
+    })
 
-    return render(request, "twitter/forms/tweet_preview_form.html", {"tweet_url": tweet_url})
+
+
+
+
+
+
+
+
+
+# twitter/views.py
+# twitter/views.py
+import re
+from django.shortcuts import render, get_object_or_404
+from django.views.decorators.http import require_http_methods
+from .core.twitter_api import delete_tweet as twitter_delete_tweet
+from twitter_bot.models import Tweet
+
+TWEET_ID_RE = re.compile(r"(?:twitter\.com|x\.com)/[^/]+/status/(\d+)")
+
+@staff_or_super_required
+@require_http_methods(["POST"])   # HTMX form posts here
+def delete_tweet_view(request, tweet_id):
+    tweet = get_object_or_404(Tweet, pk=tweet_id)
+    bot = tweet.bot
+    card_id = f"tweet-{tweet.id}"
+
+    # If the UI explicitly asks for local-only deletion, do it.
+    if (request.POST.get("local") or "").strip() == "1":
+        tweet.delete()
+        return render(request, "twitter/tweet/delete_result.html", {
+            "ok": True,
+            "card_id": card_id,
+            "msg": "Deleted locally.",
+        })
+
+    # Try to get a Twitter ID (prefer stored field, fallback to URL)
+    tw_id = (tweet.tweet_id or "").strip()
+    if not tw_id and tweet.tweet_url:
+        m = TWEET_ID_RE.search(tweet.tweet_url)
+        if m:
+            tw_id = m.group(1)
+
+    # No ID? Remove locally and report what happened.
+    if not tw_id:
+        tweet.delete()
+        return render(request, "twitter/tweet/delete_result.html", {
+            "ok": True,
+            "card_id": card_id,
+            "msg": "Tweet had no ID/URL; removed locally.",
+        })
+
+    # Try to delete on Twitter; treat “not found” as already gone.
+    try:
+        twitter_delete_tweet(bot, tw_id)
+    except Exception as e:
+        msg = str(e)
+        if "not found" in msg.lower() or "404" in msg:
+            # Already gone on Twitter – delete locally
+            tweet.delete()
+            return render(request, "twitter/tweet/delete_result.html", {
+                "ok": True,
+                "card_id": card_id,
+                "msg": "Tweet already gone on Twitter; removed locally.",
+            })
+        # Other errors: show failure but DO NOT delete from DB
+        return render(request, "twitter/tweet/delete_result.html", {
+            "ok": False,
+            "error": f"Twitter API error: {msg}",
+        })
+
+    # Success on Twitter: delete locally too
+    tweet.delete()
+    return render(request, "twitter/tweet/delete_result.html", {
+        "ok": True,
+        "card_id": card_id,
+        "msg": "Tweet deleted on Twitter and removed locally.",
+    })

@@ -1,0 +1,27 @@
+{# templates/twitter/tweet/delete_result.html #}
+<div class="alert {% if ok %}alert-success{% else %}alert-danger{% endif %} py-2 mb-3 d-flex justify-content-between align-items-center">
+  <div>
+    {% if ok %}
+      {{ msg|default:"🗑️ Tweet deleted." }}
+    {% else %}
+      ⚠️ {{ error|default:"Failed to delete tweet." }}
+    {% endif %}
+  </div>
+
+  {% if not ok and allow_local and tweet_id %}
+    <form class="ms-3 d-inline"
+          hx-post="{% url 'twitter:delete_tweet' tweet_id %}"
+          hx-vals='{"local":"1"}'
+          hx-target="#delete-response"
+          hx-swap="innerHTML">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-sm btn-outline-danger">Delete locally</button>
+    </form>
+  {% endif %}
+
+  <button type="button" class="btn-close ms-2" data-bs-dismiss="alert" aria-label="Close"></button>
+</div>
+
+{% if ok and card_id %}
+  <div id="{{ card_id }}" hx-swap-oob="delete"></div>
+{% endif %}
