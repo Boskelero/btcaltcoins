@@ -1,0 +1,27 @@
+<div id="bot-prompt-card-wrapper-{{ bot.id }}">
+    <form 
+      hx-post="{% url 'twitter:edit_bot_prompt' bot.id %}" 
+      hx-target="#bot-prompt-card-wrapper-{{ bot.id }}" 
+      hx-swap="outerHTML"
+    >
+        {% csrf_token %}
+        <div class="card">
+            <div class="card-body">
+                <label class="form-label fw-bold">Edit Prompt for {{ bot.name }}</label>
+                <textarea name="prompt" class="form-control" rows="6">{{ bot.prompt }}</textarea>
+            </div>
+            <div class="card-footer d-flex justify-content-between align-items-center">
+                <button type="submit" class="btn btn-sm btn-outline-primary">💾 Save</button>
+                <button 
+                    type="button" 
+                    class="btn btn-sm btn-outline-secondary"
+                    hx-get="{% url 'twitter:get_bot_prompt_card' bot.id %}" 
+                    hx-target="#bot-prompt-card-wrapper-{{ bot.id }}" 
+                    hx-swap="outerHTML"
+                >
+                    ❌ Cancel
+                </button>
+            </div>
+        </div>
+    </form>
+</div>

@@ -1,0 +1,21 @@
+<div id="bot-details-form-wrapper-{{ bot.id }}">
+  <div class="card h-100 shadow-sm">
+    <div class="card-body">
+      <p class="mb-2"><strong>🧠 Name:</strong> {{ bot.name }}</p>
+      <p class="mb-2"><strong>🔖 Rank:</strong> {{ bot.get_bot_rank_display }}</p>
+      <p class="mb-0"><strong>📝 Description:</strong></p>
+      <pre class="small p-2 border rounded" style="white-space: pre-wrap;">{{ bot.description }}</pre>
+    </div>
+
+    <div class="card-footer d-flex justify-content-end">
+      <button 
+        class="btn btn-outline-info btn-sm"
+        hx-get="{% url 'edit_bot_details' bot.id %}"
+        hx-target="#bot-details-form-wrapper-{{ bot.id }}"
+        hx-swap="outerHTML"
+      >
+        📝 Edit Bot
+      </button>
+    </div>
+  </div>
+</div>

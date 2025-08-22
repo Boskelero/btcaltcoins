@@ -1,0 +1,25 @@
+<div class="container">
+    <div class="d-flex justify-content-between">
+        <b class="fw-bold text-muted small">Preview Tweet 🐦</b>
+        <div id="tweet-post-spinner" class="text-center htmx-indicator">
+            <div class="spinner-border spinner-border-sm text-success" role="status"></div>
+        </div>
+    </div>
+
+    <div class="card-body">
+        <div id="tweet-post-response" class="small my-2 text-white-50 font-monospace"></div>
+        <form 
+            action="{% url 'twitter:publish_tweet' bot.id %}" 
+            method="POST" 
+            hx-post="{% url 'twitter:publish_tweet' bot.id %}" 
+            hx-target="#tweet-post-response" 
+            hx-indicator="#tweet-post-spinner"
+            hx-swap="innerHTML"
+        >
+            {% csrf_token %}
+            <input type="hidden" name="bot" value="{{ bot.id }}">
+            <textarea name="tweet_text" class="form-control mb-2" rows="15">{{ tweet_text }}</textarea>
+            <button type="submit" class="btn btn-primary w-100">Publish Tweet 🐦</button>
+        </form>
+    </div>
+</div>

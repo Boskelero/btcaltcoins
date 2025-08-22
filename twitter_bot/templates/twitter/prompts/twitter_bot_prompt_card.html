@@ -1,0 +1,12 @@
+<div id="bot-prompt-{{ bot.id }}" class="card h-100 shadow-sm">
+    <div class="card-body">
+        <p class="mb-2 small fw-semibold text-muted">{{bot.name}}:</p>
+        <pre class="small p-2" style="white-space:pre-wrap;">{{ bot.prompt }}</pre>
+    </div>
+    <div class="card-footer d-flex align-items-center">
+        <button class="btn btn-sm btn-outline-primary ms-auto" hx-get="{% url 'twitter:edit_bot_prompt' bot.id %}"
+            hx-target="#bot-prompt-{{ bot.id }}" hx-swap="outerHTML">
+            ✏️ Edit
+        </button>
+    </div>
+</div>

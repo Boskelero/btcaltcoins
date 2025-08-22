@@ -1,0 +1,6 @@
+<div id="edit-bot-container" class="container my-4">
+    <div id="edit-bot-detail-container" hx-get="{% url 'twitter:edit_bot_details' bot.id %}"
+        hx-target="#edit-bot-detail-container" hx-swap="outerHTML" class="my-2">
+        {% include 'twitter/bot/edit_bot_details_form.html' %}
+    </div>
+</div>

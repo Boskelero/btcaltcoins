@@ -1,0 +1,22 @@
+<div class="container p-3">
+  {% if telegram_bots %}
+    <div class="row g-4">
+      {% for bot in telegram_bots %}
+        <div class="col-md-4">
+          <a 
+            href="{% url 'telegram:get_telegram_bot_details' bot.id %}" 
+            class="text-decoration-none" 
+            onclick="selectTwitterBot(this)">
+            <div class="bot-item border rounded p-3 shadow-sm h-100 {% if request.session.theme == 'dark' %}bg-dark text-white{% else %}bg-light{% endif %}">
+              <h6 class="mb-1">🐦 {{ bot.name }}</h6>
+              <p class="text-muted mb-0">Click to open dashboard</p>
+            </div>
+          </a>
+        </div>
+      {% endfor %}
+    </div>
+    
+  {% else %}
+    <p class="text-muted">No bots found.</p>
+  {% endif %}
+</div>

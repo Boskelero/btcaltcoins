@@ -64,7 +64,7 @@ def chatgpt_dashboard(request: HttpRequest) -> HttpResponse:
         "paginator": page.paginator,
         "page_obj": page,
         "form_media": ArticleDraftForm().media,
-        "chatgpt_prompts": chatgpt_prompts,  # ← add this
+        "chatgpt_prompts": chatgpt_prompts,
     }
 
     if _is_htmx(request):

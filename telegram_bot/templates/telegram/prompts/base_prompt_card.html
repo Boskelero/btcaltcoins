@@ -1,0 +1,37 @@
+<div class="d-flex justify-content-between align-items-start">
+  <div class="me-3">
+    <div class="d-flex align-items-center gap-2">
+      <strong>{{ bp.name }}</strong>
+      {% if not bp.is_active %}<span class="badge bg-secondary">inactive</span>{% endif %}
+    </div>
+    <div class="small text-muted">
+      {{ bp.app }} · {{ bp.category }}{% if bp.key %} · {{ bp.key }}{% endif %}
+      &nbsp;|&nbsp; v{{ bp.version }} · {{ bp.updated_at|date:"Y-m-d H:i" }}
+    </div>
+
+    {% if bp.system_preamble %}
+      <div class="mt-2">
+        <div class="small text-muted">System preamble</div>
+        <pre class="small mb-0" style="white-space:pre-wrap;">{{ bp.system_preamble }}</pre>
+      </div>
+    {% endif %}
+
+    <div class="mt-2">
+      <div class="small text-muted">Template</div>
+      <pre class="small mb-0" style="white-space:pre-wrap;">{{ bp.template_text }}</pre>
+    </div>
+
+    <div class="mt-2 small text-muted">
+      temp: {{ bp.temperature }} · max_tokens: {{ bp.max_tokens }} · v{{ bp.version }}
+    </div>
+  </div>
+
+  <div class="ms-2">
+    <a class="btn btn-sm btn-outline-secondary"
+       hx-get="{% url 'telegram:base_prompt_edit' bp.id %}"
+       hx-target="#prompt-{{ bp.id }}"
+       hx-swap="outerHTML">
+      Edit
+    </a>
+  </div>
+</div>

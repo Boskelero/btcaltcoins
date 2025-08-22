@@ -14,14 +14,8 @@
 Pick your beast. Time to release the storm.
     </pre>
   </div>
+    {% include 'telegram/bot/list-of-bots.html' with telegram_bots=bots %}
 
-  <!-- HTMX container -->
-  <div id="bot-list-container"
-       class="container my-5 p-1"
-       hx-get="{% url 'telegram:paginated_telegram_bot_list' %}"
-       hx-trigger="load"
-       hx-swap="innerHTML">
-  </div>
 
   <div class="container my-5 d-flex justify-content-end">
     <a href="{% url 'author:dashboard' %}" class="text-muted small" style="text-decoration:none;">

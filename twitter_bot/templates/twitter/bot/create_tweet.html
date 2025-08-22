@@ -1,0 +1,49 @@
+
+<div class="row gap-3">
+
+    <div class="col-12 my-3">
+        <b class="mb-2 text-muted small">Quick paste prompts</b>
+        <div class="list-group small">
+            <button type="button" class="list-group-item list-group-item-action paste-prompt">
+                📊 Please analyze this TradingView graph and explain the current price trend, key support/resistance levels, and possible breakout zones.
+            </button>
+            <button type="button" class="list-group-item list-group-item-action paste-prompt">
+                📉 Review this chart and summarize any visible patterns, momentum shifts, or RSI behavior. Is the asset in a bullish or bearish phase?
+            </button>
+            <button type="button" class="list-group-item list-group-item-action paste-prompt">
+                🔍 Take a look at this TradingView graph. What does the moving average crossover indicate, and are there any divergences or consolidation signals I should know about?
+            </button>
+        </div>
+    </div>
+
+    <div class="col-sm">
+        {% include 'twitter/forms/generate_tweet_form.html' %}
+    </div>
+    <!-- Preview tweet -->
+    <div class="col-sm ">
+
+        <!-- Preview content and publish -->
+        <div id="tweet-preview-container">
+            {% include 'twitter/forms/tweet_preview_form.html' %}
+        </div>
+
+        <!-- Preview image-->
+        <div id="image-preview" class="my-2">
+            <img id="preview-img" src="#" alt="" class="img-fluid rounded border">
+        </div>
+    </div>
+
+
+</div>
+<script>
+    // Takes the Quick prompt and paste it to the chatgpt form
+    document.querySelectorAll(".paste-prompt").forEach(button => {
+        button.addEventListener("click", () => {
+            const promptBox = document.getElementById("prompt-input");
+            const text = button.textContent.trim();
+
+            promptBox.value = (promptBox.value.trim() ? promptBox.value + "\n\n" : "") + text;
+            promptBox.focus();
+        });
+    });
+</script>

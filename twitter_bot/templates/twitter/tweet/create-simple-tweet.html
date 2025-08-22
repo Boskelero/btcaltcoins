@@ -1,0 +1,62 @@
+<div class="container">
+    <div class="d-flex justify-content-between">
+        <!-- Spinner uses HTMX indicator -->
+        <div id="tweet-spinner" class="text-center htmx-indicator">
+            <div class="spinner-border spinner-border-sm text-success" role="status"></div>
+        </div>
+    </div>
+
+    <form 
+        id="tweet-form" 
+        method="POST" 
+        hx-encoding="multipart/form-data"
+        hx-post="{% url 'twitter:generate_tweet' bot.id %}" 
+        hx-target="#tweet-preview-container" 
+        hx-swap="innerHTML" 
+        hx-indicator="#tweet-spinner"
+    >
+        {% csrf_token %}
+        <input type="hidden" name="bot" value="{{ bot.id }}">
+
+        <div class="mb-2 small">
+            <small class="form-label small text-muted">Tweet Text</small>
+            <textarea id="prompt-input" name="tweet_text_input" class="form-control" rows="6" placeholder="Write your custom prompt..."></textarea>
+        </div>
+
+        <div class="mb-2 small">
+            <small class="form-label small text-muted">Image (optional) If you are using an url to an article then its not recommend to add an image</small>
+            <input type="file" name="image" class="form-control" accept="image/*" onchange="previewImageSimple(this)">
+        </div>
+
+        <button type="submit" class="btn btn-outline-success w-100">Publish Tweet 🐥</button>
+    </form>
+
+    <pre id="response-box" class="small mt-3 text-white-50"></pre>
+</div>
+
+<!-- Preview image stays the same -->
+<div id="image-preview-simple" class="my-2" style="max-width:400px;">
+    <img id="preview-img-simple" src="#" alt="" class="img-fluid rounded border" style="display:none;">
+</div>
+
+<script>
+    function previewImageSimple(input) {
+        const preview = document.getElementById('preview-img-simple');
+        const container = document.getElementById('image-preview-simple');
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                preview.src = e.target.result;
+                preview.style.display = 'block';
+            };
+            reader.readAsDataURL(input.files[0]);
+        } else {
+            preview.style.display = 'none';
+        }
+    }
+</script>
+
+
+
+
+

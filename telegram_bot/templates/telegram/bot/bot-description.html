@@ -1,0 +1,13 @@
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+    <h5 class="mb-0">
+        <span class="fw-semibold font-monospace">{{ bot.name }}</span> 🐦
+    </h5>
+    <span class="badge bg-info text-dark fs-7">
+        Rank: {{ bot.get_bot_rank_display }}
+    </span>
+</div>
+
+<!-- Description -->
+<div class="my-4 small">
+    <pre class="small p-2" style="white-space:pre-wrap;">{{ bot.description|default:"No description provided." }}</pre>
+</div>

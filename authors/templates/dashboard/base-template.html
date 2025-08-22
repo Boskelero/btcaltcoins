@@ -67,20 +67,18 @@
               {% if user.is_authenticated %}
                 {% if user.is_superuser %}
                   <span class="badge bg-danger">Superadmin</span>
-                 
-                  
+                  <a href="/admin/" class="text-white text-decoration-none ms-2 ">Super dashboard</a>
                 {% elif user.author_profile %}
                   <span class="badge bg-primary">Author: {{ user.author_profile.name|default:user.username }}</span>
                 {% else %}
                   <span class="badge bg-secondary">Logged in: {{ user.username }}</span>
                 {% endif %}
                 {% if user.is_staff %}
-                    <a href="/admin/" class="text-white text-decoration-none ms-2 ">Super dashboard</a>
+                    <a href="{% url 'staff_portal:dashboard' %}" class="text-white text-decoration-none ms-2">Staff Portal</a>
                     <a href="{% url 'twitter:dashboard' %}"  class="text-white text-decoration-none ms-2">Twitter</a>
                     <a href="{% url 'telegram:dashboard' %}" class="text-white text-decoration-none ms-2">Telegram</a>
                     <a href="{% url 'chatgpt:dashboard' %}" class="text-white text-decoration-none ms-2">Chatgpt</a>
                     <a href="{% url 'prompts:dashboard' %}" class="text-white text-decoration-none ms-2">Prompts</a>
-                    <a href="{% url 'staff_portal:dashboard' %}" class="text-white text-decoration-none ms-2">Staff Portal</a>
                 {% endif %}
                 <a href="{% url 'author:dashboard' %}" class="text-white text-decoration-none ms-2">Author</a>
               {% else %}

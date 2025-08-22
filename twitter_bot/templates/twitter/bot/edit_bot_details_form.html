@@ -1,0 +1,46 @@
+<div id="bot-details-form-wrapper-{{ bot.id }}">
+  <form 
+    hx-post="{% url 'twitter:edit_bot_details' bot.id %}" 
+    hx-target="#bot-details-form-wrapper-{{ bot.id }}" 
+    hx-swap="outerHTML"
+  >
+    {% csrf_token %}
+    <div class="card">
+      <div class="card-body">
+        <div class="mb-3">
+          <p class="text-muted m-0"> Bot Name </p>
+          <input type="text" name="name" class="form-control" value="{{ bot.name }}">
+        </div>
+
+        <div class="mb-3">
+          <p class="text-muted m-0">Rank</p>
+          <select name="bot_rank" class="form-select">
+            {% for value, label in bot_rank_choices %}
+              <option value="{{ value }}" {% if bot.bot_rank == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <p class="text-muted m-0">Description</p>
+          <textarea name="description" class="form-control font-monospace" rows="4">{{ bot.description }}</textarea>
+        </div>
+
+        <div class="text-muted small">
+          🔒 API keys are not editable here. Use the admin panel (Super dashboard) if needed.
+        </div>
+      </div>
+
+      <div class="card-footer d-flex justify-content-between align-items-center">
+        <button type="submit" class="btn btn-sm btn-outline-primary">💾 Save</button>
+
+        <button 
+          type="button" 
+          class="btn btn-sm btn-outline-secondary"
+          onclick="toggleTwitterFeaturePanel('toggle-twitter-edit-bot-panel')">
+          ❌ Cancel
+        </button>
+      </div>
+    </div>
+  </form>
+</div>

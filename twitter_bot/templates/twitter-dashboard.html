@@ -1,5 +1,7 @@
 {% extends "dashboard/base-template.html" %}
 
+{% block title %} Twitter · Dashboard {% endblock %}
+
 {% block content_wrapper %}
 <section class="container rounded p-3 my-5 home-made-shadow" style="max-width:1150px;">
   <div class="container my-2">
@@ -8,21 +10,15 @@
       <span class="badge bg-info text-black">Total bots: {{ total_bots }}</span>
     </div>
     <pre class="small p-2 border-bottom border-dark-subtle" style="white-space:pre-wrap;">
-Pick your bird and let your voice be heard.
+      Pick your bird and let your voice be heard.
     </pre>
   </div>
 
-  <div id="bot-list-container"
-       class="container mb-5 mt-2 p-1"
-       hx-get="{% url 'twitter:paginated_twitter_bot_list' %}"
-       hx-trigger="load"
-       hx-target="#bot-list-container"
-       hx-swap="innerHTML">
-  </div>
+    {% include 'twitter/bot/list-of-twitter-bots.html' with twitter_bots=bots %}
 
   <div class="container my-5 d-flex justify-content-end">
-    <a href="{% url 'author:dashboard' %}" class="text-muted small" style="text-decoration:none;">
-      <small>Back to dashboard</small>
+    <a href="{% url 'staff_portal:dashboard' %}" class="text-muted small" style="text-decoration:none;">
+      <small>Back to staff dashboard</small>
     </a>
   </div>
 </section>
