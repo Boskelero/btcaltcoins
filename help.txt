@@ -42,3 +42,14 @@ d-block d-lg-none
 docker build -t cryptonic .
 docker tag cryptonic europe-west1-docker.pkg.dev/cryptonic-468016/cryptonic-docker/cryptonic:latest
 docker push europe-west1-docker.pkg.dev/cryptonic-468016/cryptonic-docker/cryptonic:latest
+
+
+
+Please content with the following structure:
+
+"Slug: (a URL-friendly version of the title)\n"
+"Meta title: (a brief and compelling title)\n"
+"Meta description: (a summary of 150 characters max)\n"
+"Tags: Give 4 suitable tags for the article, each tag as a single word\n"
+"Title: (an engaging and accurate title)\n"
+"Content: (around 600 words, formatted in HTML with <h3>, <p>, <a> etc.

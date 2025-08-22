@@ -1,16 +1,49 @@
 <div id="base-template-{{ template.id }}" class="card h-100 shadow-sm">
   <div class="card-body">
-    <div class="d-flex justify-content-between align-items-center mb-2">
-      <strong class="me-2">{{ template.name }}</strong>
-      <span class="badge bg-secondary fw-semibold">{{ template.category }}</span>
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2">
+      <div class="fw-semibold">
+        {{ template.name }}
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <span class="badge text-bg-dark">{{ template.get_app_display }}</span>
+        <span class="badge text-bg-secondary">{{ template.get_category_display }}</span>
+        {% if template.is_active %}
+        <span class="badge text-bg-success">Active</span>
+        {% else %}
+        <span class="badge text-bg-danger">Inactive</span>
+        {% endif %}
+      </div>
     </div>
+
+
 
     <div id="toggleBaseTemplatePanel-{{ template.id }}" style="display:none;" class="mt-3">
       <div class="d-flex justify-content-end">
         <button type="button" class="btn btn-sm btn-link"
-                onclick="togglePromptsFeaturePanel('toggleBaseTemplatePanel-{{ template.id }}')">Close</button>
+          onclick="togglePromptsFeaturePanel('toggleBaseTemplatePanel-{{ template.id }}')">
+          Close
+        </button>
       </div>
-      <pre class="small border rounded p-2" style="white-space:pre-wrap;">{{ template.template_text }}</pre>
+
+      {% if template.system_preamble %}
+      <div class="mb-2">
+        <div class="small text-muted">System preamble</div>
+        <pre class="small border rounded p-2" style="white-space:pre-wrap;">{{ template.system_preamble }}</pre>
+      </div>
+      {% endif %}
+
+      <div>
+        <div class="small text-muted">Template</div>
+        <pre class="small border rounded p-2" style="white-space:pre-wrap;">{{ template.template_text }}</pre>
+      </div>
+
+
+      {% if template.category == 'base' %}
+      <div class="my-3 row g-3 small text-muted">
+        <div class="col-6">Temp: {{ template.temperature }}</div>
+        <div class="col-6">Max tokens: {{ template.max_tokens }}</div>
+      </div>
+      {% endif %}
     </div>
   </div>
 
@@ -18,13 +51,12 @@
     <small class="text-muted">Updated {{ template.updated_at|date:"Y-m-d H:i" }}</small>
     <div class="d-flex gap-2 align-items-center">
       <button type="button" class="btn btn-outline-secondary btn-sm"
-              onclick="togglePromptsFeaturePanel('toggleBaseTemplatePanel-{{ template.id }}')">
+        onclick="togglePromptsFeaturePanel('toggleBaseTemplatePanel-{{ template.id }}')">
         View
       </button>
-      <button class="btn btn-outline-secondary btn-sm"
-        hx-get="{% url 'prompts:edit_base_template' template.id %}"
-        hx-target="#base-template-{{ template.id }}"
-        hx-swap="outerHTML">
+
+      <button class="btn btn-outline-primary btn-sm" hx-get="{% url 'prompts:edit_base_template' template.id %}"
+        hx-target="#base-template-{{ template.id }}" hx-swap="outerHTML">
         ✏️ Edit
       </button>
 
