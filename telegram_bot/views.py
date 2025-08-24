@@ -1,154 +1,317 @@
-# telegram/views.py
+# telegram_bot/views.py
 
+# ───────────────────────── Imports ─────────────────────────
+import re
 
-from django.db.models import Count
 from django.contrib.auth.decorators import user_passes_test
-from django.shortcuts import get_object_or_404, render
-from django.http import HttpResponseBadRequest
-from django.views.decorators.http import require_http_methods
+from django.core.paginator import Paginator
+from django.db.models import Q, F
+from django.shortcuts import get_object_or_404, render, redirect
+from django.utils import timezone
+from django.views.decorators.http import require_http_methods, require_POST
 
-from telegram_bot.models import TelegramBot
 from prompts.models import PromptTemplate
+from .models import TelegramBot, TelegramMessage
+from .core.telegram_api import (
+    send_message_auto,
+    delete_message_auto,
+    TelegramAPIError,
+)
 
 
-# ───────────────── Access control: staff OR superuser ─────────────────
+# ──────────────────────── Access control ───────────────────────
 def staff_or_super_required(viewfunc):
+    """Allow staff or superusers only."""
     return user_passes_test(
         lambda u: u.is_authenticated and (u.is_staff or u.is_superuser),
         login_url="login",
     )(viewfunc)
 
 
-# ─────────────────────────── Dashboard ───────────────────────────
+# ───────────────────────── Helpers ─────────────────────────
+def _trigger(resp, event_name="messagesChanged"):
+    """Attach an HTMX client-side event to the response headers."""
+    resp["HX-Trigger"] = event_name
+    return resp
+
+
+CRYPTO_MOD_USERNAME = "cryptonic-dev"
+
+def _quick_channel_for(user) -> str | None:
+    """Quick-pick default channel for the Cryptonic moderator."""
+    if not user or not user.is_authenticated:
+        return None
+    return "@CryptonicNewsChannel" if (user.get_username() or "").strip().lower() == CRYPTO_MOD_USERNAME else None
+
+
+# ─────────────────────── Dashboard (list bots) ───────────────────────
 @staff_or_super_required
 def dashboard(request):
-    base_prompts = PromptTemplate.objects.filter(app="telegram")
-    # Annotate with counts if you have related objects later (e.g., messages)
-    bots = TelegramBot.objects.all().annotate(
-        # example if you add related name "messages" later:
-        # message_count=Count("messages", distinct=True)
-    )
-    print('base_prompts ', )
+    bots = TelegramBot.objects.all()
     ctx = {
         "total_bots": bots.count(),
         "bots": bots,
-        "base_prompts":base_prompts,
     }
     return render(request, "telegram-dashboard.html", ctx)
 
 
-# ───────────────────────── Bot details page ───────────────────────
+# ─────────────────────── Bot details (full page) ───────────────────────
 @staff_or_super_required
 def get_telegram_bot_details(request, bot_id: int):
     bot = get_object_or_404(TelegramBot, pk=bot_id)
-    return render(request, "telegram/bot/bot-dashboard.html", {"bot": bot})
+
+    # Newest by sent_at, then by created_at; put unsent (NULL sent_at) last
+    messages = bot.messages.order_by(F("sent_at").desc(nulls_last=True), "-created_at")
+
+    ctx = {
+        "bot": bot,
+        "total_messages": messages.count(),
+        "messages": messages,  # if you render any list here
+        "telegram_base_prompts": (
+            PromptTemplate.objects
+            .filter(app=PromptTemplate.App.TELEGRAM)
+            .order_by("category", "name")
+        ),
+    }
+    return render(request, "telegram/bot/bot-dashboard.html", ctx)
 
 
-# ───────────────────────── Telegram base prompt ───────────────────────
-# telegram/views.py
-from django.contrib.auth.decorators import user_passes_test
-from django.views.decorators.http import require_http_methods
-from django.core.paginator import Paginator
-from django.shortcuts import get_object_or_404, render
-from django.db.models import Q
-from django.http import HttpResponseBadRequest
-import json
-
-# CHANGE THIS if your model is in a different app
-from prompts.models import PromptTemplate
-
-
-def staff_or_super_required(viewfunc):
-    return user_passes_test(
-        lambda u: u.is_authenticated and (u.is_staff or u.is_superuser),
-        login_url="login",
-    )(viewfunc)
+# ───────────────── Feature panel (header + stats) fragment ────────────────
+@staff_or_super_required
+def bot_feature_panel(request, bot_id: int):
+    bot = get_object_or_404(TelegramBot, pk=bot_id)
+    ctx = {
+        "bot": bot,
+        "stats_total": TelegramMessage.objects.filter(
+            bot=bot, status=TelegramMessage.Status.SENT
+        ).count(),
+        "stats_scheduled": TelegramMessage.objects.filter(
+            bot=bot, status=TelegramMessage.Status.QUEUED
+        ).count(),
+    }
+    return render(request, "telegram/bot/bot-feature-panel.html", ctx)
 
 
-# ───────────────────── Telegram Base Prompts ─────────────────────
-
+# ────────────────── Prompts (Telegram) – list + edit ──────────────────
 @staff_or_super_required
 def base_prompts_list(request):
-    """
-    Minimal list for Telegram prompts (no search/pager).
-    Optional ?cat=... to scope to a category.
-    """
-    cat = (request.GET.get("cat") or "").strip()
-    qs = PromptTemplate.objects.filter(app="telegram")
-    if cat:
-        qs = qs.filter(category=cat)
-    prompts = qs.order_by("category", "name", "-updated_at")
-    ctx = {"prompts": prompts, "current_cat": cat}
+    """Small list (no search/paginator) for Telegram prompts."""
+    prompts = (
+        PromptTemplate.objects
+        .filter(app=PromptTemplate.App.TELEGRAM)
+        .order_by("category", "name")
+    )
+    tpl = (
+        "telegram/prompts/base_prompts_list.html"
+        if request.headers.get("HX-Request")
+        else "telegram/prompts/base_prompts_page.html"
+    )
+    return render(request, tpl, {"prompts": prompts})
 
-    # If the list is loaded via HTMX, return just the list fragment
-    if request.headers.get("HX-Request"):
-        return render(request, "telegram/prompts/base_prompts_list.html", ctx)
-
-    # Otherwise render a full page shell that loads the list via HTMX
-    return render(request, "telegram/prompts/base_prompts_page.html", ctx)
 
 @staff_or_super_required
 @require_http_methods(["GET", "POST"])
 def base_prompt_edit(request, pk: int):
-    """
-    GET  -> return the edit form (fragment)
-    POST -> validate + save, then return the read-only card (fragment)
-    """
-    bp = get_object_or_404(PromptTemplate, pk=pk, app="telegram")
+    """Edit a single PromptTemplate belonging to Telegram app."""
+    pt = get_object_or_404(PromptTemplate, pk=pk, app=PromptTemplate.App.TELEGRAM)
 
     if request.method == "GET":
-        return render(
-            request,
-            "telegram/prompts/base_prompt_edit_form.html",
-            {"bp": bp, "current_cat": request.GET.get("cat", "")},
-        )
+        return render(request, "telegram/prompts/base_prompt_form.html", {"pt": pt})
 
-    # POST — pull fields safely and validate numbers
-    name            = (request.POST.get("name") or "").strip()
-    category        = (request.POST.get("category") or "").strip()
-    system_preamble = request.POST.get("system_preamble") or ""
-    template_text   = (request.POST.get("template_text") or "").strip()
-    is_active       = request.POST.get("is_active") == "on"
+    # POST: update fields
+    pt.name = (request.POST.get("name") or pt.name).strip()
+    pt.system_preamble = (request.POST.get("system_preamble") or "").strip()
+    pt.template_text = (request.POST.get("template_text") or "").strip()
 
-    # numbers
-    temp_raw       = request.POST.get("temperature", "")
-    max_tokens_raw = request.POST.get("max_tokens", "")
+    cat = request.POST.get("category") or pt.category
+    valid_cats = {c[0] for c in PromptTemplate.Category.choices}
+    if cat in valid_cats:
+        pt.category = cat
 
-    error = None
-    try:
-        temperature = float(temp_raw) if temp_raw != "" else bp.temperature
-    except ValueError:
-        error = "Temperature must be a number."
-
-    if not error:
+    temp = request.POST.get("temperature")
+    if temp not in (None, ""):
         try:
-            max_tokens = int(max_tokens_raw) if max_tokens_raw != "" else bp.max_tokens
+            pt.temperature = float(temp)
         except ValueError:
-            error = "Max tokens must be an integer."
+            pass
 
-    if not error and (not name or not category or not template_text):
-        error = "Name, Category, and Template text are required."
+    max_toks = request.POST.get("max_tokens")
+    if max_toks not in (None, ""):
+        try:
+            pt.max_tokens = int(max_toks)
+        except ValueError:
+            pass
 
-    if error:
-        # Re-render the form into the same card wrapper
+    pt.is_active = bool(request.POST.get("is_active"))
+    pt.save()
+
+    return render(request, "telegram/prompts/base_prompt_card.html", {"pt": pt})
+
+
+# ─────────────────── Messages list (HTMX paginated) ───────────────────
+@staff_or_super_required
+def paginated_message_list(request, bot_id: int):
+    bot = get_object_or_404(TelegramBot, pk=bot_id)
+    q       = (request.GET.get("q") or "").strip()
+    status  = (request.GET.get("status") or "").strip()
+    page_no = request.GET.get("page", 1)
+
+    qs = TelegramMessage.objects.filter(bot=bot).order_by("-sent_at", "-created_at")
+    if status:
+        qs = qs.filter(status=status)
+    if q:
+        qs = qs.filter(Q(text__icontains=q) | Q(chat_id__icontains=q))
+
+    paginator = Paginator(qs, 4)
+    page_obj  = paginator.get_page(page_no)
+
+    ctx = {
+        "bot": bot,
+        "messages": page_obj.object_list,
+        "page_obj": page_obj,
+        "paginator": paginator,
+        "current_q": q,
+        "current_status": status,
+    }
+
+    if request.headers.get("HX-Request"):
+        return render(request, "telegram/message/message-list.html", ctx)
+
+    return redirect("telegram:get-telegram-bot-details", bot_id=bot.id)
+
+
+# ───────────── Bot details panel (edit + inline save) ─────────────
+@staff_or_super_required
+@require_http_methods(["GET", "POST"])
+def bot_details_panel(request, bot_id):
+    """
+    Renders a composite panel that includes a small edit form and read-only info.
+    On POST: saves and fires 'botChanged' so the feature panel refreshes.
+    """
+    bot = get_object_or_404(TelegramBot, pk=bot_id)
+    bot_rank_choices = TelegramBot._meta.get_field("bot_rank").choices
+
+    saved = False
+    if request.method == "POST":
+        bot.name        = request.POST.get("name", bot.name)
+        bot.description = request.POST.get("description", bot.description)
+        bot.bot_rank    = request.POST.get("bot_rank", bot.bot_rank)
+        bot.save()
+        saved = True
+
+    ctx = {"bot": bot, "bot_rank_choices": bot_rank_choices, "saved": saved}
+    resp = render(request, "telegram/bot/bot_details_panel.html", ctx)
+    if saved:
+        _trigger(resp, "botChanged")  # refresh feature panel (header + stats)
+    return resp
+
+
+# ─────────────────────── Send message (simple) ───────────────────────
+@staff_or_super_required
+@require_POST
+def publish_message_view(request, bot_id: int):
+    bot = get_object_or_404(TelegramBot, pk=bot_id)
+
+    chat_id = (request.POST.get("chat_id") or "").strip()
+    text    = (request.POST.get("text") or "").strip()
+    image   = request.FILES.get("image")  # optional
+
+    # Quick-pick fallback for the cryptonic moderator
+    if not chat_id:
+        fallback = _quick_channel_for(request.user)
+        if fallback:
+            chat_id = fallback
+
+    if not chat_id and not (text or image):
         return render(
             request,
-            "telegram/prompts/base_prompt_edit_form.html",
-            {"bp": bp, "error": error, "current_cat": request.GET.get("cat", "")},
-            status=400,
+            "telegram/message/publish_result.html",
+            {"ok": False, "error": "Provide chat and a message or image."},
         )
 
-    # Save & return the read-only card
-    bp.name            = name
-    bp.category        = category
-    bp.system_preamble = system_preamble
-    bp.template_text   = template_text
-    bp.temperature     = temperature
-    bp.max_tokens      = max_tokens
-    bp.is_active       = is_active
-    bp.save()
+    try:
+        res = send_message_auto(bot=bot, chat_id=chat_id, text=text, image_file=image)
+    except TelegramAPIError as e:
+        return render(
+            request,
+            "telegram/message/publish_result.html",
+            {"ok": False, "error": str(e)},
+        )
 
-    return render(request, "telegram/prompts/base_prompt_card.html", {"bp": bp})
+    message_id = res.get("message_id")
+    media_type = TelegramMessage.MediaType.PHOTO if image else TelegramMessage.MediaType.TEXT
+
+    TelegramMessage.objects.create(
+        bot=bot,
+        chat_id=chat_id,
+        message_id=message_id,
+        text=text,
+        media_type=media_type,
+        status=TelegramMessage.Status.SENT,
+        sent_at=timezone.now(),
+    )
+
+    resp = render(
+        request,
+        "telegram/message/publish_result.html",
+        {"ok": True, "message_id": message_id, "chat_id": chat_id, "text": text},
+    )
+    return _trigger(resp, "messagesChanged")
 
 
-# ───────────────────────── End Telegram base prompt ───────────────────────
+# ───────────────────────── Delete message ─────────────────────────
+@staff_or_super_required
+@require_http_methods(["POST"])  # from HTMX form
+def delete_message_view(request, msg_id: int):
+    msg = get_object_or_404(TelegramMessage, pk=msg_id)
+    bot = msg.bot
+    card_id = f"msg-{msg.id}"
+
+    # Local-only deletion (no Telegram call) if requested or no message_id recorded
+    if (request.POST.get("local") or "").strip() == "1" or not msg.message_id:
+        msg.delete()
+        resp = render(
+            request,
+            "telegram/message/delete_result.html",
+            {"ok": True, "card_id": card_id, "msg_txt": "Removed from database."},
+        )
+        return _trigger(resp)
+
+    # Try deleting on Telegram, treat “not found” as already removed remotely
+    try:
+        delete_message_auto(bot=bot, chat_id=msg.chat_id, message_id=msg.message_id)
+    except TelegramAPIError as e:
+        emsg = str(e)
+        if "not found" in emsg.lower() or "message to delete not found" in emsg.lower():
+            msg.delete()
+            resp = render(
+                request,
+                "telegram/message/delete_result.html",
+                {
+                    "ok": True,
+                    "card_id": card_id,
+                    "msg_txt": "Message already gone on Telegram; removed locally.",
+                },
+            )
+            return _trigger(resp)
+
+        return render(
+            request,
+            "telegram/message/delete_result.html",
+            {"ok": False, "error": f"Telegram error: {emsg}"},
+        )
+
+    # Success on Telegram → delete locally
+    msg.delete()
+    resp = render(
+        request,
+        "telegram/message/delete_result.html",
+        {"ok": True, "card_id": card_id, "msg_txt": "Message deleted on Telegram and removed locally."},
+    )
+    return _trigger(resp)
+
+
+
+# ───────────────────────── Generate AI message ─────────────────────────
+def generate_ai_message(request):
+    return None

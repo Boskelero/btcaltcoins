@@ -30,7 +30,7 @@
         name="tweet_text"
         class="form-control"
         rows="6"
-        maxlength="500">{{ tweet_text}}</textarea>
+        maxlength="800">{{ tweet_text}}</textarea>
 
       <div class="d-flex justify-content-between mt-1">
         <small class="text-muted">Max 500 characters</small>
@@ -91,7 +91,7 @@
     const ta = document.getElementById('tweet-text-preview');
     const counter = document.getElementById('tweet-char-count');
     if (!ta || !counter) return;
-    const limit = parseInt(ta.getAttribute('maxlength') || '500', 10);
+    const limit = parseInt(ta.getAttribute('maxlength') || '800', 10);
     function sync() { counter.textContent = `${ta.value.length} / ${limit}`; }
     ta.addEventListener('input', sync);
     sync();

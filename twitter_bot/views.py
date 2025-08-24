@@ -18,6 +18,10 @@ from twitter_bot.models import Tweet, TwitterBot
 from prompts.models import PromptTemplate 
 from .core.gpt_engine import generate_tweet_text
 from .core.twitter_api import post_tweet
+import re
+from django.views.decorators.http import require_http_methods
+from .core.twitter_api import delete_tweet as twitter_delete_tweet
+
 
 
 # ───────────────────────────────────────────────────────────────
@@ -151,136 +155,109 @@ def get_bot_prompt_card(request, pk):
 
 
 # ── Generate Tweet with AI (POST + CSRF exempt) ────────────────
+
 @csrf_exempt
 @staff_or_super_required
 @require_POST
 def generate_tweet_view(request, pk):
-    try:
-        bot = TwitterBot.objects.get(pk=pk)
-    except TwitterBot.DoesNotExist:
-        return HttpResponse("<div class='alert alert-danger'>⚠️ Bot not found.</div>")
+    bot = get_object_or_404(TwitterBot, pk=pk)
+    user_prompt = (request.POST.get("prompt") or "").strip()
 
-    prompt = (request.POST.get("prompt") or "").strip()
-
-
-    tweet_text = generate_tweet_text(prompt=prompt)
+    tweet_text = generate_tweet_text(prompt=user_prompt)
     if not tweet_text:
-        return HttpResponse("<div class='alert alert-danger'>⚠️ Error generating tweet text. Please try again later.</div>")
-
-    request.session["tweet_text"] = tweet_text
-    # If you set tweet_image in a prior step, keep it; otherwise, don’t touch it here.
+        return HttpResponse(
+            "<div class='alert alert-danger'>⚠️ Error generating tweet text. Please try again later.</div>"
+        )
 
     return render(request, "twitter/forms/tweet_preview_form.html", {"tweet_text": tweet_text, "bot": bot})
 
 
 # ── Publish Simple Tweet  ─────────────────────────
+# twitter/views.py
+from django.views.decorators.http import require_POST
+from django.shortcuts import get_object_or_404, render
+from twitter_bot.models import TwitterBot, Tweet
+from twitter_bot.core.twitter_api import post_tweet, TwitterAPIError
+
+# twitter/views.py
+from django.shortcuts import render, get_object_or_404
+from django.views.decorators.http import require_POST, require_http_methods
+from twitter_bot.models import TwitterBot, Tweet
+from twitter_bot.core.twitter_api import post_tweet, delete_tweet as twitter_delete_tweet, TwitterAPIError, parse_tweet_id_from_url
+
+# A small helper
+def _trigger(resp, event_name="tweetsChanged"):
+    resp["HX-Trigger"] = event_name
+    return resp
+
 @staff_or_super_required
 @require_POST
 def publish_tweet_view(request, pk):
-    bot = get_object_or_404(TwitterBot, pk=pk)
-
+    get_object_or_404(TwitterBot, pk=pk)  # permissions/ownership check
     text = (request.POST.get("tweet_text") or "").strip()
-    print('Tweet text \n', text)
     if not text:
-        return render(request, "twitter/tweet/publish_result.html", {
-            "ok": False,
-            "error": "Please enter some tweet text.",
-        })
+        return render(request, "twitter/tweet/publish_result.html", {"ok": False, "error": "Please enter some tweet text."})
 
-    image_file = request.FILES.get("image")
+    image_file  = request.FILES.get("image")
     image_bytes = image_file.read() if image_file else None
 
     try:
-        tweet_url = post_tweet(bot, text, image_bytes=image_bytes)
-    except Exception as e:
-        return render(request, "twitter/tweet/publish_result.html", {
-            "ok": False,
-            "error": str(e),
-        })
+        res = post_tweet(text=text, image_bytes=image_bytes)  # returns {"tweet_id","tweet_url"}
+        tweet_id  = res.get("tweet_id", "")
+        tweet_url = res.get("tweet_url", "")
+    except TwitterAPIError as e:
+        return render(request, "twitter/tweet/publish_result.html", {"ok": False, "error": str(e)})
 
-    # Save to DB
-    Tweet.objects.create(bot=bot, text=text, tweet_url=tweet_url)
+    Tweet.objects.create(bot_id=pk, text=text, tweet_url=tweet_url, tweet_id=tweet_id)
 
-    return render(request, "twitter/tweet/publish_result.html", {
+    resp = render(request, "twitter/tweet/publish_result.html", {
         "ok": True,
         "tweet_url": tweet_url,
         "text": text,
     })
+    return _trigger(resp)  # 🔔 tell the page to refresh list + stats
 
-
-
-
-
-
-
-
-
-
-# twitter/views.py
-# twitter/views.py
-import re
-from django.shortcuts import render, get_object_or_404
-from django.views.decorators.http import require_http_methods
-from .core.twitter_api import delete_tweet as twitter_delete_tweet
-from twitter_bot.models import Tweet
-
-TWEET_ID_RE = re.compile(r"(?:twitter\.com|x\.com)/[^/]+/status/(\d+)")
 
 @staff_or_super_required
-@require_http_methods(["POST"])   # HTMX form posts here
+@require_http_methods(["POST"])
 def delete_tweet_view(request, tweet_id):
-    tweet = get_object_or_404(Tweet, pk=tweet_id)
-    bot = tweet.bot
+    tweet   = get_object_or_404(Tweet, pk=tweet_id)
     card_id = f"tweet-{tweet.id}"
 
-    # If the UI explicitly asks for local-only deletion, do it.
+    # Local-only delete (from form)
     if (request.POST.get("local") or "").strip() == "1":
         tweet.delete()
-        return render(request, "twitter/tweet/delete_result.html", {
-            "ok": True,
-            "card_id": card_id,
-            "msg": "Deleted locally.",
-        })
+        resp = render(request, "twitter/tweet/delete_result.html", {"ok": True, "card_id": card_id, "msg": "Deleted locally."})
+        return _trigger(resp)
 
-    # Try to get a Twitter ID (prefer stored field, fallback to URL)
-    tw_id = (tweet.tweet_id or "").strip()
-    if not tw_id and tweet.tweet_url:
-        m = TWEET_ID_RE.search(tweet.tweet_url)
-        if m:
-            tw_id = m.group(1)
-
-    # No ID? Remove locally and report what happened.
+    tw_id = (tweet.tweet_id or "").strip() or parse_tweet_id_from_url(tweet.tweet_url or "")
     if not tw_id:
         tweet.delete()
-        return render(request, "twitter/tweet/delete_result.html", {
-            "ok": True,
-            "card_id": card_id,
-            "msg": "Tweet had no ID/URL; removed locally.",
-        })
+        resp = render(request, "twitter/tweet/delete_result.html", {"ok": True, "card_id": card_id, "msg": "Tweet had no ID/URL; removed locally."})
+        return _trigger(resp)
 
-    # Try to delete on Twitter; treat “not found” as already gone.
     try:
-        twitter_delete_tweet(bot, tw_id)
-    except Exception as e:
+        twitter_delete_tweet(tw_id)
+    except TwitterAPIError as e:
         msg = str(e)
         if "not found" in msg.lower() or "404" in msg:
-            # Already gone on Twitter – delete locally
             tweet.delete()
-            return render(request, "twitter/tweet/delete_result.html", {
-                "ok": True,
-                "card_id": card_id,
-                "msg": "Tweet already gone on Twitter; removed locally.",
-            })
-        # Other errors: show failure but DO NOT delete from DB
-        return render(request, "twitter/tweet/delete_result.html", {
-            "ok": False,
-            "error": f"Twitter API error: {msg}",
-        })
+            resp = render(request, "twitter/tweet/delete_result.html", {"ok": True, "card_id": card_id, "msg": "Tweet already gone on Twitter; removed locally."})
+            return _trigger(resp)
+        return render(request, "twitter/tweet/delete_result.html", {"ok": False, "error": f"Twitter API error: {msg}"})
 
-    # Success on Twitter: delete locally too
     tweet.delete()
-    return render(request, "twitter/tweet/delete_result.html", {
-        "ok": True,
-        "card_id": card_id,
-        "msg": "Tweet deleted on Twitter and removed locally.",
-    })
+    resp = render(request, "twitter/tweet/delete_result.html", {"ok": True, "card_id": card_id, "msg": "Tweet deleted on Twitter and removed locally."})
+    return _trigger(resp)
+
+
+# twitter/views.py
+@staff_or_super_required
+def bot_stats_card(request, bot_id):
+    bot = get_object_or_404(TwitterBot, pk=bot_id)
+    ctx = {
+        "bot": bot,
+        "stats_total": bot.tweets.count(),
+        "stats_scheduled": 0,
+    }
+    return render(request, "twitter/bot/bot-stats-card.html", ctx)

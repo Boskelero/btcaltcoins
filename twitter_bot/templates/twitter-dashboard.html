@@ -4,9 +4,7 @@
 
 {% block content_wrapper %}
 
-<section class="container rounded-2 p-3 home-made-shadow mt-5" style="max-width:1150px;">
-
-
+<section class="container rounded-2 p-3 home-made-shadow mt-4" style="max-width:1150px;">
 
 
   <div class="row g-3 align-items-stretch mb-3 flex-column-reverse flex-lg-row">
@@ -18,11 +16,12 @@
 
     <div class="col-12 col-lg-4">
       <!-- ═══════════ Twitter Stats panel ═══════════ -->
-      {% include 'twitter/bot/bot-stats-card.html' %}
+      <div id="bot-stats-card" hx-get="{% url 'twitter:bot_stats_card' bot.id %}"
+        hx-trigger="load, tweetsChanged from:body" hx-swap="innerHTML">
+
+      </div>
     </div>
   </div>
-
-
 
 
   <!-- ═══════════ Flash messages ═══════════ -->
@@ -82,8 +81,7 @@
 
       </div>
       <div class="mb-2">
-        <small class="mt-3 text-muted" style="font-size:0.7rem;">Base prompt is always included in your request if the
-          prompt is active | click edit to unactivate the prompt</small>
+        <small class="mt-3 text-muted" style="font-size:0.7rem;">Twitter prompts is always included in your request if the prompt is active | click edit to unactivate the prompt</small>
       </div>
     </div>
   </div>
@@ -130,7 +128,8 @@
 
       <!-- Results -->
       <div class="row g-3" id="tweet-list-container" hx-get="{% url 'twitter:paginated_tweet_list' bot.id %}"
-        hx-trigger="load" hx-target="#tweet-list-container" hx-swap="innerHTML">
+        hx-trigger="load, tweetsChanged from:body"
+        hx-target="#tweet-list-container" hx-swap="innerHTML">
         <!-- Tweets load here -->
       </div>
     </div>

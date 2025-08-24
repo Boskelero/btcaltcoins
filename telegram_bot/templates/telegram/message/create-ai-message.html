@@ -1,0 +1,46 @@
+<div class="row g-3 align-items-start">
+
+    <!-- Left: AI generator (stack full-width on mobile, 4/12 on md+) -->
+    <div class="col-12 col-md-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <b class="fw-semibold text-muted mb-0">Generate AI message ✨</b>
+                <div id="message-spinner" class="htmx-indicator">
+                    <div class="spinner-border spinner-border-sm text-success" role="status" aria-label="Loading"></div>
+                </div>
+            </div>
+
+            <div class="card-body">
+                <form id="message-form" method="POST" hx-post="{% url 'telegram:generate_ai_message' bot.id %}"
+                    hx-target="#message-preview-container" hx-swap="innerHTML" hx-indicator="#message-spinner">
+                    {% csrf_token %}
+                    <textarea id="prompt-input" name="prompt" class="form-control" rows="6"
+                        placeholder="Write your custom prompt..."></textarea>
+
+                    <button class="btn btn-outline-success w-100 my-3">Generate message</button>
+                </form>
+
+                <div
+                    class="alert alert-info d-flex flex-wrap align-items-center justify-content-between gap-2 py-2 px-3 mb-0">
+                    <div class="small mb-0">
+                        🧩 <strong>Telegram base prompt</strong> is automatically included when it’s <em>Active</em>.
+                        To exclude it, click <strong>Edit</strong> and switch it off.
+                    </div>
+                    <button type="button" class="btn btn-outline-success btn-sm"
+                        onclick="toggleTelegramBotFeaturePanel('toggle-telegram-promt-panel')"
+                        aria-controls="toggle-telegram-promt-panel" aria-expanded="false">
+                        View base prompt
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right: Preview + publish (stack full-width on mobile, 8/12 on md+) -->
+    <div class="col-12 col-md-8">
+        <div id="message-preview-container">
+            {% include 'telegram/message/forms/create-message.html' %}
+        </div>
+    </div>
+
+</div>

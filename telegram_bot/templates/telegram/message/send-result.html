@@ -1,0 +1,6 @@
+{# templates/telegram/message/send_result.html #}
+{% if ok %}
+  <div class="alert alert-success py-2 mb-0">✅ Message sent.</div>
+{% else %}
+  <div class="alert alert-danger py-2 mb-0">⚠️ {{ error|default:"Failed to send." }}</div>
+{% endif %}

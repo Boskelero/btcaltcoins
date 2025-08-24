@@ -1,0 +1,50 @@
+<div id="bot-details-panel" class="card shadow-sm">
+    <div class="card-body">
+        {% if saved %}
+        <div class="alert alert-success py-2 mb-3 d-flex justify-content-between">
+            <div> ✅ Bot details saved. </div>
+            <button type="button" class="btn-close ms-2" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endif %}
+
+        <div class="row g-3">
+
+            <!-- Left: edit form -->
+            <div class="col-12">
+                <form hx-post="{% url 'telegram:bot_details_panel' bot.id %}" hx-target="#bot-details-panel"
+                    hx-swap="outerHTML" method="post" class="card card-body border-0 p-0">
+                    {% csrf_token %}
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Name</label>
+                            <input name="name" class="form-control" value="{{ bot.name }}" required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Rank</label>
+                            <select name="bot_rank" class="form-select">
+                                {% for value, label in bot_rank_choices %}
+                                <option value="{{ value }}" {% if bot.bot_rank == value %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label">Description</label>
+                            <textarea name="description" class="form-control font-monospace"
+                                rows="6">{{ bot.description }}</textarea>
+                        </div>
+                    </div>
+
+                    <div class="my-4 d-flex justify-content-between">
+                        <button type="submit" class="btn btn-sm btn-outline-primary">💾 Save</button>
+                        <p style="cursor:pointer;" class="text-danger" onclick="toggleTelegramBotFeaturePanel('toggle-telegram-bot-details-panel')"> Close</p>
+                    </div>
+                    <div class="text-muted small">🔒 API keys are editable in Super Dashboard only.</div>
+                </form>
+            </div>
+
+        </div>
+    </div>
+</div>

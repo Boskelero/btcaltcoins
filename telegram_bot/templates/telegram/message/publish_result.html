@@ -1,0 +1,8 @@
+<div class="alert {% if ok %}alert-success{% else %}alert-danger{% endif %} py-2 mb-3">
+  {% if ok %}
+    ✅ Message sent{% if message_id %} (ID: {{ message_id }}){% endif %} to <code>{{ chat_id }}</code>.
+  {% else %}
+    ⚠️ {{ error|default:"Failed to send the message." }}
+  {% endif %}
+</div>
+

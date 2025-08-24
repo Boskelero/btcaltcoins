@@ -1,0 +1,162 @@
+{# templates/telegram/message/message-list.html #}
+
+{% for msg in messages %}
+<div class="col-12 col-md-6">
+  <div class="card h-100 shadow-sm" id="message-{{ msg.id }}">
+    <!-- Header -->
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <span class="badge
+          {% if msg.status == 'sent' %} bg-success
+          {% elif msg.status == 'queued' %} bg-warning text-dark
+          {% elif msg.status == 'failed' %} bg-danger
+          {% else %} bg-secondary {% endif %}">
+        {{ msg.get_status_display }}
+      </span>
+      {% if msg.message_id %}
+      <span class="text-muted">Message ID: {{ msg.message_id }}</span>
+      {% endif %}
+    </div>
+    <!-- Body -->
+    <div class="card-body d-flex flex-column justify-content-between">
+
+      <div class="small p-2 my-2 font-monospace">
+        <small class="text-muted small mb-2 d-block">Text:</small>
+
+        <div class="message-list-card-text-scroll mt-1 text-break">
+          {% if msg.text %}
+          <div class="mb-0">{{ msg.text|safe|linebreaksbr }}</div>
+          {% else %}
+          <div class="mb-0 text-muted fst-italic">No text</div>
+          {% endif %}
+        </div>
+
+        <style>
+          :root {
+            --scroll-thumb: rgba(120, 120, 120, .35);
+            --scroll-thumb-hover: rgba(120, 120, 120, .6);
+          }
+
+          /* Scrolling container */
+          .message-list-card-text-scroll {
+            max-height: 200px;
+            /* your scroll limit */
+            overflow: auto;
+            /* Firefox */
+            scrollbar-width: thin;
+            /* super thin */
+            scrollbar-color: var(--scroll-thumb) transparent;
+            /* thumb, track */
+          }
+
+          /* WebKit (Chrome/Edge/Safari) */
+          .message-list-card-text-scroll::-webkit-scrollbar {
+            width: 6px;
+            /* thin sidebar */
+            height: 6px;
+            /* for horizontal cases */
+          }
+
+          .message-list-card-text-scroll::-webkit-scrollbar-track {
+            background: transparent;
+            /* transparent bar behind */
+          }
+
+          .message-list-card-text-scroll::-webkit-scrollbar-thumb {
+            background-color: transparent;
+            /* hidden until hover */
+            border-radius: 999px;
+            min-height: 16px;
+            /* keep thumb short; adjust if you like */
+          }
+
+          .message-list-card-text-scroll:hover::-webkit-scrollbar-thumb {
+            background-color: var(--scroll-thumb);
+          }
+
+          .message-list-card-text-scroll:hover::-webkit-scrollbar-thumb:hover {
+            background-color: var(--scroll-thumb-hover);
+          }
+
+          .message-list-card-text-scroll::-webkit-scrollbar-corner {
+            background: transparent;
+          }
+        </style>
+      </div>
+
+      <div class="d-flex justify-content-between align-items-center">
+        {# Optional: open chat link if chat_id looks like @channel/username #}
+        {% if msg.chat_id and msg.chat_id|first == '@' %}
+        <a href="https://t.me/{{ msg.chat_id|slice:'1:' }}/{{msg.message_id}}" target="_blank" class="text-primary"
+          style="text-decoration:none; opacity:.85;">
+          View Message
+        </a>
+        {% else %}
+        <span></span>
+        {% endif %}
+        <a href="https://t.me/{{ msg.chat_id|slice:'1:' }}" target="_blank" class="text-primary"
+          style="text-decoration:none; opacity:.85;">
+          Open channel
+        </a>
+
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="card-footer border-top d-flex justify-content-between align-items-center">
+
+
+      <small class="text-muted">
+        {% if msg.sent_at %}
+        {{ msg.sent_at|date:"M d, Y H:i" }}
+        {% else %}
+        {{ msg.created_at|date:"M d, Y H:i" }}
+        {% endif %}
+      </small>
+      <!-- Delete via HTMX POST form -->
+      <form class="d-inline" hx-post="{% url 'telegram:delete_message' msg.id %}" hx-target="#tg-delete-response"
+        hx-swap="innerHTML" hx-confirm="Delete this message{% if not msg.message_id %} (DB only){% endif %}?">
+        {% csrf_token %}
+        {% if not msg.message_id %}
+        <input type="hidden" name="local" value="1">
+        {% endif %}
+        <button type="submit" class="btn text-danger p-0">Delete message</button>
+      </form>
+
+    </div>
+  </div>
+</div>
+{% empty %}
+<div class="col-12">
+  <div class="alert alert-warning">No messages found.</div>
+</div>
+{% endfor %}
+
+<!-- ═══════════ Paginator panel ═══════════ -->
+<div class="my-3 w-100 container d-flex flex-column align-items-center">
+  <div class="d-flex justify-content-between w-100 p-2">
+    {% if page_obj.has_previous %}
+    <button
+      hx-get="{% url 'telegram:paginated_message_list' bot.id %}?page={{ page_obj.previous_page_number }}&q={{ current_q|urlencode }}&status={{ current_status|urlencode }}"
+      hx-target="#message-list-container" hx-swap="innerHTML" class="btn btn-sm btn-outline-warning">
+      Previous
+    </button>
+    {% else %}
+    <span></span>
+    {% endif %}
+
+    {% if page_obj.has_next %}
+    <button
+      hx-get="{% url 'telegram:paginated_message_list' bot.id %}?page={{ page_obj.next_page_number }}&q={{ current_q|urlencode }}&status={{ current_status|urlencode }}"
+      hx-target="#message-list-container" hx-swap="innerHTML" class="btn btn-sm btn-outline-secondary ms-auto">
+      Next
+    </button>
+    {% endif %}
+  </div>
+
+  <small class="text-muted mt-2 font-monospace">
+    Page {{ page_obj.number }} of {{ paginator.num_pages }}
+    | Total: {{ paginator.count }}
+    {% if current_q %}| Filter: “{{ current_q }}”{% endif %}
+    {% if current_status %}| Status: {{ current_status }}{% endif %}
+  </small>
+</div>

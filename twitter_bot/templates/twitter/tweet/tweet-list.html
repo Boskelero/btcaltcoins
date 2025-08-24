@@ -6,15 +6,76 @@
 <div class="col-12 col-md-6">
   <div class="card h-100 shadow-sm" id="tweet-{{ tweet.id }}">
     <div class="card-header d-flex justify-content-between">
+      <span class="text-muted">@NewsCryptonic</span>
       <span class="text-primary">🐦 Tweet</span>
-      <span class="text-muted">{{ tweet.bot.name }}</span>
     </div>
 
     <div class="card-body h-100 d-flex flex-column justify-content-between">
+
       <div class="small p-2 my-2 font-monospace">
-        <small class="text-muted small mb-2">Text:</small>
-        <p>{{ tweet.text|linebreaksbr }}</p>
+        <small class="text-muted small mb-2 d-block">Message:</small>
+
+        <div class="message-list-card-text-scroll mt-1 text-break">
+          {% if tweet.text %}
+          <div class="mb-0">{{ tweet.text|safe|linebreaksbr }}</div>
+          {% else %}
+          <div class="mb-0 text-muted fst-italic">No text</div>
+          {% endif %}
+        </div>
+
+        <style>
+          :root {
+            --scroll-thumb: rgba(120, 120, 120, .35);
+            --scroll-thumb-hover: rgba(120, 120, 120, .6);
+          }
+
+          /* Scrolling container */
+          .message-list-card-text-scroll {
+            max-height: 200px;
+            /* your scroll limit */
+            overflow: auto;
+            /* Firefox */
+            scrollbar-width: thin;
+            /* super thin */
+            scrollbar-color: var(--scroll-thumb) transparent;
+            /* thumb, track */
+          }
+
+          /* WebKit (Chrome/Edge/Safari) */
+          .message-list-card-text-scroll::-webkit-scrollbar {
+            width: 6px;
+            /* thin sidebar */
+            height: 6px;
+            /* for horizontal cases */
+          }
+
+          .message-list-card-text-scroll::-webkit-scrollbar-track {
+            background: transparent;
+            /* transparent bar behind */
+          }
+
+          .message-list-card-text-scroll::-webkit-scrollbar-thumb {
+            background-color: transparent;
+            /* hidden until hover */
+            border-radius: 999px;
+            min-height: 16px;
+            /* keep thumb short; adjust if you like */
+          }
+
+          .message-list-card-text-scroll:hover::-webkit-scrollbar-thumb {
+            background-color: var(--scroll-thumb);
+          }
+
+          .message-list-card-text-scroll:hover::-webkit-scrollbar-thumb:hover {
+            background-color: var(--scroll-thumb-hover);
+          }
+
+          .message-list-card-text-scroll::-webkit-scrollbar-corner {
+            background: transparent;
+          }
+        </style>
       </div>
+
 
       <div class="d-flex justify-content-between align-items-center">
         <!-- Delete via HTMX POST form (handles CSRF cleanly) -->

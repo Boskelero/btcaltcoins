@@ -10,9 +10,6 @@ urlpatterns = [
     # Bot panel (view + edit)
     path("bot/<int:bot_id>/details-panel/", views.bot_details_panel, name="bot_details_panel"),
 
-    # Bot (container) page
-    # path("bot/<int:bot_id>", views.get_twitter_bot_details, name="get-twitter-bot-details"),
-
     # Tweet list (HTMX)
     path("bot/<int:bot_id>/tweets/", views.paginated_tweet_list, name="paginated_tweet_list"),
 
@@ -28,4 +25,5 @@ urlpatterns = [
 
     path("tweet/<int:tweet_id>/delete/", views.delete_tweet_view, name="delete_tweet"),
 
+    path("bot/<int:bot_id>/stats/", views.bot_stats_card, name="bot_stats_card"),
 ]
