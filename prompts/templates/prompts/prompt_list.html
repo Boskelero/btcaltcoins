@@ -1,0 +1,48 @@
+{# templates/prompts/prompt_list.html #}
+
+<div id="prompt-grid" class="row g-4">
+  {% for template in templates %}
+    <div class="col-12 col-md-6">
+      {% include "prompts/prompt_card.html" %}
+    </div>
+  {% empty %}
+    <div class="col-12">
+      <div class="alert alert-warning mb-0">No prompts found.</div>
+    </div>
+  {% endfor %}
+</div>
+
+<div class="my-3 w-100 container d-flex flex-column align-items-center">
+  <div class="d-flex justify-content-between w-100 p-2">
+    {% if page_obj.has_previous %}
+      <button
+        hx-get="{% url 'prompts:paginated_prompt_list' %}?page={{ page_obj.previous_page_number }}&q={{ current_q|urlencode }}&status={{ current_status|urlencode }}"
+        hx-target="#prompt-list-container"
+        hx-swap="innerHTML"
+        hx-include="#prompt-search-form"
+        class="btn btn-sm btn-outline-warning">
+        Previous
+      </button>
+    {% else %}
+      <span></span>
+    {% endif %}
+
+    {% if page_obj.has_next %}
+      <button
+        hx-get="{% url 'prompts:paginated_prompt_list' %}?page={{ page_obj.next_page_number }}&q={{ current_q|urlencode }}&status={{ current_status|urlencode }}"
+        hx-target="#prompt-list-container"
+        hx-swap="innerHTML"
+        hx-include="#prompt-search-form"
+        class="btn btn-sm btn-outline-secondary ms-auto">
+        Next
+      </button>
+    {% endif %}
+  </div>
+
+  <small class="text-muted mt-2 font-monospace">
+    Page {{ page_obj.number }} of {{ paginator.num_pages }}
+    | Total: {{ paginator.count }}
+    {% if current_q %}| Filter: “{{ current_q }}”{% endif %}
+    {% if current_status %}| Status: {{ current_status }}{% endif %}
+  </small>
+</div>

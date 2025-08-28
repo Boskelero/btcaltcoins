@@ -82,11 +82,16 @@
         <button class="btn btn-sm btn-outline-success" type="submit">💾 Save</button>
 
         <div class="d-flex gap-2">
-          <button class="btn btn-outline-danger btn-sm"
-                  hx-delete="{% url 'prompts:delete_base_template' template.id %}"
-                  hx-target="#base-template-{{ template.id }}"
-                  hx-swap="outerHTML"
-                  onclick="return confirm('Delete this template?');">
+          <button
+            type="button"
+            class="btn btn-outline-danger btn-sm"
+            hx-delete="{% url 'prompts:delete_base_template' template.id %}"
+            hx-target="#base-template-{{ template.id }}"
+            hx-swap="none"
+            hx-confirm="Delete this template?"
+            hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+            hx-params="none"
+          >
             🗑️ Delete
           </button>
 

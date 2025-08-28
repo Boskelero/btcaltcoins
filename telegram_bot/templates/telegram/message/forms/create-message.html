@@ -1,32 +1,25 @@
-<div id="tg-message-result" class="flex-grow-1">
-    <div class="text-muted">Your send result will appear here after submission.</div>
-</div>
-
 <form id="tg-message-form" method="post" enctype="multipart/form-data"
     hx-post="{% url 'telegram:publish_message' bot.id %}" hx-target="#tg-message-result" hx-swap="innerHTML"
-    hx-indicator="#tg-send-spinner" hx-encoding="multipart/form-data" novalidate>
+    hx-encoding="multipart/form-data" novalidate hx-indicator="#tg-message-sending-spinner">
+
     {% csrf_token %}
     <input type="hidden" name="bot" value="{{ bot.id }}">
 
     <!-- Chat id -->
-    <label for="chat-id" class="form-label small text-muted mb-1">Chat ID | @channel | @username </label>
+    <label for="chat-id" class="form-label small text-muted mb-1">Chat ID | @channel | @username</label>
     <div class="input-group">
         <input id="chat-id" name="chat_id" class="form-control" placeholder="Send to..">
-        {% if request.user.get_username == 'cryptonic-dev' %}
+        {% if request.user.username|lower == 'cryptonic-dev' %}
         <button class="btn btn-outline-secondary" type="button"
             onclick="document.getElementById('chat-id').value='@CryptonicNewsChannel'">
             <code>Use @CryptonicNewsChannel</code>
-
         </button>
         {% endif %}
     </div>
 
-
-
     <!-- Message text -->
     <label for="tg-text" class="form-label small text-muted mb-1 mt-3">Message Text</label>
-    <textarea id="tg-text" name="text" class="form-control" rows="6" placeholder="Write your message…"
-        maxlength="4096"></textarea>
+    <textarea id="tg-text" name="text" class="form-control" rows="6" placeholder="Write your message…" maxlength="1500">{{ai_text|default_if_none:""}}</textarea>
     <div class="d-flex justify-content-between mt-1">
         <small class="text-muted">Max 4096 characters</small>
         <small id="tg-char-count" class="text-muted">0 / 4096</small>
@@ -51,26 +44,24 @@
 </form>
 
 <script>
-  // Simple image preview
-  function tgPreviewImage(input) {
-    const img = document.getElementById('tg-preview-img');
-    if (input.files && input.files[0]) {
-      const reader = new FileReader();
-      reader.onload = e => { img.src = e.target.result; img.style.display = 'block'; };
-      reader.readAsDataURL(input.files[0]);
-    } else {
-      img.style.display = 'none';
+    function tgPreviewImage(input) {
+        const img = document.getElementById('tg-preview-img');
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = e => { img.src = e.target.result; img.style.display = 'block'; };
+            reader.readAsDataURL(input.files[0]);
+        } else {
+            img.style.display = 'none';
+        }
     }
-  }
 
-  // Character counter
-  (function () {
-    const ta = document.getElementById('tg-text');
-    const counter = document.getElementById('tg-char-count');
-    if (!ta || !counter) return;
-    const limit = parseInt(ta.getAttribute('maxlength') || '4096', 10);
-    function sync() { counter.textContent = `${ta.value.length} / ${limit}`; }
-    ta.addEventListener('input', sync);
-    sync();
-  })();
+    (function () {
+        const ta = document.getElementById('tg-text');
+        const counter = document.getElementById('tg-char-count');
+        if (!ta || !counter) return;
+        const limit = parseInt(ta.getAttribute('maxlength') || '1500', 10);
+        function sync() { counter.textContent = `${ta.value.length} / ${limit}`; }
+        ta.addEventListener('input', sync);
+        sync();
+    })();
 </script>

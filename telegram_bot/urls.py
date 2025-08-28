@@ -23,7 +23,6 @@ urlpatterns = [
     path("message/<int:msg_id>/delete/", views.delete_message_view, name="delete_message"),
 
     # ───────────── Generate AI Message ─────────────
-    path("bot/<int:pk>/generate-ai-message/", views.generate_ai_message, name="generate_ai_message"),
-
+    path("bot/<int:bot_id>/generate-ai-message/", views.generate_ai_message, name="generate_ai_message"),
 
 ]

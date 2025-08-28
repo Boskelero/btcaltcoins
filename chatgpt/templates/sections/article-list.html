@@ -1,26 +1,89 @@
 <!-- ═══════════ Article list (collapsible) ═══════════ -->
-<div class="container my-2">
+<div class="container my-5">
 
-    <div class="d-flex justify-content-between align-items-center border-bottom pb-2 my-2 text-muted"
-        style="cursor:pointer;" onclick="toggleChatGptFeaturePanel('toogle-chatgpt-articles-panel')">
-        <small class="mb-0">📂 Articles</small>
-        <small id="toogle-chatgpt-articles-panel-arrow">⬇️</small>
-    </div>
 
-    <div id="toogle-chatgpt-articles-panel" style="display:none;" class="container shadow-sm p-1">
-        <div class="container mt-2 mb-5">
-            {% if articles %}
-            <div class="container mt-2 mb-5">
-                <div class="row g-3" id="article-list" hx-get="{% url 'chatgpt:dashboard' %}" hx-trigger="load"
-                    hx-target="#article-list" hx-swap="innerHTML">
-                    {% include "partials/ai_article/article_card.html" %}
-                </div>
-            </div>
-
-            {% else %}
-            <p class="text-muted small">No articles found.</p>
-            {% endif %}
+    <!-- Search / filter bar -->
+    <form id="article-search-form" class="row g-2 align-items-stretch mb-3">
+    <div class="col-lg-6">
+        <div class="input-group">
+        <input class="form-control" type="search" name="q" placeholder="Search title or content…"
+                hx-get="{% url 'chatgpt:paginated_article_list' %}"
+                hx-trigger="keyup changed delay:250ms"
+                hx-target="#article-list-grid"           
+                hx-swap="innerHTML"
+                hx-include="#article-search-form">
+        <button class="btn btn-outline-secondary" type="button" title="Clear"
+                hx-get="{% url 'chatgpt:paginated_article_list' %}"
+                hx-target="#article-list-grid"          
+                hx-swap="innerHTML"
+                hx-include="#article-search-form"
+                hx-vals='{"q": ""}'>×</button>
         </div>
     </div>
 
+    <!-- AI / Human filter -->
+    <div class="col-lg-2">
+        <select class="form-select" name="ai"
+                hx-get="{% url 'chatgpt:paginated_article_list' %}"
+                hx-trigger="change"
+                hx-target="#article-list-grid"
+                hx-swap="innerHTML"
+                hx-include="#article-search-form">
+        <option value="">All (AI + Human)</option>
+        <option value="ai" {% if current_ai == "ai" %}selected{% endif %}>AI only</option>
+        <option value="human" {% if current_ai == "human" %}selected{% endif %}>Human only</option>
+        </select>
+    </div>
+
+    <!-- Published / Scheduled -->
+    <div class="col-lg-2">
+        <select class="form-select" name="pub"
+                hx-get="{% url 'chatgpt:paginated_article_list' %}"
+                hx-trigger="change"
+                hx-target="#article-list-grid"
+                hx-swap="innerHTML"
+                hx-include="#article-search-form">
+        <option value="">All statuses</option>
+        <option value="published" {% if current_pub == "published" %}selected{% endif %}>Published</option>
+        <option value="scheduled" {% if current_pub == "scheduled" %}selected{% endif %}>Scheduled</option>
+        </select>
+    </div>
+
+    <!-- Sort -->
+    <div class="col-lg-2">
+        <select class="form-select" name="sort"
+                hx-get="{% url 'chatgpt:paginated_article_list' %}"
+                hx-trigger="change"
+                hx-target="#article-list-grid"
+                hx-swap="innerHTML"
+                hx-include="#article-search-form">
+        <option value="newest"      {% if current_sort == "newest" %}selected{% endif %}>Newest</option>
+        <option value="publish_at"  {% if current_sort == "publish_at" %}selected{% endif %}>Publish time</option>
+        <option value="title"       {% if current_sort == "title" %}selected{% endif %}>Title (A–Z)</option>
+        <option value="ai_first"    {% if current_sort == "ai_first" %}selected{% endif %}>AI first</option>
+        <option value="human_first" {% if current_sort == "human_first" %}selected{% endif %}>Human first</option>
+        </select>
+    </div>
+
+    <!-- <div class="col-lg-2">
+        <button class="btn btn-outline-primary" type="submit"
+                hx-get="{% url 'chatgpt:paginated_article_list' %}"
+                hx-target="#article-list-grid"         
+                hx-swap="innerHTML"
+                hx-include="#article-search-form">Search</button>
+    </div> -->
+    </form>
+
+
+    <!-- Results: MUST be a .row for the col-12 col-md-6 cards -->
+    <div id="article-list-grid"
+        class="row g-3"
+        hx-get="{% url 'chatgpt:paginated_article_list' %}"
+        hx-trigger="load, refresh from:body, articlesChanged from:body"
+        hx-target="#article-list-grid"
+        hx-swap="innerHTML"
+        hx-include="#article-search-form">
+    </div>
+
 </div>
+

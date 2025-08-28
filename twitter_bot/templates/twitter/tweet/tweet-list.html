@@ -89,7 +89,7 @@
           {% if not tweet.tweet_id and not tweet.tweet_url %}
             <input type="hidden" name="local" value="1">
           {% endif %}
-          <button type="submit" class="btn btn-link text-danger p-0">Delete tweet</button>
+          <button type="submit" class="btn text-danger p-0">Delete tweet</button>
         </form>
 
         <a href="{{ tweet.tweet_url }}" target="_blank" class="text-primary text-end"

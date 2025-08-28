@@ -5,14 +5,14 @@
         <div class="card h-100 shadow-sm">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <b class="fw-semibold text-muted mb-0">Generate AI message ✨</b>
-                <div id="message-spinner" class="htmx-indicator">
+                <div id="message-generator-spinner-ai" class="htmx-indicator">
                     <div class="spinner-border spinner-border-sm text-success" role="status" aria-label="Loading"></div>
                 </div>
             </div>
 
             <div class="card-body">
                 <form id="message-form" method="POST" hx-post="{% url 'telegram:generate_ai_message' bot.id %}"
-                    hx-target="#message-preview-container" hx-swap="innerHTML" hx-indicator="#message-spinner">
+                    hx-target="#message-preview-container" hx-swap="innerHTML" hx-indicator="#message-generator-spinner-ai">
                     {% csrf_token %}
                     <textarea id="prompt-input" name="prompt" class="form-control" rows="6"
                         placeholder="Write your custom prompt..."></textarea>

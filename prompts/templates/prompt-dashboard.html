@@ -1,6 +1,5 @@
 {% extends "dashboard/base-template.html" %}
 
-
 {% block title %}Prompt Dashboard{% endblock %}
 {% block meta_description %}Manage base and category prompts.{% endblock %}
 
@@ -8,45 +7,97 @@
 <form style="display:none;">{% csrf_token %}</form>
 
 <section class="container rounded-2 p-3 my-5 home-made-shadow" style="max-width:1150px;">
-  <div class="container my-3">
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-2">
-      <h5 class="mb-0"><span class="fw-semibold font-monospace">Prompts</span></h5>
-      <h5>🪄</h5>
-    </div>
-    <pre class="small p-2" style="white-space:pre-wrap;">
-        Here you can add and change prompts for base and categories.
-    </pre>
+
+
+  <!-- ═══════════ Prompt feature panel ═══════════ -->
+  <!-- Feature panel: listen for the correct event name -->
+  <div id="prompt-feature-panel" hx-get="{% url 'prompts:prompt_feature_panel' %}"
+    hx-trigger="load, promptsChanged from:body" hx-swap="innerHTML">
   </div>
 
+
+
+
+  <!-- ═══════════ Create prompt (collapsible) ═══════════ -->
   <div class="container my-2">
-    <div class="d-flex justify-content-between align-items-center border-bottom pb-2 my-2 text-muted"
-      style="cursor:pointer;" onclick="togglePromptsFeaturePanel('toogle-chatgpt-base-template-panel')">
-      <small class="mb-0">📂 Prompt Templates</small>
-      <small id="toogle-chatgpt-base-template-panel-arrow">⬇️</small>
-    </div>
-
-    <div id="toogle-chatgpt-base-template-panel" class="container shadow-sm p-1">
-      {% if base_prompts %}
-      <div class="row g-4">
-        {% for template in base_prompts %}
-        <div class="col-12 col-md-6">
-          {% include "prompts/prompt_card.html" %}
-        </div>
-        {% empty %}
-        <div class="col-12 text-muted">No templates yet.</div>
-        {% endfor %}
+    <div id="toggle-create-prompt-panel" style="display:none;" class="container shadow-sm p-1">
+      <div class="d-flex justify-content-between align-items-center border-bottom pb-2 my-2 text-muted"
+        style="cursor:pointer;" onclick="togglePromptsFeaturePanel('toggle-create-prompt-panel')">
+        <small class="mb-0">Create prompt</small>
+        <small >x</small>
       </div>
-      {% else %}
-      <p class="text-muted small">No prompts found.</p>
-      {% endif %}
+
+      <div class="container my-4" id="create-prompt-window"></div>
     </div>
   </div>
 
-  <div class="container my-5 d-flex justify-content-end">
-    <a href="{% url 'prompts:dashboard' %}" class="text-muted small" style="text-decoration:none;">
-      <small>Back to dashboard</small>
-    </a>
+
+  <!-- Flash (OOB updates land here) -->
+  <div id="prompt-flash"></div>
+
+  <!-- Search / filter bar -->
+  <form id="prompt-search-form" class="row g-2 align-items-stretch mb-3">
+
+    <!-- q + clear (unchanged) -->
+    <div class="col-12 col-md-6">
+      <div class="input-group">
+        <input id="prompt-q" class="form-control" type="search" name="q"
+              placeholder="Search by name, text, or preamble…"
+              hx-get="{% url 'prompts:paginated_prompt_list' %}"
+              hx-trigger="keyup changed delay:250ms"
+              hx-target="#prompt-list-container"
+              hx-swap="innerHTML"
+              hx-include="#prompt-search-form">
+        <button class="btn btn-outline-secondary" type="button" title="Clear"
+                hx-get="{% url 'prompts:paginated_prompt_list' %}"
+                hx-target="#prompt-list-container"
+                hx-swap="innerHTML"
+                hx-include="#prompt-search-form"
+                hx-vals='{"q": ""}'>×</button>
+      </div>
+    </div>
+
+    <!-- Status filter -->
+    <div class="col-6 col-md-3">
+      <select class="form-select" name="status"
+              hx-get="{% url 'prompts:paginated_prompt_list' %}"
+              hx-target="#prompt-list-container"
+              hx-swap="innerHTML"
+              hx-include="#prompt-search-form">
+        <option value="" {% if not current_status %}selected{% endif %}>All statuses</option>
+        <option value="active" {% if current_status == "active" %}selected{% endif %}>Active</option>
+        <option value="inactive" {% if current_status == "inactive" %}selected{% endif %}>Inactive</option>
+      </select>
+    </div>
+
+    <!-- Category filter (values from your Enum choices) -->
+    <div class="col-6 col-md-3">
+      <select class="form-select" name="category"
+              hx-get="{% url 'prompts:paginated_prompt_list' %}"
+              hx-target="#prompt-list-container"
+              hx-swap="innerHTML"
+              hx-include="#prompt-search-form">
+        <option value="" {% if not current_category %}selected{% endif %}>All categories</option>
+        {% for val,label in category_choices %}
+          <option value="{{ val }}" {% if current_category == val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    
+  </form>
+
+
+  <!-- Results list: refresh on create/edit/delete -->
+  <div id="prompt-list-container"
+      hx-get="{% url 'prompts:paginated_prompt_list' %}"
+      hx-trigger="load, promptsChanged from:body"
+      hx-target="#prompt-list-container"
+      hx-swap="innerHTML"
+      hx-include="#prompt-search-form">
   </div>
+
+
 </section>
 
 <script>
@@ -58,7 +109,7 @@
     if (arrow) arrow.textContent = isVisible ? "⬇️" : "⬆️";
   }
 
-  // Add CSRF to HTMX
+  // CSRF for HTMX
   document.body.addEventListener("htmx:configRequest", function (event) {
     const token = document.querySelector("[name=csrfmiddlewaretoken]")?.value;
     if (token) event.detail.headers["X-CSRFToken"] = token;

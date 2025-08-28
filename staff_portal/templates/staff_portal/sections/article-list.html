@@ -1,17 +1,161 @@
-<div class="card p-3">
-    <div class="d-flex justify-content-between align-items-center mb-2">
-        <h5 class="mb-0">Articles</h5>
+{# staff_portal/sections/article-list.html #}
+{% load static %}
+{% now "U" as now_ts %}
+
+<div id="articles-box">
+  <form id="articles-search-form"
+        class="row g-2 mb-3 align-items-stretch"
+        hx-get="{% url 'staff_portal:articles' %}"
+        hx-target="#articles-box"
+        hx-swap="outerHTML"
+        hx-push-url="{{ push_url|default:'false' }}"
+        hx-trigger="change from:select, change from:input:not(#q), keyup changed delay:250ms from:#q">
+
+    <!-- q -->
+    <div class="col-lg-5">
+      <div class="input-group">
+        <input id="q" class="form-control" type="search" name="q"
+               placeholder="Search title or author…"
+               value="{{ current_q }}" autocomplete="off">
+        <button class="btn btn-outline-secondary"
+                type="button"
+                hx-get="{% url 'staff_portal:articles' %}"
+                hx-target="#articles-box"
+                hx-swap="outerHTML"
+                hx-push-url="{{ push_url|default:'false' }}"
+                hx-include="#articles-search-form"
+                hx-vals='{"q": "", "page": 1}'>×</button>
+      </div>
     </div>
 
-    <div id="articles-box" hx-get="{% url 'staff_portal:articles' %}" hx-trigger="load" hx-target="#articles-box"
-        hx-swap="outerHTML">
-        <div class="text-muted small">Loading articles…</div>
-
-
-        <div id="articles-spinner" class="htmx-indicator text-center py-3">
-            <div class="spinner-border spinner-border-sm" role="status"></div>
-            <div class="small text-muted mt-2">Loading articles…</div>
-        </div>
-        <div class="text-muted small">Loading articles…</div>
+    <!-- sort -->
+    <div class="col-lg-2">
+      <select class="form-select" name="sort">
+        <option value="newest" {% if current_sort == 'newest' %}selected{% endif %}>Newest first</option>
+        <option value="oldest" {% if current_sort == 'oldest' %}selected{% endif %}>Oldest first</option>
+      </select>
     </div>
+
+    <!-- status -->
+    <div class="col-lg-2">
+      <select class="form-select" name="status" title="Status">
+        <option value="" {% if not current_status %}selected{% endif %}>All statuses</option>
+        <option value="published" {% if current_status == 'published' %}selected{% endif %}>Published</option>
+        <option value="scheduled" {% if current_status == 'scheduled' %}selected{% endif %}>Scheduled</option>
+      </select>
+    </div>
+
+    <!-- author -->
+    <div class="col-lg-2">
+      <select class="form-select" name="author">
+        <option value="">All authors</option>
+        {% for a in authors %}
+          <option value="{{ a.id }}" {% if current_author == a.id|stringformat:'s' %}selected{% endif %}>
+            {{ a.name }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <!-- category -->
+    <div class="col-lg-1">
+      <select class="form-select" name="category" title="Category">
+        <option value="">All</option>
+        {% for c in categories %}
+          <option value="{{ c.id }}" {% if current_category == c.id|stringformat:'s' %}selected{% endif %}>
+            {{ c.name }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+  </form>
+
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead class="table-dark">
+        <tr>
+          <th style="min-width:340px;">Title</th>
+          <th>Author</th>
+          <th>Status</th>
+          <th>Publish At</th>
+          <th>Pinned</th>
+          <th>Until</th>
+          <th>AI</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for a in articles %}
+        <tr>
+          <td class="text-break">{{ a.title }}</td>
+          <td class="text-muted">{{ a.author.name }}</td>
+          <td>
+            {% if a.published %}
+              <span class="badge bg-success">Published</span>
+            {% elif a.publish_at and a.publish_at|date:"U" > now_ts %}
+              <span class="badge bg-warning text-dark">Scheduled</span>
+            {% else %}
+              <span class="badge bg-secondary">Draft</span>
+            {% endif %}
+          </td>
+          <td class="text-muted">{% if a.publish_at %}{{ a.publish_at|date:"M d, Y H:i" }}{% else %}—{% endif %}</td>
+          <td>{% if a.is_pinned %}✅{% else %}—{% endif %}</td>
+          <td class="text-muted">{% if a.pinned_until %}{{ a.pinned_until|date:"M d, Y H:i" }}{% else %}—{% endif %}</td>
+          <td>{% if a.ai_generated %}<span class="badge bg-success">yes</span>{% else %}—{% endif %}</td>
+          <td class="text-end">
+            <div class="btn-group btn-group-sm gap-2">
+              {% if a.published %}
+                <a class="btn btn-outline-secondary" target="_blank" rel="noopener"
+                   href="{% url 'articles:article_page' slug=a.slug %}">View</a>
+              {% else %}
+                <a class="btn btn-outline-secondary" target="_blank" rel="noopener"
+                   href="{% url 'articles:preview_article' slug=a.slug %}">Preview</a>
+              {% endif %}
+              <a class="btn btn-outline-primary"
+                 href="{% url 'authors:edit-article' pk=a.pk %}">Edit</a>
+            </div>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="8" class="text-muted">No articles found.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if page_obj.paginator.num_pages > 1 %}
+  <nav class="mt-3 d-flex justify-content-between align-items-center font-monospace">
+    <div>
+      {% if page_obj.has_previous %}
+        <button type="button"
+                class="btn btn-sm btn-outline-warning"
+                hx-get="{% url 'staff_portal:articles' %}"
+                hx-target="#articles-box"
+                hx-swap="outerHTML"
+                hx-push-url="{{ push_url|default:'false' }}"
+                hx-include="#articles-search-form"
+                hx-vals='{"page": {{ page_obj.previous_page_number }} }'>
+          Previous
+        </button>
+      {% endif %}
+    </div>
+    <div class="small text-muted">
+      Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }} | Total: {{ page_obj.paginator.count }}
+    </div>
+    <div>
+      {% if page_obj.has_next %}
+        <button type="button"
+                class="btn btn-sm btn-outline-secondary"
+                hx-get="{% url 'staff_portal:articles' %}"
+                hx-target="#articles-box"
+                hx-swap="outerHTML"
+                hx-push-url="{{ push_url|default:'false' }}"
+                hx-include="#articles-search-form"
+                hx-vals='{"page": {{ page_obj.next_page_number }} }'>
+          Next
+        </button>
+      {% endif %}
+    </div>
+  </nav>
+  {% endif %}
 </div>

@@ -11,10 +11,10 @@
       <span class="badge bg-info text-black">Total bots: {{ total_bots }}</span>
     </div>
     <pre class="small p-2 border-bottom border-dark-subtle" style="white-space:pre-wrap;">
-Pick your beast. Time to release the storm.
+        Pick your beast. Time to release the storm.
     </pre>
   </div>
-    {% include 'telegram/bot/list-of-bots.html' with telegram_bots=bots %}
+    {% include 'telegram/list-of-bots.html' with telegram_bots=bots %}
 
 
   <div class="container my-5 d-flex justify-content-end">

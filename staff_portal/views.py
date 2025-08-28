@@ -188,51 +188,79 @@ def toggle_staff(request: HttpRequest, pk: int) -> HttpResponse:
 
 @staff_member_required(login_url="login")
 @permission_required("articles.view_article", raise_exception=True)
-def articles_list(request):
+def articles_list(request: HttpRequest) -> HttpResponse:
+    """
+    Staff portal > Articles table (filters + pagination).
+    Returns the full 'articles box' when HTMX is used so #articles-box can be swapped in one shot.
+    """
+    # Filters
     q         = (request.GET.get("q") or "").strip()
-    sort      = (request.GET.get("sort") or "newest").strip()
+    sort      = (request.GET.get("sort") or "newest").strip()             
+    status    = (request.GET.get("status") or "").strip()                 
     author_id = (request.GET.get("author") or "").strip()
     cat_id    = (request.GET.get("category") or "").strip()
-    status    = (request.GET.get("status") or "").strip().lower()
+    page_no   = request.GET.get("page", 1)
+    push_url  = request.GET.get("push_url", "false")
 
-    order = ("-publish_at", "-created_at") if sort == "newest" else ("publish_at", "created_at")
+    qs = (
+        Article.objects
+        .select_related("author")
+        .prefetch_related("categories")
+    )
 
-    qs = Article.objects.select_related("author").order_by(*order)
-
+    # Search
     if q:
         qs = qs.filter(Q(title__icontains=q) | Q(author__name__icontains=q))
 
-    if author_id:
-        qs = qs.filter(author_id=author_id)
-
-    if cat_id:
-        qs = qs.filter(categories__id=cat_id)
-
-    # --- Status filter ---
-    now = timezone.now()
+    # Status
     if status == "published":
         qs = qs.filter(published=True)
     elif status == "scheduled":
-        qs = qs.filter(published=False, publish_at__gt=now)
+        qs = qs.filter(published=False, publish_at__isnull=False)
 
-    # avoid dupes when filtering on M2M categories
-    qs = qs.distinct()
+    # Author
+    if author_id:
+        qs = qs.filter(author_id=author_id)
 
-    page_obj = Paginator(qs, 5).get_page(request.GET.get("page", 1))
+    # Category
+    if cat_id:
+        qs = qs.filter(categories__id=cat_id)
+
+    # Sort
+    if sort == "oldest":
+        qs = qs.order_by("publish_at", "created_at")
+    else:  # newest
+        qs = qs.order_by("-publish_at", "-created_at")
+
+    paginator = Paginator(qs, 10)
+    page_obj  = paginator.get_page(page_no)
+
+    # Filter choice data
+    authors = Author.objects.order_by("name").annotate(articles_count=Count("article"))
+    categories = Category.objects.order_by("name")
 
     ctx = {
         "articles": page_obj.object_list,
         "page_obj": page_obj,
-        "paginator": page_obj.paginator,
-        "authors": Author.objects.order_by("name"),
-        "categories": Category.objects.order_by("name"),
+        "paginator": paginator,
+
+        # current filter state (for form)
         "current_q": q,
         "current_sort": sort,
+        "current_status": status,
         "current_author": author_id,
         "current_category": cat_id,
-        "current_status": status,
-        "push_url": "false",
+
+        "authors": authors,
+        "categories": categories,
+
+        # let caller control URL pushing
+        "push_url": push_url,
     }
 
-    template = "staff_portal/partials/articles_table.html" if request.headers.get("HX-Request") else "staff_portal/partials/articles_page.html"
-    return render(request, template, ctx)
+    # If HTMX, return the same wrapper fragment that includes the form + table + pager.
+    if request.headers.get(HTMX_HEADER):
+        return render(request, "staff_portal/sections/article-list.html", ctx)
+
+    # Full page (if you have a page shell)
+    return render(request, "staff_portal/articles_page.html", ctx)

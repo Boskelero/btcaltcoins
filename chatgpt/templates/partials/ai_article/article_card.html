@@ -1,88 +1,118 @@
-{# partials/air_article/article_card.html #}
+{# partials/ai_article/article_card.html #}
 
 {% for article in articles %}
 <div class="col-12 col-md-6">
-    <div class="card h-100 shadow-sm" id="article-{{ article.id }}">
-        <div class="card-header">
-            <div class="d-flex justify-content-between">
-                <a href="{% url 'articles:article_page' slug=article.slug %}" target="_blank" rel="noopener noreferrer" class="text-muted">
-                    View live
-                </a>
-                <div>
-                    <span class="text-warning">
-                        {% if article.ai_generated %}
-                        <span class="text-primary">Ai generated</span>
-                        {% else %}
-                        <span class="text-primary">Human edits</span>
-                        {% endif %}
-                    </span>
-                </div>
-            </div>
+  <div class="card h-100 shadow-sm" id="article-{{ article.id }}">
+    <div class="card-header">
+      <div class="d-flex justify-content-between">
+        {% if article.status == "published" %}
+        {% if article.published_url %}
+        <a href="{{ article.published_url }}" target="_blank" rel="noopener" class="text-success"
+          style="text-decoration:none;">
+          View Live
+        </a>
+        {% else %}
+        <a href="{% url 'articles:article_page' slug=article.slug %}" target="_blank" rel="noopener"
+          class="text-success" style="text-decoration:none;">
+          View Live
+        </a>
+        {% endif %}
+        {% else %}
+        <a href="{% url 'articles:preview_article' slug=article.slug %}" target="_blank" rel="noopener"
+          class="text-info" style="text-decoration:none;">
+          Preview
+        </a>
+        {% endif %}
+        <div>
+          {% if article.ai_generated %}
+          <span class="text-primary">AI generated</span>
+          {% else %}
+          <span class="text-primary">Human edits</span>
+          {% endif %}
         </div>
-
-        <div class="card-body">
-            <h6 class="card-title fw-bold">{{ article.title }}</h6>
-            <button class="btn btn-sm btn-outline-secondary mt-2" type="button" data-bs-toggle="collapse"
-                data-bs-target="#articleDetails-{{ article.id }}">
-                Show More
-            </button>
-
-            <div class="collapse mt-3" id="articleDetails-{{ article.id }}">
-                {% if article.cover_image %}
-                <img src="{{ article.cover_image.url }}" class="img-fluid rounded mb-2" alt="Cover image">
-                {% endif %}
-                <div class="article-content small">{{ article.content|safe }}</div>
-                <button class="btn btn-sm btn-outline-danger mt-2" type="button" data-bs-toggle="collapse"
-                    data-bs-target="#articleDetails-{{ article.id }}">
-                    Close
-                </button>
-            </div>
-        </div>
-
-        <div class="card-footer border-top d-flex justify-content-between align-items-center">
-            {% if article.status == "failed" %}
-            <span class="text-danger">❌ Error: {{ article.error_log|default:"Unknown issue" }}</span>
-            {% elif article.status == "published" %}
-            <span class="text-success">✅ Published</span>
-            <span>
-                {% if article.published_url %}
-                <a href="{{ article.published_url }}" target="_blank" class="text-success"
-                    style="text-decoration:none;">View Live</a>
-                {% endif %}
-            </span>
-            {% else %}
-            <span class="text-muted">⏳ {{ article.status|capfirst }}</span>
-            {% endif %}
-            <small class="text-muted">{{ article.created_at|date:"M d, Y H:i" }}</small>
-        </div>
+      </div>
     </div>
 
+    <div class="card-body d-flex flex-column justify-content-between">
+
+      <h6 class="card-title fw-bold mb-3">{{ article.title }}</h6>
+
+      <div class="mt-auto">
+        <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="collapse"
+          data-bs-target="#articleDetails-{{ article.id }}">
+          Show More
+        </button>
+      </div>
+
+      <div class="collapse mt-3" id="articleDetails-{{ article.id }}">
+        {% if article.cover_image %}
+        <img src="{{ article.cover_image.url }}" class="img-fluid rounded mb-2" alt="Cover image">
+        {% endif %}
+        <div class="article-content small">{{ article.content|safe }}</div>
+        <button class="btn btn-sm btn-outline-danger mt-2" type="button" data-bs-toggle="collapse"
+          data-bs-target="#articleDetails-{{ article.id }}">
+          Close
+        </button>
+      </div>
+    </div>
+
+    <div class="card-footer border-top d-flex justify-content-between align-items-center">
+      <div>
+        {% if article.status == "failed" %}
+        <span class="text-danger">❌ Error: {{ article.error_log|default:"Unknown issue" }}</span>
+
+        {% elif article.status == "published" %}
+        <span class="text-success">✅ Published</span>
+
+        {% elif article.status == "scheduled" %}
+        <span class="text-warning">⏳ Scheduled for {{ article.publish_at|date:"M d, Y H:i" }}</span>
+
+        {% else %}
+        <span class="text-muted">📝 Draft</span>
+        {% endif %}
+      </div>
+
+      <div class="d-flex align-items-center gap-2">
+
+        <small class="text-muted">{{ article.created_at|date:"M d, Y H:i" }}</small>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% empty %}
+<div class="col-12">
+  <div class="alert alert-warning mb-0">No articles found.</div>
 </div>
 {% endfor %}
 
-
-<div class="mt-3 d-flex justify-content-between">
+<!-- Pager must also live inside the .row as a full-width column -->
+<div class="col-12 mt-3">
+  <div class="d-flex justify-content-between">
     {% if page_obj.has_previous %}
-    <button hx-get="?page={{ page_obj.previous_page_number }}" hx-target="#article-list" hx-swap="innerHTML"
-        class="btn btn-sm btn-outline-warning">
-        Previous
+    <button hx-get="{% url 'chatgpt:paginated_article_list' %}?page={{ page_obj.previous_page_number }}"
+      hx-target="#article-list-grid" hx-swap="innerHTML" hx-include="#article-search-form"
+      class="btn btn-sm btn-outline-warning">
+      Previous
     </button>
     {% else %}
     <span></span>
     {% endif %}
 
     {% if page_obj.has_next %}
-    <button hx-get="?page={{ page_obj.next_page_number }}" hx-target="#article-list" hx-swap="innerHTML"
-        class="btn btn-sm btn-outline-secondary ms-auto">
-        Next
+    <button hx-get="{% url 'chatgpt:paginated_article_list' %}?page={{ page_obj.next_page_number }}"
+      hx-target="#article-list-grid" hx-swap="innerHTML" hx-include="#article-search-form"
+      class="btn btn-sm btn-outline-secondary ms-auto">
+      Next
     </button>
     {% endif %}
-    <!-- Page and total count info -->
+  </div>
 </div>
 
-<div class="d-flex justify-content-center">
-    {% if paginator.num_pages > 1 %}
-    <small class="text-muted mt-2 font-monospace">Page {{ page_obj.number }} of {{ paginator.num_pages }} | Total
-        Articles: {{ paginator.count }}</small>
-    {% endif %}
+<div class="col-12 d-flex justify-content-center">
+  {% if paginator.num_pages > 1 %}
+  <small class="text-muted mt-2 font-monospace">
+    Page {{ page_obj.number }} of {{ paginator.num_pages }} | Total Articles: {{ paginator.count }}
+  </small>
+  {% endif %}
 </div>

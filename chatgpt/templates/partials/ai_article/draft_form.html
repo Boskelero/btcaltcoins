@@ -8,7 +8,7 @@
     {% endif %}
 
     <form
-      hx-post="{% url 'chatgpt:save-article' %}"
+      hx-post="{% url 'chatgpt:save_article' %}"
       hx-target="closest .card"
       hx-swap="outerHTML"
       hx-indicator="#save-indicator"

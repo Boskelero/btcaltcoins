@@ -6,19 +6,24 @@
 {% block content_wrapper %}
 
 
-<!-- Feature panel (header + stats); refresh on load & when botChanged/messagesChanged fire -->
-
-
-
-
 
 <section class="container rounded-2 p-3 my-3 home-made-shadow" style="max-width:1150px;">
-
 
     <!-- ═══════════ telegram bot feature panel ═══════════ -->
     <div id="tg-feature-panel" hx-get="{% url 'telegram:bot_feature_panel' bot.id %}"
         hx-trigger="load, botChanged from:body, messagesChanged from:body" hx-swap="innerHTML">
         <!-- loaded via HTMX -->
+    </div>
+
+    <!-- ═══════════ Message back end Respones if we manged to send message ═══════════ -->
+    <div class="container">
+        <div id="tg-message-result" class="flex-grow-1">
+            
+        </div>
+
+        <div id="tg-message-sending-spinner" class="htmx-indicator">
+            <div class="spinner-border spinner-border-sm text-success" role="status" aria-label="Loading"></div>
+        </div>
     </div>
 
     <!-- ═══════════ Bot details (view + edit together) ═══════════ -->
@@ -68,7 +73,6 @@
                 {% include 'telegram/message/create-ai-message.html' %}
             </div>
         </div>
-
     </div>
 
 

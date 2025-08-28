@@ -52,7 +52,7 @@ def dashboard(request):
         "total_bots": bots.count(),
         "bots": bots,
     }
-    return render(request, "telegram-dashboard.html", ctx)
+    return render(request, "telegram/telegram-dashboard.html", ctx)
 
 
 # ─────────────────────── Bot details (full page) ───────────────────────
@@ -313,5 +313,26 @@ def delete_message_view(request, msg_id: int):
 
 
 # ───────────────────────── Generate AI message ─────────────────────────
-def generate_ai_message(request):
-    return None
+# telegram_bot/views.py (add this near your other views)
+from django.views.decorators.http import require_POST
+from .core.gpt_engine import generate_message_text
+
+@staff_or_super_required
+@require_POST
+def generate_ai_message(request, bot_id: int):
+    bot = get_object_or_404(TelegramBot, pk=bot_id)
+    prompt = (request.POST.get("prompt") or "").strip()
+
+    ai_text = generate_message_text(prompt=prompt)
+    if not ai_text:
+        return render(request, "telegram/message/publish_result.html", {
+            "ok": False,
+            "error": "⚠️ Error generating message. Please try again later.",
+        })
+
+    # Return the send form partial with ai_text injected into the textarea
+    return render(
+        request,
+        "telegram/message/forms/create-message.html",
+        {"bot": bot, "ai_text": ai_text},
+    )
