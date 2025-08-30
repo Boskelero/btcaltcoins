@@ -38,7 +38,7 @@ def staff_or_super_required(viewfunc):
 @staff_or_super_required
 def twitter_dashboard(request):
     bot = get_object_or_404(TwitterBot, pk=1)
-        # Tiny stats for context
+    
     total_tweets  = bot.tweets.count()
     latest_tweet  = bot.tweets.order_by("-created_at").first()
 
@@ -47,7 +47,6 @@ def twitter_dashboard(request):
         .filter(app="twitter", is_active=True)
         .order_by("category", "name")
     )
-    print('Twitter_base_prompts', twitter_base_prompts)
 
     ctx = {
         "bot": bot,

@@ -61,7 +61,7 @@ def article_page(request, slug):
     article.save()
 
     altcoins = Article.objects.filter(published=True, categories__name__iexact="Altcoins").order_by('-publish_at')[:4]
-    latest_news = [a for a in Article.objects.filter(published=True).order_by('-created_at')[:4] if a.slug != slug][:3]
+    latest_news = [a for a in Article.objects.filter(published=True).order_by('-publish_at')[:4] if a.slug != slug][:3]
 
     context = {
         'article': article,
@@ -76,7 +76,7 @@ def preview_article(request, slug):
     if article.published:
         return redirect('articles:article_page', slug=slug)
 
-    latest_news = Article.objects.filter(published=True).order_by('-created_at')[:3]
+    latest_news = Article.objects.filter(published=True).order_by('-publish_at')[:3]
     context = {
         'preview': True,
         'article': article,
@@ -88,7 +88,7 @@ def preview_article(request, slug):
 def view_category(request, categoryValue):
     try:
         category = Category.objects.get(slug=categoryValue.lower())
-        all_articles = Article.objects.filter(categories=category, published=True).order_by('-created_at')
+        all_articles = Article.objects.filter(categories=category, published=True).order_by('-publish_at')
 
         if not all_articles.exists():
             return redirect('categories')
@@ -116,7 +116,7 @@ def view_category(request, categoryValue):
 
 def view_categories(request):
     categories = Category.objects.all()
-    latest_news = Article.objects.filter(published=True).order_by('-created_at')[:3]
+    latest_news = Article.objects.filter(published=True).order_by('-publish_at')[:3]
     context = {
         'categories': categories,
         'latest_news': latest_news,
@@ -185,7 +185,7 @@ def view_tag(request, tag_value):
         all_articles = (
             Article.objects
                 .filter(tags=tag, published=True)
-                .order_by("-created_at")
+                .order_by("-publish_at")
         )
         print('all_articles ', all_articles)
 
@@ -223,7 +223,7 @@ def view_tag(request, tag_value):
 
 def view_featured(request):
     try:
-        all_articles = Article.objects.filter(is_featured=True, published=True).order_by('-created_at')
+        all_articles = Article.objects.filter(is_featured=True, published=True).order_by('-publish_at')
 
         if not all_articles.exists():
             messages.warning(request, "No featured articles available.")

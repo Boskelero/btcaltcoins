@@ -1,0 +1,17 @@
+{# image_generator/templates/image_generator/preview.html #}
+{% if error %}
+  <div class="alert alert-danger py-2 mb-0">{{ error }}</div>
+{% else %}
+  <div class="row g-3">
+    <div class="col-12">
+      <img src="{{ image_url }}" alt="Generated image" class="img-fluid rounded border">
+    </div>
+    <div class="col-12 d-flex justify-content-between align-items-center">
+      <a class="btn btn-outline-success btn-sm" href="{{ image_url }}" download="{{ filename|default:'image.png' }}">Download</a>
+      <details class="ms-3">
+        <summary class="small text-muted" style="cursor:pointer;">Show prompt used</summary>
+        <pre class="small mt-2" style="white-space:pre-wrap;">{{ prompt_used }}</pre>
+      </details>
+    </div>
+  </div>
+{% endif %}

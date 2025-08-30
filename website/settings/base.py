@@ -35,6 +35,7 @@ INSTALLED_APPS = [
     'articles',
     'authors',
     'chatgpt',
+    'image_generator',
     'members',
     'prompts',
     'staff_portal',
