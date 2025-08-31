@@ -1,0 +1,79 @@
+{% load static %}
+
+<div id="sticky-top-banner-commercial" class="sticky-top-banner-commercial" style="display: none;">
+  <div class="p-2 d-flex justify-content-between align-items-center h-100">
+    <a href=""
+       rel="nofollow"
+       target="_blank"
+       style="color:#011627; font-weight: 650; font-size: 2rem; line-height: 1.35; transition: color .2s; font-style: italic;">
+       Why XRP ETF Approval Could Be Imminent?
+    </a>
+    <button id="close-sticky-top-banner-commercial" class="close-button-commercial">X</button>
+  </div>
+</div>
+
+<script>
+/*  ▸ Sticky top BANNER LOGIC (self-contained)  */
+(function () {
+  /* ─── settings ───────────────────────────────────────────── */
+  const HIDE_HOURS   = 4;                       // how long to keep hidden
+  const LS_KEY       = "StickyTopBannerDismissed"; // localStorage key
+  const COOKIE_NAME  = "hideStickyTopBanner";      // cookie fallback key
+  /* ─────────────────────────────────────────────────────────── */
+
+  const banner   = document.getElementById("sticky-top-banner-commercial");
+  const closeBtn = document.getElementById("close-sticky-top-banner-commercial");
+  if (!banner || !closeBtn) return;   // nothing to do…
+
+  /* Helper – cookie Fallback (only used if localStorage blocked) */
+  const cookie = {
+    set(name, value, hours) {
+      const d = new Date(Date.now() + hours * 60 * 60 * 1000);
+      document.cookie = `${name}=${value};expires=${d.toUTCString()};path=/`;
+    },
+    get(name) {
+      const match = document.cookie.match(new RegExp("(?:^|; )" + name + "=([^;]*)"));
+      return match ? match[1] : null;
+    }
+  };
+
+  /* Helper – read / write timestamp (prefers localStorage) */
+  function saveDismissTime() {
+    try {
+      localStorage.setItem(LS_KEY, Date.now());
+    } catch {              // e.g. Safari private mode
+      cookie.set(COOKIE_NAME, Date.now(), HIDE_HOURS);
+    }
+  }
+  function loadDismissTime() {
+    try {
+      return parseInt(localStorage.getItem(LS_KEY), 10);
+    } catch {
+      return parseInt(cookie.get(COOKIE_NAME), 10);
+    }
+  }
+
+  /* Decide whether to show banner */
+  const lastDismiss = loadDismissTime();
+  const now         = Date.now();
+  const hidePeriod  = HIDE_HOURS * 60 * 60 * 1000;
+  const timeLeft    = hidePeriod - (now - (lastDismiss || 0));
+
+  if (Number.isNaN(lastDismiss) || timeLeft <= 0) {
+    /* ▶ SHOW banner */
+    banner.style.display = "block";
+    console.log("✅ Top Sticky banner visible");
+
+    closeBtn.addEventListener("click", () => {
+      banner.style.display = "none";
+      saveDismissTime();
+      console.log("❌ Banner dismissed – will return in", HIDE_HOURS, "h");
+    });
+  } else {
+    /* ▶ KEEP HIDDEN – optional console countdown */
+    console.log(
+      `⏳ Top Sticky banner will re-appear in ~${Math.ceil(timeLeft / 60000)} min`
+    );
+  }
+})();
+</script>

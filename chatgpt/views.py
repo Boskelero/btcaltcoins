@@ -224,3 +224,9 @@ def save_article_view(request: HttpRequest) -> HttpResponse:
     html = render_to_string("partials/ai_article/result.html", success_ctx, request=request)
     # Fire an event the feature panel listens for
     return _trigger(HttpResponse(html, status=200), articlesChanged=True)
+
+
+
+
+
+

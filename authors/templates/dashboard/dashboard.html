@@ -38,15 +38,18 @@
     <!-- ═══════════ Author Feature panel ═══════════ -->
     <div class="d-flex justify-content-end  my-4">
       <div class="d-flex gap-3">
-        <div class="btn btn-outline-secondary btn-sm" style="cursor:pointer;"
+        <div class="btn btn-outline-info btn-sm" style="cursor:pointer;"
           onclick="toggleAuthorFeaturePanel('toogle-edit-author-panel')">
           Author details
         </div>
         {% if user.is_staff %}
-        <div class="btn btn-outline-secondary btn-sm" style="cursor:pointer;"
+        <div class="btn btn-outline-info btn-sm" style="cursor:pointer;"
           onclick="toggleAuthorFeaturePanel('toogle-author-create-chatgpt-article')">
           Create Article with Chatgpt
         </div>
+        <a href="{% url 'staff_portal:dashboard' %}" class="btn btn-outline-info btn-sm">
+            Staff portal
+        </a>
         {% endif %}
         <a href="{% url 'authors:create-article' %}" class="btn btn-outline-success btn-sm">Create Article</a>
       </div>

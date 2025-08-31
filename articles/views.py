@@ -34,6 +34,7 @@ def home_page(request):
     page_obj = paginator.get_page(request.GET.get("page", 1))
 
     press_releases = Article.objects.filter(published=True, categories__name__iexact="Press release").order_by('-publish_at')[:4]
+    print('press_releases', press_releases)
     altcoins = Article.objects.filter(published=True, categories__name__iexact="Altcoins").order_by('-publish_at')[:6]
 
     combined_articles = Article.objects.filter(
@@ -249,3 +250,9 @@ def view_featured(request):
     except Exception as e:
         messages.error(request, f"An error occurred: {e}")
         return redirect('home_page')
+
+
+# To make the tags to lower case slugs This gets called in Settings base.py
+def slugify_lower(s: str) -> str:
+    from django.utils.text import slugify
+    return slugify(s).lower()

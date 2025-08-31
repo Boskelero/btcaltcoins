@@ -34,6 +34,7 @@ INSTALLED_APPS = [
     'django.contrib.sitemaps',
     'articles',
     'authors',
+    'banners',
     'chatgpt',
     'image_generator',
     'members',
@@ -204,6 +205,11 @@ CKEDITOR_5_CONFIGS = {
         }
     }
 }
+
+
+
+TAGGIT_CASE_INSENSITIVE = True
+TAGGIT_SLUGIFY = "articles.settings.slugify_lower"
 
 # External service tokens (optional)
 TELEGRAM_BOT_TOKEN = env("TELEGRAM_BOT_TOKEN")

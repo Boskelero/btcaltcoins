@@ -1,30 +1,70 @@
-/* Using in Banner 300 x 250px on Sidebars */
-.footer-banner-commercial{
-    position: fixed;
-    bottom: 0;
-    width: 100%;
-    height:90px;
-    border-radius:5px 5px 0 0; /*  Border only on top both sides */
-    background-color: rgba(232, 229, 229, 0.8); /* RGBA color with 50% opacity */
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 9000;
+/* reset edge gaps */
+html, body { margin: 0; }
+
+/* banner heights (JS sets exact px on load/resize) */
+:root {
+  --top-banner-h: 85px;      /* desktop default */
+  --bottom-banner-h: 90px;   /* desktop default */
 }
 
-.close-button-commercial {
-    background: none;
-    border: none;
-    font-size: 1.5rem;
-    cursor: pointer;
-    color: #011627;
+/* push page content below the fixed top banner */
+body.has-top-banner    { padding-top: var(--top-banner-h); }
+body.has-bottom-banner { padding-bottom: var(--bottom-banner-h); }
+
+/* ⬇️ THIS keeps the navbar sticky and always just under the banner */
+body.has-top-banner .navbar.sticky-top { top: var(--top-banner-h); }
+
+/* top strip: keep it simple so it butts against the navbar with no seam */
+#top-strip { margin: 0; }
+
+/* ── STICKY TOP (full-bleed; no seams) ─────────────────────── */
+#sticky-top-banner-commercial{
+  position: fixed; top: 0; left: 0; right: 0;
+  width: 100%; z-index: 9999;
+  background: transparent; padding: 0; border: 0; border-radius: 0;
+  line-height: 0; /* remove inline gaps */
+}
+#sticky-top-banner-commercial .p-2 { position: relative; padding: 0 !important; }
+#sticky-top-banner-commercial img,
+#sticky-top-banner-commercial video{
+  display: block; width: 100%; height: 85px; object-fit: cover;
 }
 
-
-/* Using in Banner 300 x 250px on Sidebars */
-.banner-box {
-    box-shadow: 0 1px 20px 0 rgba(0, 0, 0, 0.1);
+/* ── STICKY BOTTOM (full-bleed; no seams) ─────────────────── */
+#footer-banner-commercial{
+  position: fixed; bottom: 0; left: 0; right: 0;
+  width: 100%; z-index: 9999;
+  background: transparent; padding: 0; border: 0; border-radius: 0;
+  line-height: 0;
+}
+#footer-banner-commercial .p-2 { position: relative; padding: 0 !important; }
+#footer-banner-commercial img,
+#footer-banner-commercial video{
+  display: block; width: 100%; height: 90px; object-fit: cover;
 }
 
-.object-fit-cover {
-    object-fit: cover;
+/* close button (round, bottom-right) */
+.close-button-commercial{
+  position: absolute; right: 10px; bottom: 10px;
+  width: 36px; height: 36px; border-radius: 50%;
+  border: 2px solid rgba(255,255,255,.9);
+  background: rgba(7,18,27,.78); color: #fff;
+  font-size: 18px; font-weight: 700; line-height: 1;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.35);
+  transition: background .2s, transform .08s, border-color .2s;
 }
+.close-button-commercial:hover{
+  background: rgba(7,18,27,.92); transform: scale(1.03); border-color: #fff;
+}
+
+/* mobile */
+@media (max-width: 576px){
+  :root{ --top-banner-h: 58px; --bottom-banner-h: 64px; }
+  #sticky-top-banner-commercial img,
+  #sticky-top-banner-commercial video{ height: 58px; }
+  #footer-banner-commercial img,
+  #footer-banner-commercial video{ height: 64px; }
+  .close-button-commercial{ right: 8px; bottom: 8px; width: 30px; height: 30px; font-size: 16px; }
+}
+

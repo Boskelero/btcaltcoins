@@ -133,9 +133,8 @@
                     style="max-height:500px;" loading="lazy">
             </div>
             {% else %}
-                <img class="img-fluid rounded shadow"
-                     src="{% static 'images/logo/if-no-image-this-is-base.png' %}"
-                     alt="cryptonic" style="max-height:500px;" loading="lazy">
+            <img class="img-fluid rounded shadow" src="{% static 'images/logo/if-no-image-this-is-base.png' %}"
+                alt="cryptonic" style="max-height:500px;" loading="lazy">
             {% endif %}
 
 
@@ -153,12 +152,13 @@
 
             <div>
                 {% if article.tags.all %}
-                    <div class="d-flex mt-3" style="font-style:italic; color:#E8713B; opacity:0.7;">
-                        <small class="m-1">Tags: </small>
-                        {% for tag in article.tags.all %}
-                            <small class="m-1"><a href="{% url 'articles:tag' tag_value=tag.slug %}"> #{{ tag.name }}, </a> </small>
-                        {% endfor %}
-                    </div>
+                <div class="d-flex mt-3" style="font-style:italic; color:#E8713B; opacity:0.7;">
+                    <small class="m-1">Tags: </small>
+                    {% for tag in article.tags.all %}
+                    <small class="m-1"><a href="{% url 'articles:tag' tag_value=tag.slug %}"> #{{ tag.name }}, </a>
+                    </small>
+                    {% endfor %}
+                </div>
                 {% endif %}
             </div>
 
@@ -171,13 +171,13 @@
             {% endif %}
 
             <div class="d-flex justify-content-center">
-                <hr class="w-75 border"/>
+                <hr class="w-75 border" />
             </div>
 
             <div class="my-4 d-flex justify-content-center">
                 {% include "components/email-subscribers.html" %}
             </div>
-            
+
         </div>
 
         {# ── B ▸ Sidebar column (4/12 on lg) ─────────────────────── #}
@@ -200,7 +200,8 @@
                             {{ cat.name }}{% if not forloop.last %}, {% endif %}
                             {% endfor %}
                         </div>
-                        <a href="{% url 'articles:article_page' slug=news.slug %}" class="fw-bold text-decoration-none">{{ news.title }}</a>
+                        <a href="{% url 'articles:article_page' slug=news.slug %}"
+                            class="fw-bold text-decoration-none">{{ news.title }}</a>
                     </div>
                 </div>
                 {% endfor %}
@@ -211,11 +212,15 @@
                         View more
                     </a>
                 </div>
+
+                <div class="mt-4 sticky-top" style="top:120px;">
+                    {% include "components/commercial/banner350x350.html" %}
+                    {# {% include "components/commercial/banner350x350.html" %} #}
+                </div>
+
             </div>
 
-            <div class="mt-4 sticky-top" style="top:120px;">
-                {# {% include "components/commercial/banner350x350.html" %} #}
-            </div>
+
         </div>
 
     </div> {# row #}
@@ -234,7 +239,7 @@
             {% for a in altcoins %}
             {% include "components/cards/simple-article-card-square.html" with article=a col_class="col-6 col-lg-3" %}
             {% endfor %}
-            
+
         </div>
     </div>
 

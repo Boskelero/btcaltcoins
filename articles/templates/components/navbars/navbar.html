@@ -1,96 +1,18 @@
 {% load static %}
 
-<div class="bg-black text-white">
+    {% include 'components/navbars/top-strip.html' %}
 
-  <!-- ▸ TOP STRIP ------------------------------------------------------ -->
-  <div class="d-flex justify-content-between align-items-center px-3 py-2 small">
-
-  <!-- A • links -->
-  <nav class="flex-grow-1">
-    <!-- desktop links -->
-    <div class="d-none d-lg-flex align-items-center gap-3 small">
-      <a href="{% url 'articles:about-us' %}" class="text-white text-decoration-none">About&nbsp;us</a>
-      <a href="mailto:contact@cryptonic.co" class="text-white text-decoration-none">Contact</a>
-      <a href="{% url 'articles:newsletter-page' %}" class="text-white text-decoration-none">Newsletter</a>
-      <a href="{% url 'articles:advertise' %}" class="text-warning text-decoration-none">Advertise</a>
-
-      {% if user.is_authenticated %}
-        {% if user.is_superuser %}
-          <span class="badge bg-danger">Superadmin</span>
-        {% elif user.author_profile %}
-          <span class="badge bg-primary">Author: {{ user.author_profile.name|default:user.username }}</span>
-        {% else %}
-          <span class="badge bg-secondary">Logged in: {{ user.username }}</span>
-        {% endif %}
-
-        {% if user.is_staff %}
-          <a href="/admin/" class="text-decoration-none ms-2">Go to Admin</a>
-        {% endif %}
-
-        <a href="{% url 'author:dashboard' %}" class="text-decoration-none ms-2">Dashboard</a>
-        <a href="{% url 'logout' %}?next={{ request.path }}" class="text-decoration-none ms-2">Logout</a>
-      {% else %}
-        <a href="{% url 'login' %}?next={{ request.path }}" class="text-danger text-decoration-none">
-          Login
-        </a>
-      {% endif %}
-    </div>
-
-    <!-- mobile icons -->
-    <div class="d-flex d-lg-none align-items-center gap-2">
-      <a href="#"><img src="{% static 'images/icons/x.svg'  %}" alt="X" width="20"></a>
-      <a href="#"><img src="{% static 'images/icons/tg.svg' %}" alt="TG" width="20"></a>
-      <a href="#"><img src="{% static 'images/icons/rss.svg'%}" alt="RSS" width="20"></a>
-      {% if user.is_authenticated %}
-        <a href="{% url 'author:dashboard' %}" class="text-decoration-none ms-2">Dashboard</a>
-      {% else %}
-        <a href="{% url 'login' %}?next={{ request.path }}" class="text-danger text-decoration-none ms-2">Login</a>
-      {% endif %}
-    </div>
-  </nav>
-
-  <!-- B • theme toggle -->
-  <button id="themeToggleBtn" class="btn p-0 border-0 bg-transparent" style="font-size:1.1rem;">
-    <i id="themeIcon"
-       class="bi {% if request.session.theme == 'dark' %}bi-moon-fill text-warning{% else %}bi-brightness-high text-light{% endif %}"
-       style="opacity:.8;"></i>
-  </button>
-
-  <!-- ◆ Dark Theme & Light Theme ----------------------------- -->
-  <script>
-    document.addEventListener("DOMContentLoaded", () => {
-      const btn = document.getElementById("themeToggleBtn");
-      const icon = document.getElementById("themeIcon");
-
-      btn.addEventListener("click", () => {
-        const dark = icon.classList.contains("bi-moon-fill");
-        icon.classList.toggle("bi-moon-fill", !dark);
-        icon.classList.toggle("bi-brightness-high", dark);
-        icon.classList.toggle("text-warning", !dark);
-        icon.classList.toggle("text-light", dark);
-        const mode = dark ? "light" : "dark";
-        document.documentElement.setAttribute("data-bs-theme", mode);
-        window.location.href = `/set-theme/${mode}/`;
-      });
-    });
-  </script>
-
-</div>
-
-  <!-- /top strip -->
-</div>
 
 
 <!-- ▸ MAIN NAVBAR Sticky Top ---------------------------------------------------- -->
-<nav class="navbar navbar-expand-lg navbar-dark sticky-top" 
-     style="z-index: 1055; background:#1e1e1e;">
+<nav class="navbar navbar-expand-lg navbar-dark sticky-top m-0" style="z-index: 1055; background:#1e1e1e;">
   <div class="container px-3">
 
     <!-- logo + burger -->
     <div class="my-2 py-2 d-flex align-items-center w-100" style="max-width: 550px;">
       <a href="/" class="me-auto">
         <img src="{% static 'images/logo/Cryptonic-logo-300x40.svg' %}" alt="Cryptonic" class="img-fluid"
-            style="max-height:40px;">
+          style="max-height:40px;">
       </a>
       <button class="navbar-toggler ms-auto mt-1" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar">
         <span class="navbar-toggler-icon"></span>
@@ -102,12 +24,14 @@
 
       <ul class="navbar-nav mx-auto">
         <li class="nav-item"><a class="nav-link fw-bold text-white text-uppercase"
-          href="{% url 'articles:category' categoryValue='news' %}">News</a></li>
-        <li class="nav-item"><a class="nav-link fw-bold text-white text-uppercase" href="{% url 'articles:view_featured' %}">Feature</a></li>
-        <li class="nav-item"><a class="nav-link fw-bold text-white text-uppercase" href="#">Markets</a></li>
-        <li class="nav-item"><a class="nav-link fw-bold text-white text-uppercase" href="{% url 'tokenomics-dashboard' %}">Tokenomics</a></li>
+            href="{% url 'articles:category' categoryValue='news' %}">News</a></li>
         <li class="nav-item"><a class="nav-link fw-bold text-white text-uppercase"
-          href="{% url 'articles:category' categoryValue='guide' %}">Education</a></li>
+            href="{% url 'articles:view_featured' %}">Feature</a></li>
+        <li class="nav-item"><a class="nav-link fw-bold text-white text-uppercase" href="#">Markets</a></li>
+        <li class="nav-item"><a class="nav-link fw-bold text-white text-uppercase"
+            href="{% url 'tokenomics-dashboard' %}">Tokenomics</a></li>
+        <li class="nav-item"><a class="nav-link fw-bold text-white text-uppercase"
+            href="{% url 'articles:category' categoryValue='guide' %}">Education</a></li>
         <li class="nav-item"><a class="nav-link fw-bold text-white text-uppercase" href="#">Reviews</a></li>
         <!-- <li class="nav-item"><a class="nav-link fw-bold text-white text-uppercase" href="/category/press-release">Press releases</a></li> -->
         <!-- <li class="nav-item"><a class="nav-link fw-bold text-white text-uppercase" href="#">Opinion</a></li> -->
@@ -118,8 +42,8 @@
       <div class="d-flex align-items-center gap-3">
 
         <!-- A • desktop search bar (hidden first) -->
-        <form id="desktopSearch" action="{% url 'articles:search_articles' %}" method="get" class="search-bar d-none mb-2"
-          style="width:400px;">
+        <form id="desktopSearch" action="{% url 'articles:search_articles' %}" method="get"
+          class="search-bar d-none mb-2" style="width:400px;">
 
           <input type="text" name="query"
             class="form-control bg-dark border-0 text-light rounded-start px-3 flex-grow-1"
@@ -143,7 +67,8 @@
 
         <!-- C • mobile search bar -->
         <div class="d-block d-lg-none w-100 px-2">
-          <form action="{% url 'articles:search_articles' %}" method="get" class="search-bar d-flex d-lg-none mt-2 w-100">
+          <form action="{% url 'articles:search_articles' %}" method="get"
+            class="search-bar d-flex d-lg-none mt-2 w-100">
             <input type="text" name="query"
               class="form-control bg-dark border-0 text-light rounded-start px-3 flex-grow-1"
               placeholder="Search articles…" style="height:45px;">
@@ -157,10 +82,11 @@
     </div><!-- /collapse -->
   </div>
 </nav>
-
+  
 
 <!-- ◆ STYLE ------------------------------------------------------------- -->
 <style>
+
   .search-bar {
     max-width: 550px;
     background: #1e1e1e;
@@ -210,4 +136,3 @@
     });
   });
 </script>
-

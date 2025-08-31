@@ -1,0 +1,28 @@
+<div class="my-5">
+    <div class="d-flex gap-3">
+        <a href="{% url 'staff_portal:users' %}" class="btn btn-outline-info btn-sm">view users</a>
+
+        <a href="{% url 'staff_portal:authors' %}" class="btn btn-outline-info btn-sm">view authors</a>
+
+        <div class="btn btn-outline-info btn-sm" style="cursor:pointer;"
+            onclick="toggleStaffFeaturePanel('toogle-staff-create-chatgpt-article')">
+            Create Article with Chatgpt
+        </div>
+
+        <a href="{% url 'twitter:dashboard' %}" class="btn btn-outline-info btn-sm">
+            Twitter
+        </a>
+        <a href="{% url 'telegram:dashboard' %}" class="btn btn-outline-info btn-sm">
+            Telegram
+        </a>
+
+        <a href="{% url 'chatgpt:dashboard' %}" class="btn btn-outline-info btn-sm">
+            ChatGPT
+        </a>
+        <a href="{% url 'image_generator:dashboard' %}" class="btn btn-outline-info btn-sm">
+            Image Generator
+        </a>
+
+        <a href="{% url 'authors:create-article' %}" class="btn btn-outline-success btn-sm">Create Article ➕</a>
+    </div>
+</div>

@@ -25,13 +25,13 @@ urlpatterns = [
     
     # Authors: public pages + private dashboard
     path('authors/', include(('authors.urls', 'author'), namespace='author')),
-
+    path("b/", include("banners.urls", namespace="banners")),
     # Other apps
     path('ckeditor5/', include('django_ckeditor_5.urls')),
     path('tokenomics/', include('tokenomics.urls')),
     path('api/', include('api.urls')),
     path('', include(('articles.urls', 'articles'), namespace='articles')),
-
+    
     path('sitemap.xml', sitemap, {'sitemaps': sitemaps},
          name='django.contrib.sitemaps.views.sitemap'),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
