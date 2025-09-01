@@ -1,70 +1,129 @@
-/* reset edge gaps */
+/* ===== reset ===== */
 html, body { margin: 0; }
 
-/* banner heights (JS sets exact px on load/resize) */
-:root {
-  --top-banner-h: 85px;      /* desktop default */
-  --bottom-banner-h: 90px;   /* desktop default */
+/* Default fallbacks (will be overwritten by JS after media loads) */
+:root{
+  --top-banner-h: 82px;
+  --bottom-banner-h: 82px;
+  --top-banner-h-mobile: 50px;
+  --bottom-banner-h-mobile: 50px;
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-/* push page content below the fixed top banner */
-body.has-top-banner    { padding-top: var(--top-banner-h); }
-body.has-bottom-banner { padding-bottom: var(--bottom-banner-h); }
+/* Push content away from fixed banners */
+body.has-top-banner    { padding-top: calc(var(--top-banner-h) + var(--safe-top)); }
+body.has-bottom-banner { padding-bottom: calc(var(--bottom-banner-h) + var(--safe-bottom)); }
 
-/* ⬇️ THIS keeps the navbar sticky and always just under the banner */
-body.has-top-banner .navbar.sticky-top { top: var(--top-banner-h); }
+/* Keep navbar snug under the measured top height */
+body.has-top-banner .navbar.sticky-top { top: calc(var(--top-banner-h) + var(--safe-top)); }
 
-/* top strip: keep it simple so it butts against the navbar with no seam */
-#top-strip { margin: 0; }
-
-/* ── STICKY TOP (full-bleed; no seams) ─────────────────────── */
-#sticky-top-banner-commercial{
-  position: fixed; top: 0; left: 0; right: 0;
-  width: 100%; z-index: 9999;
-  background: transparent; padding: 0; border: 0; border-radius: 0;
-  line-height: 0; /* remove inline gaps */
+/* ── Sticky shells (height comes from CSS vars, updated by JS) ── */
+.sticky-top-shell{
+  position: fixed; top: var(--safe-top); left: 0; right: 0;
+  width: 100%; height: var(--top-banner-h);
+  z-index: 9999; background: transparent; line-height: 0;
 }
-#sticky-top-banner-commercial .p-2 { position: relative; padding: 0 !important; }
-#sticky-top-banner-commercial img,
-#sticky-top-banner-commercial video{
-  display: block; width: 100%; height: 85px; object-fit: cover;
+.sticky-bottom-shell{
+  position: fixed; bottom: var(--safe-bottom); left: 0; right: 0;
+  width: 100%; height: var(--bottom-banner-h);
+  z-index: 9999; background: transparent; line-height: 0;
 }
+.sticky-top-shell .p-0, .sticky-bottom-shell .p-0 { position: relative; padding: 0 !important; }
 
-/* ── STICKY BOTTOM (full-bleed; no seams) ─────────────────── */
-#footer-banner-commercial{
-  position: fixed; bottom: 0; left: 0; right: 0;
-  width: 100%; z-index: 9999;
-  background: transparent; padding: 0; border: 0; border-radius: 0;
-  line-height: 0;
-}
-#footer-banner-commercial .p-2 { position: relative; padding: 0 !important; }
-#footer-banner-commercial img,
-#footer-banner-commercial video{
-  display: block; width: 100%; height: 90px; object-fit: cover;
+/* === Bootstrap-like fluid media ===
+   width:100%; height:auto => no cropping; scales with viewport */
+.banner-fluid-holder { width:100%; }
+.banner-fluid-el {
+  display:block;
+  width:100%;
+  height:auto;
 }
 
-/* close button (round, bottom-right) */
+/* Close button */
 .close-button-commercial{
-  position: absolute; right: 10px; bottom: 10px;
-  width: 36px; height: 36px; border-radius: 50%;
-  border: 2px solid rgba(255,255,255,.9);
-  background: rgba(7,18,27,.78); color: #fff;
-  font-size: 18px; font-weight: 700; line-height: 1;
-  display: flex; align-items: center; justify-content: center;
-  cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.35);
-  transition: background .2s, transform .08s, border-color .2s;
+  position:absolute; right:10px; bottom:10px;
+  width:36px; height:36px; border-radius:50%;
+  border:2px solid rgba(255,255,255,.9);
+  background:rgba(7,18,27,.78); color:#fff;
+  font-size:18px; font-weight:700; line-height:1;
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,.35);
+  transition:background .2s, transform .08s, border-color .2s;
 }
 .close-button-commercial:hover{
-  background: rgba(7,18,27,.92); transform: scale(1.03); border-color: #fff;
+  background:rgba(7,18,27,.92); transform:scale(1.03); border-color:#fff;
 }
 
-/* mobile */
+/* Mobile: use mobile vars (JS also writes exact measured height) */
 @media (max-width: 576px){
-  :root{ --top-banner-h: 58px; --bottom-banner-h: 64px; }
-  #sticky-top-banner-commercial img,
-  #sticky-top-banner-commercial video{ height: 58px; }
-  #footer-banner-commercial img,
-  #footer-banner-commercial video{ height: 64px; }
-  .close-button-commercial{ right: 8px; bottom: 8px; width: 30px; height: 30px; font-size: 16px; }
+  body.has-top-banner    { padding-top: calc(var(--top-banner-h-mobile) + var(--safe-top)); }
+  body.has-bottom-banner { padding-bottom: calc(var(--bottom-banner-h-mobile) + var(--safe-bottom)); }
+  body.has-top-banner .navbar.sticky-top { top: calc(var(--top-banner-h-mobile) + var(--safe-top)); }
+
+  .sticky-top-shell    { height: var(--top-banner-h-mobile); }
+  .sticky-bottom-shell { height: var(--bottom-banner-h-mobile); }
+
+  .close-button-commercial{ right:8px; bottom:8px; width:30px; height:30px; font-size:16px; }
 }
 
+/* Feature & sidebar helpers (unchanged) */
+.banner-feature img, .banner-feature video{
+  display:block; max-width:728px; max-height:90px; width:100%; height:auto; margin:0 auto; object-fit:contain;
+}
+.banner-sidebar img, .banner-sidebar video{
+  display:block; width:300px; height:250px; object-fit:cover; margin:0 auto;
+}
+/* Kill 0.5px rounding seams between banner and navbar */
+body.has-top-banner .navbar.sticky-top {
+  /* Pull the navbar up by 1px to overlap the banner bottom */
+  margin-top: -1px;
+}
+
+/* Optional: paint a 1px strip the same color as the navbar under the banner */
+.sticky-top-shell::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: -1px;
+  height: 1px;
+  background: #1e1e1e; /* match your navbar bg */
+  pointer-events: none;
+}
+
+/* Make sure the banner container itself can be perfectly measured */
+.banner-fluid-holder { width: 100%; }
+
+/* BS-like fluid media (no cropping) */
+.banner-fluid-el {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Clickable overlay that covers the entire banner area */
+.banner-click-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.banner-click-overlay {
+  position: absolute;
+  inset: 0;                 
+  display: block;
+  z-index: 3;              
+}
+
+/* Make sure the close button is above the overlay */
+.close-button-commercial {
+  z-index: 4;
+}
+
+/* Fluid media (Bootstrap-like) */
+.banner-fluid-holder { width: 100%; }
+.banner-fluid-el {
+  display: block;
+  width: 100%;
+  height: auto;             
+}

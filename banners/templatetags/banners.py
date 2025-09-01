@@ -1,52 +1,74 @@
-# banners/templatetags/banners.py
 from django import template
 from django.urls import reverse
 from django.utils.safestring import mark_safe
-from django.db.models import F  # <-- add this import
-
+from django.db.models import F
 from banners.services import get_banner
 from banners.models import Banner as B
 
 register = template.Library()
 
 @register.simple_tag(takes_context=True)
-def render_banner(context, position, sticky=False, dom_id="", hide_hours=4):
+def render_banner(
+    context,
+    position,
+    sticky=False,
+    dom_id="",
+    hide_hours=4,
+    height=None,
+    mobile_height=None,
+):
+    """
+    height: desktop fallback height in px (e.g. 85)
+    mobile_height: mobile fallback height in px (e.g. 50)
+
+    We still measure the real height once media loads, so these are just
+    safe defaults to avoid any initial flash/gap.
+    """
     b = get_banner(position)
     if not b:
         return ""
 
-    # impressions
+    # bump impressions
     type(b).objects.filter(pk=b.pk).update(
         impressions=F("impressions") + 1,
         impressions_today=F("impressions_today") + 1,
     )
 
-    html = ""
-
-    if b.creative_type == B.CreativeType.IMAGE:
-        link_start = link_end = ""
-        if b.link_url:
-            click_url = reverse("banners:click", args=[b.id])
-            link_start = f'<a href="{click_url}" rel="nofollow sponsored noopener" target="_blank">'
-            link_end = "</a>"
-
-        # Use <picture> to swap mobile/desktop
-        img_src = b.image_desktop.url if b.image_desktop else (b.image_mobile.url if b.image_mobile else "")
-        picture = []
-        if b.image_mobile:
-            picture.append(f'<source media="(max-width: 576px)" srcset="{b.image_mobile.url}">')
-        picture.append(
-            f'<img src="{img_src}" alt="{b.image_alt or b.name}" loading="lazy" style="max-width:100%;height:auto;">'
+    # ----- Build media (image/html/video) -----
+    # We always place the creative inside a "banner-click-wrap" (position:relative),
+    # and if link_url is present we add a full-cover absolute <a> overlay.
+    overlay_start = overlay_end = ""
+    if b.link_url:
+        click_url = reverse("banners:click", args=[b.id])
+        overlay_start = (
+            f'<a class="banner-click-overlay" href="{click_url}" '
+            f'rel="nofollow sponsored noopener" target="_blank" aria-label="{b.name}"></a>'
         )
 
-        html = f'{link_start}<picture>{"".join(picture)}</picture>{link_end}'
+    media_html = ""
+
+    if b.creative_type == B.CreativeType.IMAGE:
+        src = (
+            b.image_desktop.url
+            if b.image_desktop
+            else (b.image_mobile.url if b.image_mobile else "")
+        )
+        bits = []
+        if b.image_mobile:
+            bits.append(
+                f'<source media="(max-width: 576px)" srcset="{b.image_mobile.url}">'
+            )
+        bits.append(
+            # fluid like Bootstrap: width:100%; height:auto; JS measures height
+            f'<img src="{src}" alt="{b.image_alt or b.name}" class="banner-fluid-el" loading="lazy">'
+        )
+        media_html = f'<picture class="banner-fluid-holder">{"".join(bits)}</picture>'
 
     elif b.creative_type == B.CreativeType.HTML:
-        # Render both variants, rely on bootstrap display utilities
         desk = b.html_desktop or ""
         mob  = b.html_mobile or desk
-        html = (
-            '<div class="ad-html">'
+        media_html = (
+            '<div class="banner-fluid-holder">'
             f'  <div class="d-none d-sm-block">{desk}</div>'
             f'  <div class="d-block d-sm-none">{mob}</div>'
             '</div>'
@@ -61,11 +83,10 @@ def render_banner(context, position, sticky=False, dom_id="", hide_hours=4):
         attrs_str = " ".join(attrs)
         poster = f' poster="{b.video_poster.url}"' if b.video_poster else ""
 
-        # Two responsive <video> tags (desktop + mobile)
         video_desk = ""
         if b.video_desktop:
             video_desk = (
-                f'<video class="d-none d-sm-block" {attrs_str}{poster} style="max-width:100%;height:auto;">'
+                f'<video class="d-none d-sm-block banner-fluid-el" {attrs_str}{poster}>'
                 f'  <source src="{b.video_desktop.url}" type="video/mp4">'
                 '</video>'
             )
@@ -73,101 +94,100 @@ def render_banner(context, position, sticky=False, dom_id="", hide_hours=4):
         if b.video_mobile or b.video_desktop:
             src = b.video_mobile.url if b.video_mobile else b.video_desktop.url
             video_mob = (
-                f'<video class="d-block d-sm-none" {attrs_str}{poster} style="max-width:100%;height:auto;">'
+                f'<video class="d-block d-sm-none banner-fluid-el" {attrs_str}{poster}>'
                 f'  <source src="{src}" type="video/mp4">'
                 '</video>'
             )
+        media_html = f'<div class="banner-fluid-holder">{video_desk}{video_mob}</div>'
 
-        core = video_desk + video_mob
-        if b.link_url:
-            click_url = reverse("banners:click", args=[b.id])
-            # overlay link for reliable click-through
-            html = (
-                '<div style="position:relative;display:inline-block;width:100%;">'
-                f'{core}'
-                f'<a href="{click_url}" rel="nofollow sponsored noopener" target="_blank" '
-                'style="position:absolute;inset:0;display:block;"></a>'
-                '</div>'
-            )
-        else:
-            html = core
+    # Wrap creative in a relative container and inject clickable overlay if any
+    html = f'<div class="banner-click-wrap">{media_html}{overlay_start}</div>'
 
     if not sticky:
         return mark_safe(html)
 
-    # Sticky wrapper with your dismissal logic (localStorage + cookie fallback)
+    # ---------- sticky wrapper + measurement ----------
     element_id = dom_id or f"{position}-banner"
-    ls_key = f"{position}Dismissed"
-    cookie_name = f"hide_{position}"
-    body_class = "has-top-banner" if position == "sticky_top" else ("has-bottom-banner" if position == "sticky_bottom" else "")
-    var_name   = "--top-banner-h" if position == "sticky_top" else ("--bottom-banner-h" if position == "sticky_bottom" else "")
+    shell_class = "sticky-top-shell" if position == "sticky_top" else "sticky-bottom-shell"
+    body_class = "has-top-banner" if position == "sticky_top" else "has-bottom-banner"
+    var_name = "--top-banner-h" if position == "sticky_top" else "--bottom-banner-h"
+    var_name_m = "--top-banner-h-mobile" if position == "sticky_top" else "--bottom-banner-h-mobile"
+
+    # per-banner fallback heights (CSS vars)
+    inline_vars = []
+    if height is not None:
+        inline_vars.append(f"{var_name}:{int(height)}px")
+    if mobile_height is not None:
+        inline_vars.append(f"{var_name_m}:{int(mobile_height)}px")
+    style_attr = (
+        f' style="display:none;{";".join(inline_vars)}"'
+        if inline_vars
+        else ' style="display:none;"'
+    )
 
     wrapper = f"""
-    <div id="{element_id}" class="sticky-banner" style="display:none;">
-    <div class="p-2 d-flex justify-content-between align-items-center h-100">
-        <div class="flex-grow-1">{html}</div>
+    <div id="{element_id}" class="sticky-banner {shell_class}"{style_attr}>
+      <div class="p-0 d-flex justify-content-between align-items-center h-100">
+        <div class="flex-grow-1 h-100">{html}</div>
         <button id="{element_id}-close" class="close-button-commercial" type="button" aria-label="Close banner">X</button>
-    </div>
+      </div>
     </div>
 
     <script>(function(){{
-    var H = {{ h:{int(hide_hours)}, k:"{ls_key}", c:"{cookie_name}" }},
-        el = document.getElementById("{element_id}"),
-        btn = document.getElementById("{element_id}-close"),
-        bodyClass = "{body_class}",
-        varName = "{var_name}";
+      var H={{h:{int(hide_hours)}, k:"{position}Dismissed", c:"hide_{position}"}},
+          el=document.getElementById("{element_id}"),
+          btn=document.getElementById("{element_id}-close"),
+          varName="{var_name}",
+          varNameM="{var_name_m}";
 
-    if(!el || !btn) return;
+      if(!el||!btn) return;
 
-    function setC(n,v,h){{ var d=new Date(Date.now()+h*3600000); document.cookie=n+"="+v+";expires="+d.toUTCString()+";path=/"; }}
-    function getC(n){{ var m=document.cookie.match(new RegExp("(?:^|; )"+n+"=([^;]*)")); return m?m[1]:null; }}
+      function setC(n,v,h){{var d=new Date(Date.now()+h*3600000);document.cookie=n+"="+v+";expires="+d.toUTCString()+";path=/";}}
+      function getC(n){{var m=document.cookie.match(new RegExp("(?:^|; )"+n+"=([^;]*)"));return m?m[1]:null;}}
+      function save(){{try{{localStorage.setItem(H.k, Date.now());}}catch(e){{setC(H.c, Date.now(), H.h);}}}}
+      function load(){{try{{return parseInt(localStorage.getItem(H.k),10);}}catch(e){{return parseInt(getC(H.c),10);}}}}
 
-    function save(){{ try{{ localStorage.setItem(H.k, Date.now()); }}catch(e){{ setC(H.c, Date.now(), H.h); }} }}
-    function load(){{ try{{ return parseInt(localStorage.getItem(H.k),10); }}catch(e){{ return parseInt(getC(H.c),10); }} }}
+      function measure(){{
+        var inner = el.querySelector('.banner-fluid-holder');
+        var h = inner ? Math.round(inner.getBoundingClientRect().height) : Math.round(el.offsetHeight);
+        el.style.height = h + "px";                               // lock shell
+        document.documentElement.style.setProperty(varName, h + "px");   // sync padding / navbar offset
+        if (window.matchMedia("(max-width: 576px)").matches) {{
+          document.documentElement.style.setProperty(varNameM, h + "px");
+        }}
+      }}
 
-    function applyHeight(){{
-        if(varName) document.documentElement.style.setProperty(varName, el.offsetHeight + "px");
-    }}
-    function show(){{
-        el.style.display="block";
-        applyHeight();
-        if(bodyClass) document.body.classList.add(bodyClass);
-        window.addEventListener("resize", applyHeight, {{ passive: true }});
-    }}
-    function hide(){{
-        el.style.display="none";
-        if(varName) document.documentElement.style.removeProperty(varName);
-        if(bodyClass) document.body.classList.remove(bodyClass);
-        window.removeEventListener("resize", applyHeight);
-    }}
+      var raf;
+      function onResize(){{ cancelAnimationFrame(raf); raf = requestAnimationFrame(measure); }}
 
-    // Time calculation
-    function fmt(ms){{
-        var s = Math.floor(ms/1000);
-        var h = Math.floor(s/3600); s -= h*3600;
-        var m = Math.floor(s/60);   s -= m*60;
-        if (h) return h + "h " + m + "m";
-        if (m) return m + "m " + s + "s";
-        return s + "s";
-    }}
-
-    var last = load(), now = Date.now();
-    var hidePeriod = H.h * 3600000;
-    var left = hidePeriod - (now - (last || 0));
-
-    if (isNaN(last) || left <= 0) {{
-        show();
-        btn.addEventListener("click", function(){{
-        hide();
-        save();
-        console.log("❌ Banner dismissed – will return in", H.h, "hours");
+      function bindLoads(){{
+        var media = el.querySelectorAll(".banner-fluid-el");
+        media.forEach(function(m){{
+          if (m.tagName === "IMG") {{
+            m.addEventListener("load", measure);
+          }} else {{
+            m.addEventListener("loadeddata", measure);
+            m.addEventListener("loadedmetadata", measure);
+          }}
         }});
-    }} else {{
-        console.log("⏳ Banner will reappear in ~" + fmt(left));
-    }}
+      }}
+
+      function show(){{
+        el.style.display="block";
+        document.body.classList.add("{body_class}");
+        bindLoads();
+        measure();
+        window.addEventListener("resize", onResize, {{passive:true}});
+      }}
+
+      function hide(){{
+        el.style.display="none";
+        document.body.classList.remove("{body_class}");
+        window.removeEventListener("resize", onResize);
+      }}
+
+      var last=load(), now=Date.now(), left=H.h*3600000-(now-(last||0));
+      if(isNaN(last)||left<=0){{ show(); btn.addEventListener("click", function(){{ hide(); save(); }}); }}
     }})();</script>
     """
-
     return mark_safe(wrapper)
-
-

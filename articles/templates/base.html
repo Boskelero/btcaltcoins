@@ -99,9 +99,15 @@
 
 
   <body class="d-flex flex-column min-vh-100">
-  {% load banners %}
-  {% render_banner "sticky_top" sticky=True dom_id="sticky-top-banner-commercial" %}
-  {% render_banner "sticky_bottom" sticky=True dom_id="footer-banner-commercial" %}
+{% load banners %}
+
+
+{# Top: desktop 82px, mobile 50px #}
+{% render_banner "sticky_top"  sticky=True dom_id="sticky-top-banner-commercial" height=82 mobile_height=50 %}
+{# Bottom: desktop 82px, mobile 50px #}
+{% render_banner "sticky_bottom" sticky=True dom_id="footer-banner-commercial"   height=82 mobile_height=50 %}
+
+
 
 
     {% comment %}
@@ -113,15 +119,22 @@
 
     {% include 'components/navbars/navbar.html' %}
 
-    
+
+
+
+
+
+    <div class="my-5 banner-feature">
+      {% render_banner "feature" %}
+    </div>
 
 
 
     {% comment %}
-    <!-- 🔽 Sticky banner sits under the sticky navbar -->
       {% include 'components/commercial/banner1200x100.html' %}
     {% endcomment %}
-      {% include 'components/commercial/banner1200x100.html' %}
+
+
 
     <main class="flex-grow-1">
       {% block content_wrapper %}
@@ -139,16 +152,6 @@
 
 
     
-{% load banners %}
-
-{# 1200x100 feature banner #}
-<div class="my-4">{% render_banner "feature" %}</div>
-
-{# Sidebar box (e.g., 300x250 or 350x350) #}
-<aside class="my-4">{% render_banner "sidebar" %}</aside>
-
-
-
 
 
     {% if DEBUG %}
