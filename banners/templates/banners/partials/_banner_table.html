@@ -1,0 +1,129 @@
+{% load static %}
+{% now "U" as now_ts %}
+
+<div id="banners-box">
+  <form id="banners-search-form"
+        class="row g-2 mb-3 align-items-stretch"
+        hx-get="{% url 'banners:banner_list' %}"
+        hx-target="#banners-box"
+        hx-swap="outerHTML"
+        hx-push-url="{{ push_url|default:'false' }}"
+        hx-trigger="change, keyup changed delay:250ms from:#q">
+
+    <div class="col-lg-6">
+      <div class="input-group">
+        <input id="q" class="form-control" type="search" name="q"
+               placeholder="Search name, position or type…"
+               value="{{ current_q }}" autocomplete="off">
+        <button class="btn btn-outline-secondary" type="button"
+                hx-get="{% url 'banners:banner_list' %}"
+                hx-target="#banners-box"
+                hx-swap="outerHTML"
+                hx-push-url="{{ push_url|default:'false' }}"
+                hx-include="#banners-search-form"
+                hx-vals='{"q": ""}'>×</button>
+      </div>
+    </div>
+
+    <div class="col-lg-3">
+      <select class="form-select" name="sort" title="Sort">
+        <option value="active_first" {% if current_sort == 'active_first' %}selected{% endif %}>Active first (default)</option>
+        <option value="newest" {% if current_sort == 'newest' %}selected{% endif %}>Newest first</option>
+        <option value="oldest" {% if current_sort == 'oldest' %}selected{% endif %}>Oldest first</option>
+        <option value="clicks" {% if current_sort == 'clicks' %}selected{% endif %}>Most clicks</option>
+        <option value="impressions" {% if current_sort == 'impressions' %}selected{% endif %}>Most impressions (today)</option>
+      </select>
+    </div>
+
+    <div class="col-lg-3">
+      <select class="form-select" name="status" title="Status">
+        <option value="" {% if not current_status %}selected{% endif %}>All statuses</option>
+        <option value="active" {% if current_status == 'active' %}selected{% endif %}>Active</option>
+        <option value="inactive" {% if current_status == 'inactive' %}selected{% endif %}>Inactive</option>
+      </select>
+    </div>
+  </form>
+
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead class="table-dark">
+        <tr>
+          <th style="min-width:320px;">Name</th>
+          <th>Position</th>
+          <th>Type</th>
+          <th>Status</th>
+          <th>Starts</th>
+          <th>Ends</th>
+          <th>Impr. Today</th>
+          <th>Clicks</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for b in banners %}
+        <tr>
+          <td class="text-break">{{ b.name }}</td>
+          <td class="text-muted">{{ b.get_position_display }}</td>
+          <td class="text-muted">{{ b.get_creative_type_display }}</td>
+          <td>
+            {% if b.active %}
+              <span class="badge bg-success">Active</span>
+            {% else %}
+              <span class="badge bg-secondary">Inactive</span>
+            {% endif %}
+          </td>
+          <td class="text-muted">{% if b.starts_at %}{{ b.starts_at|date:"M d, Y H:i" }}{% else %}—{% endif %}</td>
+          <td class="text-muted">{% if b.ends_at %}{{ b.ends_at|date:"M d, Y H:i" }}{% else %}—{% endif %}</td>
+          <td class="text-muted">{{ b.impressions_today|default:"0" }}</td>
+          <td class="text-muted">{{ b.clicks|default:"0" }}</td>
+          <td class="text-end">
+            <div class="btn-group btn-group-sm gap-2">
+              {% if b.link_url %}
+                <a class="btn btn-outline-secondary" target="_blank" rel="noopener" href="{{ b.link_url }}">Link</a>
+              {% else %}
+                <button class="btn btn-outline-secondary" disabled>No Link</button>
+              {% endif %}
+              {% if b.creative_type == 'image' and b.image_desktop %}
+                <a class="btn btn-outline-secondary" target="_blank" rel="noopener" href="{{ b.image_desktop.url }}">Asset</a>
+              {% elif b.creative_type == 'video' and b.video_desktop %}
+                <a class="btn btn-outline-secondary" target="_blank" rel="noopener" href="{{ b.video_desktop.url }}">Asset</a>
+              {% elif b.creative_type == 'html' and b.html_desktop %}
+                <button class="btn btn-outline-secondary" disabled>HTML</button>
+              {% endif %}
+              <a class="btn btn-outline-primary" href="{% url 'admin:banners_banner_change' b.pk %}">Edit</a>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="9" class="text-muted">No banners found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if page_obj.paginator.num_pages > 1 %}
+  <nav class="mt-3 d-flex justify-content-between align-items-center font-monospace">
+    <div>
+      {% if page_obj.has_previous %}
+      <button type="button" class="btn btn-sm btn-outline-warning"
+              hx-get="{% url 'banners:banner_list' %}?q={{ current_q|urlencode }}&sort={{ current_sort }}&status={{ current_status }}&page={{ page_obj.previous_page_number }}"
+              hx-target="#banners-box" hx-swap="outerHTML" hx-push-url="{{ push_url|default:'false' }}">
+        Previous
+      </button>
+      {% endif %}
+    </div>
+    <div class="small text-muted">
+      Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }} | Total: {{ page_obj.paginator.count }}
+    </div>
+    <div>
+      {% if page_obj.has_next %}
+      <button type="button" class="btn btn-sm btn-outline-secondary"
+              hx-get="{% url 'banners:banner_list' %}?q={{ current_q|urlencode }}&sort={{ current_sort }}&status={{ current_status }}&page={{ page_obj.next_page_number }}"
+              hx-target="#banners-box" hx-swap="outerHTML" hx-push-url="{{ push_url|default:'false' }}">
+        Next
+      </button>
+      {% endif %}
+    </div>
+  </nav>
+  {% endif %}
+</div>

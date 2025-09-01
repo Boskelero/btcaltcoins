@@ -112,7 +112,7 @@
 
     {% comment %}
     {% include "coming_soon_block.html" %}
-    {% include 'components/commercial/top-sticky-banner.html' %}
+    {% include 'banners/top-sticky-banner.html' %}
 
     {% endcomment %}
 
@@ -131,7 +131,7 @@
 
 
     {% comment %}
-      {% include 'components/commercial/banner1200x100.html' %}
+      {% include 'banners/leaderboard-728x92.html' %}
     {% endcomment %}
 
 
@@ -142,9 +142,9 @@
 		  {% endblock %}
     </main>
 
+    {% include 'banners/sticky-bottom-banner.html' %}
 
       {% comment %}
-    {% include 'components/commercial/footer-banner.html' %}
         {% endcomment %}
     {% include 'components/sections/footer.html' %}
     {% include 'components/cookieContainer.html' %}

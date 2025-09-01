@@ -80,7 +80,7 @@
                     <a href="{% url 'chatgpt:dashboard' %}" class="text-white text-decoration-none ms-2">Chatgpt</a>
                     <a href="{% url 'prompts:dashboard' %}" class="text-white text-decoration-none ms-2">Prompts</a>
                     <a href="{% url 'image_generator:dashboard' %}" class="text-white text-decoration-none ms-2">Image Generator</a>
-                    <a href="/admin/banners/banner/" class="text-white text-decoration-none ms-2">Banners</a>
+                    <a href="{% url 'banners:dashboard' %}" class="text-white text-decoration-none ms-2">Banners</a>
                 {% endif %}
                 <a href="{% url 'author:dashboard' %}" class="text-white text-decoration-none ms-2">Author</a>
               {% else %}

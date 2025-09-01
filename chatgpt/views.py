@@ -19,6 +19,7 @@ from chatgpt.core.article_generator import generate_article
 from chatgpt.forms import ArticleDraftForm
 from prompts.models import PromptTemplate
 import json
+from django.contrib.admin.views.decorators import staff_member_required
 
 HTMX_HEADER = "HX-Request"
 
@@ -45,7 +46,7 @@ def _ensure_aware(dt: Optional[datetime]) -> Optional[datetime]:
     return timezone.make_aware(dt, timezone.get_current_timezone()) if timezone.is_naive(dt) else dt
 
 
-# ── Feature panel (HTMX fragment) ────────────────────────────────────────────
+# ───────── Feature panel (HTMX fragment) ─────────
 @login_required
 def chatgpt_feature_panel(request: HttpRequest) -> HttpResponse:
     total = Article.objects.count()
@@ -61,8 +62,7 @@ def chatgpt_feature_panel(request: HttpRequest) -> HttpResponse:
     }
     return render(request, "chatgpt/feature-panel.html", ctx)
 
-
-# ── Dashboard (shell) ────────────────────────────────────────────────────────
+# ───────── Dashboard (shell)  ─────────
 @login_required
 def chatgpt_dashboard(request: HttpRequest) -> HttpResponse:
     chatgpt_prompts = (
@@ -79,8 +79,7 @@ def chatgpt_dashboard(request: HttpRequest) -> HttpResponse:
         },
     )
 
-
-# ── Paginated Article list (HTMX partial) ────────────────────────────────────
+# ───────── Paginated Article list (HTMX partial) ─────────
 @login_required
 def paginated_article_list(request: HttpRequest) -> HttpResponse:
     """
@@ -142,8 +141,7 @@ def paginated_article_list(request: HttpRequest) -> HttpResponse:
     html = render_to_string("partials/ai_article/article_card.html", ctx, request=request)
     return HttpResponse(html)
 
-
-# ── Generate draft (no DB write) ─────────────────────────────────────────────
+# ─────────  Generate draft (no DB write) ─────────
 @login_required
 @require_POST
 def generate_article_view(request: HttpRequest) -> HttpResponse:
@@ -176,7 +174,7 @@ def generate_article_view(request: HttpRequest) -> HttpResponse:
     return HttpResponse(html)
 
 
-# ── Save article (triggers list + feature refresh) ───────────────────────────
+# ───────── Save article (triggers list + feature refresh) ─────────
 @login_required
 @require_POST
 def save_article_view(request: HttpRequest) -> HttpResponse:

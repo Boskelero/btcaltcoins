@@ -6,7 +6,7 @@
 {% block content_wrapper %}
 <form style="display:none;">{% csrf_token %}</form>
 
-<section class="container rounded-2 p-3 my-5 home-made-shadow" style="max-width:1150px;">
+<section class="container rounded-2 p-3 my-3 home-made-shadow" style="max-width:1150px;">
 
 
   <!-- ═══════════ Prompt feature panel ═══════════ -->
@@ -31,72 +31,72 @@
     </div>
   </div>
 
+  <!-- ═══════════ Prompt list paginator ═══════════ -->
+  <div class="my-5">
+    <!-- Flash (OOB updates land here) -->
+    <div id="prompt-flash"></div>
+    <!-- Search / filter bar -->
+    <form id="prompt-search-form" class="row g-2 align-items-stretch mb-3">
 
-  <!-- Flash (OOB updates land here) -->
-  <div id="prompt-flash"></div>
+      <!-- q + clear (unchanged) -->
+      <div class="col-12 col-md-6">
+        <div class="input-group">
+          <input id="prompt-q" class="form-control" type="search" name="q"
+                placeholder="Search by name, text, or preamble…"
+                hx-get="{% url 'prompts:paginated_prompt_list' %}"
+                hx-trigger="keyup changed delay:250ms"
+                hx-target="#prompt-list-container"
+                hx-swap="innerHTML"
+                hx-include="#prompt-search-form">
+          <button class="btn btn-outline-secondary" type="button" title="Clear"
+                  hx-get="{% url 'prompts:paginated_prompt_list' %}"
+                  hx-target="#prompt-list-container"
+                  hx-swap="innerHTML"
+                  hx-include="#prompt-search-form"
+                  hx-vals='{"q": ""}'>×</button>
+        </div>
+      </div>
 
-  <!-- Search / filter bar -->
-  <form id="prompt-search-form" class="row g-2 align-items-stretch mb-3">
-
-    <!-- q + clear (unchanged) -->
-    <div class="col-12 col-md-6">
-      <div class="input-group">
-        <input id="prompt-q" class="form-control" type="search" name="q"
-              placeholder="Search by name, text, or preamble…"
-              hx-get="{% url 'prompts:paginated_prompt_list' %}"
-              hx-trigger="keyup changed delay:250ms"
-              hx-target="#prompt-list-container"
-              hx-swap="innerHTML"
-              hx-include="#prompt-search-form">
-        <button class="btn btn-outline-secondary" type="button" title="Clear"
+      <!-- Status filter -->
+      <div class="col-6 col-md-3">
+        <select class="form-select" name="status"
                 hx-get="{% url 'prompts:paginated_prompt_list' %}"
                 hx-target="#prompt-list-container"
                 hx-swap="innerHTML"
-                hx-include="#prompt-search-form"
-                hx-vals='{"q": ""}'>×</button>
+                hx-include="#prompt-search-form">
+          <option value="" {% if not current_status %}selected{% endif %}>All statuses</option>
+          <option value="active" {% if current_status == "active" %}selected{% endif %}>Active</option>
+          <option value="inactive" {% if current_status == "inactive" %}selected{% endif %}>Inactive</option>
+        </select>
       </div>
-    </div>
 
-    <!-- Status filter -->
-    <div class="col-6 col-md-3">
-      <select class="form-select" name="status"
-              hx-get="{% url 'prompts:paginated_prompt_list' %}"
-              hx-target="#prompt-list-container"
-              hx-swap="innerHTML"
-              hx-include="#prompt-search-form">
-        <option value="" {% if not current_status %}selected{% endif %}>All statuses</option>
-        <option value="active" {% if current_status == "active" %}selected{% endif %}>Active</option>
-        <option value="inactive" {% if current_status == "inactive" %}selected{% endif %}>Inactive</option>
-      </select>
-    </div>
+      <!-- Category filter (values from your Enum choices) -->
+      <div class="col-6 col-md-3">
+        <select class="form-select" name="category"
+                hx-get="{% url 'prompts:paginated_prompt_list' %}"
+                hx-target="#prompt-list-container"
+                hx-swap="innerHTML"
+                hx-include="#prompt-search-form">
+          <option value="" {% if not current_category %}selected{% endif %}>All categories</option>
+          {% for val,label in category_choices %}
+            <option value="{{ val }}" {% if current_category == val %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
 
-    <!-- Category filter (values from your Enum choices) -->
-    <div class="col-6 col-md-3">
-      <select class="form-select" name="category"
-              hx-get="{% url 'prompts:paginated_prompt_list' %}"
-              hx-target="#prompt-list-container"
-              hx-swap="innerHTML"
-              hx-include="#prompt-search-form">
-        <option value="" {% if not current_category %}selected{% endif %}>All categories</option>
-        {% for val,label in category_choices %}
-          <option value="{{ val }}" {% if current_category == val %}selected{% endif %}>{{ label }}</option>
-        {% endfor %}
-      </select>
-    </div>
+      
+    </form>
 
-    
-  </form>
-
-
-  <!-- Results list: refresh on create/edit/delete -->
-  <div id="prompt-list-container"
-      hx-get="{% url 'prompts:paginated_prompt_list' %}"
-      hx-trigger="load, promptsChanged from:body"
-      hx-target="#prompt-list-container"
-      hx-swap="innerHTML"
-      hx-include="#prompt-search-form">
+    <!-- Results list: refresh on create/edit/delete -->
+      <div 
+          id="prompt-list-container"
+          hx-get="{% url 'prompts:paginated_prompt_list' %}"
+          hx-trigger="load, promptsChanged from:body"
+          hx-target="#prompt-list-container"
+          hx-swap="innerHTML"
+          hx-include="#prompt-search-form">
+      </div>
   </div>
-
 
 </section>
 

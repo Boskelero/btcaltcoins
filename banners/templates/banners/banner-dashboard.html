@@ -1,0 +1,21 @@
+{% extends "dashboard/base-template.html" %}
+{% block title %}Banner Dashboard{% endblock %}
+
+{% block content_wrapper %}
+<section class="container rounded-2 my-3 p-3" style="max-width:1300px;">
+    <div class="">
+        <!-- ═══════════  KPI / feature panel ═══════════ -->
+        <div id="banner-feature-panel" hx-get="{% url 'banners:feature_panel' %}" hx-trigger="load" hx-swap="outerHTML">
+            <div class="text-muted small">Loading stats…</div>
+        </div>
+    </div>
+    <!-- ═══════════  Banners paginator ═══════════ -->
+    <div class="my-5">
+        <div id="banners-box" hx-get="{% url 'banners:banner_list' %}" hx-trigger="load" hx-swap="outerHTML">
+            <div class="text-muted small">Loading banners…</div>
+        </div>
+    </div>
+
+
+</section>
+{% endblock %}
