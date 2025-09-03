@@ -4,7 +4,7 @@
     <div class="col-12 col-sm-6 col-lg-4">
       <div class="card card-jump border shadow-sm h-100">
         <div class="card-body position-relative">
-          {% if a.topic %}<div class="small text-muted mb-1">{{ a.topic.name }}</div>{% endif %}
+          {% if a.topic %}<div class="small text-muted mb-1">Topic: {{ a.topic.name }}</div>{% endif %}
           <h6 class="mb-1">
             <a href="{{ a.get_absolute_url }}" class="stretched-link text-decoration-none">{{ a.title }}</a>
           </h6>

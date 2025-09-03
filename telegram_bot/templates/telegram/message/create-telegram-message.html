@@ -1,7 +1,7 @@
 <!-- Message composer card -->
-<div class="card shadow-sm">
-  <div class="card-header d-flex justify-content-between align-items-center">
-    <span class="fw-semibold">Create Telegram Message</span>
+<div class="card border-0">
+  <div class="d-flex justify-content-between align-items-center">
+    <span class="text-muted small">Send Telegram Message to:</span>
     <div id="tg-send-spinner" class="htmx-indicator">
       <div class="spinner-border spinner-border-sm text-success" role="status" aria-label="Loading"></div>
     </div>
@@ -25,7 +25,7 @@
                 <li>Text supports Telegram HTML (<em>parse_mode=HTML</em>).</li>
               </ul>
               <!-- Examples: show code + rendered -->
-              <div class="bg-dark border rounded p-2 small">
+              <div class="border rounded p-2 small">
                 <div class="mb-1">
                   <code>&lt;b&gt;Bold text&lt;/b&gt;</code> → <b>Bold text</b>
                 </div>

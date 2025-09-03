@@ -4,97 +4,36 @@
 {% block title %}Telegram Dashboard{% endblock %}
 
 {% block content_wrapper %}
-<section class="container rounded-2 p-3 my-5 home-made-shadow" style="max-width:1150px;">
-  <div class="container my-2">
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-2">
-      <h5 class="mb-0"><span class="fw-semibold font-monospace">Telegram terminal</span></h5>
-      <span class="badge bg-info text-black">Total bots: {{ total_bots }}</span>
+<section class="container rounded-2 my-3 p-3" style="max-width:1150px;">
+
+  <!-- Header card -->
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-body d-flex flex-column">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <h5 class="mb-1 fw-semibold font-monospace">Telegram Terminal</h5>
+          <p class="text-muted small mb-0">
+            Pick your beast. Time to release the storm.
+          </p>
+        </div>
+        <span class="badge text-bg-info text-black">Total bots: {{ total_bots }}</span>
+      </div>
     </div>
-    <pre class="small p-2 border-bottom border-dark-subtle" style="white-space:pre-wrap;">
-        Pick your beast. Time to release the storm.
-    </pre>
   </div>
-    {% include 'telegram/list-of-bots.html' with telegram_bots=bots %}
 
+  <!-- Bots list card -->
+  <div class="card border-0 shadow-sm">
+    <div class="card-body">
+      {% include 'telegram/list-of-bots.html' with telegram_bots=bots %}
+    </div>
+  </div>
 
-  <div class="container my-5 d-flex justify-content-end">
-    <a href="{% url 'author:dashboard' %}" class="text-muted small" style="text-decoration:none;">
-      <small>Back to dashboard</small>
+  <!-- Footer link -->
+  <div class="d-flex justify-content-end mt-4">
+    <a href="{% url 'staff_portal:dashboard' %}" class="text-muted small text-decoration-none">
+      Back to staff portal
     </a>
   </div>
 
-      <!-- ═══════════ 📦 telegram Bot Features Section (collapsible) ═══════════ -->
-    <div class="container my-4">
-        <div class="d-flex justify-content-center font-monospace">
-            <b class="fw-semibold">🚀 What our telegram Bot Offers?</b>
-        </div>
-
-        <div class="rounded p-4 shadow">
-            <ul class="list-unstyled text-start small text-muted">
-
-                <!-- Feature 1 -->
-                <li class="m-1 p-1">
-                    <div class="d-flex justify-content-between align-items-center border-bottom pb-2" style="cursor:pointer;" onclick="toggleFeature('feature1')">
-                        <span >✅ Send Instant Commercial Messages</span>
-                        <span id="feature1-arrow">⬇️</span>
-                    </div>
-                    <div id="feature1" style="display:none;" class="text-muted font-monospace p-3">
-                        Broadcast marketing messages to all your joined Telegram groups instantly. Ideal for shilling, announcements, or time-sensitive offers.
-                    </div>
-                </li>
-
-                <!-- Feature 2 -->
-                <li class="m-1 p-1">
-                    <div class="d-flex justify-content-between align-items-center border-bottom pb-2" style="cursor:pointer;" onclick="toggleFeature('feature2')">
-                        <span>📩 View and respond to unread private messages</span>
-                        <span id="feature2-arrow">⬇️</span>
-                    </div>
-                    <div id="feature2" style="display:none;" class="text-muted font-monospace p-3">
-                        Automatically collect and organize unread messages from users across all chats. Quickly reply from your dashboard.
-                    </div>
-                </li>
-
-                <!-- Feature 3 -->
-                <li class="m-1 p-1">
-                    <div class="d-flex justify-content-between align-items-center border-bottom pb-2" style="cursor:pointer;" onclick="toggleFeature('feature3')">
-                        <span>🖼️ Send GIFs or Text directly to groups</span>
-                        <span id="feature3-arrow">⬇️</span>
-                    </div>
-                    <div id="feature3" style="display:none;" class="text-muted font-monospace p-3">
-                        Send preloaded memes, GIFs, or messages into multiple groups in a single click. Great for engagement and branding.
-                    </div>
-                </li>
-
-            </ul>
-        </div>
-
-        <script>
-            function toggleFeature(id) {
-                const content = document.getElementById(id);
-                const arrow = document.getElementById(`${id}-arrow`);
-                const isVisible = content.style.display === "block";
-                content.style.display = isVisible ? "none" : "block";
-                arrow.textContent = isVisible ? "⬇️" : "⬆️";
-            }
-        </script>
-
-    </div>
-
-    <!-- ═══════════ ⬅️ Button back to Main dashboard page  ═══════════ -->
-    <div class="container my-5 d-flex justify-content-end">
-        <a href="{% url 'telegram:dashboard' %}" class="text-muted small" style="text-decoration:none;"> <small> Back to dashboard </small></a>
-    </div>
-
-
 </section>
-
-
-
-
-
 {% endblock %}
-
-
-
-
-

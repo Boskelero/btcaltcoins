@@ -2,13 +2,18 @@
     <!-- Left: header/description + action buttons -->
     <div class="col-12 col-lg-8">
         <div class="card border-0 shadow-sm h-100">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-start mb-3">
-                    <h5 class="mb-0"><span class="fw-semibold font-monospace">Prompts</span></h5>
-                </div>
 
-                <div class="container my-3">
-                    <pre class="small text-muted" style="white-space:pre-wrap;">Here you can create and manage prompts for both base and category types. The first Base prompt in a category determines the Temperature and Max Tokens settings. For all other categories, these values are not applied..</pre>
+            <div class="card-body d-flex flex-column">
+                <!-- Header -->
+                <div>
+                    <h5 class="mb-1 fw-semibold font-monospace">
+                        Image Prompts
+                    </h5>
+                    <p class="text-muted small mb-0">
+                        Here you can create and manage prompts for both base and category types. The first Base prompt
+                        in a category determines the Temperature and Max Tokens settings. For all other categories,
+                        these values are not applied..
+                    </p>
                 </div>
 
             </div>
@@ -18,7 +23,8 @@
                     <button class="btn btn-outline-info btn-sm" hx-get="{% url 'prompts:create_prompt' %}"
                         hx-target="#create-prompt-window" hx-swap="innerHTML"
                         onclick="togglePromptsFeaturePanel('toggle-create-prompt-panel')">
-                        New Prompt
+                        <i class="bi bi-folder-plus me-1"></i>
+                        Create prompt
                     </button>
                 </div>
             </div>

@@ -54,8 +54,9 @@
           <th>Status</th>
           <th>Starts</th>
           <th>Ends</th>
+          <th>Days</th>
           <th>Impr. Today</th>
-          <th>Clicks</th>
+          <th>Total Clicks</th>
           <th class="text-end">Actions</th>
         </tr>
       </thead>
@@ -74,6 +75,7 @@
           </td>
           <td class="text-muted">{% if b.starts_at %}{{ b.starts_at|date:"M d, Y H:i" }}{% else %}—{% endif %}</td>
           <td class="text-muted">{% if b.ends_at %}{{ b.ends_at|date:"M d, Y H:i" }}{% else %}—{% endif %}</td>
+          <td class="text-muted">{{b.duration_days}}</td>
           <td class="text-muted">{{ b.impressions_today|default:"0" }}</td>
           <td class="text-muted">{{ b.clicks|default:"0" }}</td>
           <td class="text-end">
@@ -90,7 +92,7 @@
               {% elif b.creative_type == 'html' and b.html_desktop %}
                 <button class="btn btn-outline-secondary" disabled>HTML</button>
               {% endif %}
-              <a class="btn btn-outline-primary" href="{% url 'admin:banners_banner_change' b.pk %}">Edit</a>
+                  <button class="btn btn-outline-primary" type="button" onclick="openEditBanner({{ b.pk }})">Edit</button>
             </div>
           </td>
         </tr>

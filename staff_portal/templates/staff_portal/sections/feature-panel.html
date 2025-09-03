@@ -1,33 +1,49 @@
-<div class="my-5">
-    <div class="d-flex gap-3">
-        <a href="{% url 'staff_portal:users' %}" class="btn btn-outline-info btn-sm">view users</a>
+<div class="my-4">
+    <div class="card border-0 shadow-sm">
+        <div class="card-body d-flex flex-wrap gap-2">
 
-        <a href="{% url 'staff_portal:authors' %}" class="btn btn-outline-info btn-sm">view authors</a>
+            <!-- User & Author Management -->
+            <a href="{% url 'staff_portal:users' %}" class="btn btn-outline-info btn-sm">
+                <i class="bi bi-people me-1"></i> Users
+            </a>
+            <a href="{% url 'staff_portal:authors' %}" class="btn btn-outline-info btn-sm">
+                <i class="bi bi-person-lines-fill me-1"></i> Authors
+            </a>
 
-        <div class="btn btn-outline-info btn-sm" style="cursor:pointer;"
-            onclick="toggleStaffFeaturePanel('toogle-staff-create-chatgpt-article')">
-            Create Article with Chatgpt
+            <!-- ChatGPT Article -->
+            <button type="button" class="btn btn-outline-info btn-sm"
+                onclick="toggleStaffFeaturePanel('toogle-staff-create-chatgpt-article')">
+                <i class="bi bi-file-earmark-text me-1"></i> Create Article (ChatGPT)
+            </button>
+
+            <!-- Tools -->
+            <a href="{% url 'twitter:dashboard' %}" class="btn btn-outline-info btn-sm">
+                <i class="bi bi-twitter me-1"></i> Twitter
+            </a>
+            <a href="{% url 'telegram:dashboard' %}" class="btn btn-outline-info btn-sm">
+                <i class="bi bi-telegram me-1"></i> Telegram
+            </a>
+            <a href="{% url 'chatgpt:dashboard' %}" class="btn btn-outline-info btn-sm">
+                <i class="bi bi-robot me-1"></i> ChatGPT
+            </a>
+            <a href="{% url 'prompts:dashboard' %}" class="btn btn-outline-info btn-sm">
+                <i class="bi bi-folder-plus me-1"></i> Prompts
+            </a>
+
+            <a href="{% url 'image_generator:dashboard' %}" class="btn btn-outline-info btn-sm">
+                <i class="bi bi-image me-1"></i> Image Generator
+            </a>
+            <a href="{% url 'banners:dashboard' %}" class="btn btn-outline-info btn-sm">
+                <i class="bi bi-layout-wtf me-1"></i> Banners
+            </a>
+            <a href="{% url 'help_desk:dashboard' %}" class="btn btn-outline-info btn-sm">
+                <i class="bi bi-question-circle me-1"></i> Help Desk
+            </a>
+
+            <!-- Create Article -->
+            <a href="{% url 'authors:create-article' %}" class="btn btn-outline-warning btn-sm">
+                <i class="bi bi-plus-circle me-1"></i> Create Article
+            </a>
         </div>
-
-        <a href="{% url 'twitter:dashboard' %}" class="btn btn-outline-info btn-sm">
-            Twitter
-        </a>
-        <a href="{% url 'telegram:dashboard' %}" class="btn btn-outline-info btn-sm">
-            Telegram
-        </a>
-
-        <a href="{% url 'chatgpt:dashboard' %}" class="btn btn-outline-info btn-sm">
-            ChatGPT
-        </a>
-        <a href="{% url 'image_generator:dashboard' %}" class="btn btn-outline-info btn-sm">
-            Image Generator
-        </a>
-        <a href="{% url 'banners:dashboard' %}" class="btn btn-outline-info btn-sm">
-            Banners
-        </a>
-        <a href="{% url 'help_desk:dashboard' %}" class="btn btn-outline-info btn-sm">
-            Help desk
-        </a>
-        <a href="{% url 'authors:create-article' %}" class="btn btn-outline-success btn-sm">Create Article ➕</a>
     </div>
 </div>

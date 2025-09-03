@@ -1,0 +1,110 @@
+{# header row (optional) #}
+<div class="d-flex justify-content-between align-items-center border-bottom pb-2 my-4 text-muted">
+  <small class="mb-0">Create Banner</small>
+  <button type="button" class="btn btn-sm btn-outline-secondary"
+          onclick="document.getElementById('create-banner-container').innerHTML=''">
+    Close
+  </button>
+</div>
+
+<form method="post" enctype="multipart/form-data"
+      hx-post="{% url 'banners:create_banner' %}"
+      hx-target="#create-banner-container"
+      hx-swap="innerHTML"
+      hx-indicator="#banner-dashboard-spinner">
+  {% csrf_token %}
+
+  {{ form.non_field_errors }}
+
+  <div class="row g-3">
+    <div class="col-12 col-md-6">
+      <label class="form-label">Name</label>
+      {{ form.name }}
+    </div>
+    <div class="col-12 col-md-3">
+      <label class="form-label">Position</label>
+      {{ form.position }}
+    </div>
+    <div class="col-12 col-md-3">
+      <label class="form-label">Type</label>
+      {{ form.creative_type }}
+      <div class="form-text">Quick form supports Image/GIF or Video.</div>
+    </div>
+
+    <div class="col-12 image-fields">
+      <label class="form-label">Desktop image (PNG/JPG/GIF)</label>
+      {{ form.image_desktop }}
+      <div class="mt-2">
+        <label class="form-label">Mobile image (optional)</label>
+        {{ form.image_mobile }}
+      </div>
+    </div>
+
+    <div class="col-12 video-fields" style="display:none;">
+      <label class="form-label">Desktop video (MP4)</label>
+      {{ form.video_desktop }}
+      <div class="mt-2">
+        <label class="form-label">Mobile video (optional)</label>
+        {{ form.video_mobile }}
+      </div>
+      <div class="mt-2">
+        <label class="form-label">Poster (optional)</label>
+        {{ form.video_poster }}
+      </div>
+    </div>
+
+    <div class="col-12 col-md-6">
+      <label class="form-label">Link URL (optional)</label>
+      {{ form.link_url }}
+    </div>
+
+    <div class="col-12"><hr class="my-2">
+      <div class="small text-muted">
+        Only one active banner per position at a time. To rotate, set dates or deactivate the current one first.
+      </div>
+    </div>
+
+    <div class="col-12 col-md-4">
+      <label class="form-label">Starts at</label>
+      {{ form.starts_at }}
+    </div>
+    <div class="col-12 col-md-4">
+      <label class="form-label">Ends at</label>
+      {{ form.ends_at }}
+    </div>
+    <div class="col-12 col-md-4">
+      <label class="form-label">Duration (days)</label>
+      {{ form.duration_days }}
+    </div>
+
+    <div class="col-12 col-md-3">
+      <label class="form-label d-block">Active</label>
+      <div class="form-check form-switch">
+        {{ form.active }}
+        <label class="form-check-label">Active</label>
+      </div>
+    </div>
+
+    <div class="col-12 d-flex gap-2 mt-2">
+      <button class="btn btn-primary btn-sm" type="submit">Save</button>
+      <button class="btn btn-outline-secondary btn-sm" type="button"
+              onclick="document.getElementById('create-banner-container').innerHTML=''">Cancel</button>
+    </div>
+  </div>
+</form>
+
+<script>
+(function () {
+  const root = document.getElementById('create-banner-container');
+  const typeSel = root?.querySelector('select[name="creative_type"]');
+  const imageBox = root?.querySelector('.image-fields');
+  const videoBox = root?.querySelector('.video-fields');
+  function toggleFields(){
+    if (!typeSel || !imageBox || !videoBox) return;
+    imageBox.style.display = (typeSel.value === 'image') ? '' : 'none';
+    videoBox.style.display  = (typeSel.value === 'video') ? '' : 'none';
+  }
+  typeSel && typeSel.addEventListener('change', toggleFields);
+  toggleFields();
+})();
+</script>

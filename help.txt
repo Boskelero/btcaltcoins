@@ -53,3 +53,6 @@ Please content with the following structure:
 "Tags: Give 4 suitable tags for the article, each tag as a single word\n"
 "Title: (an engaging and accurate title)\n"
 "Content: (around 600 words, formatted in HTML with <h3>, <p>, <a> etc.
+
+
+

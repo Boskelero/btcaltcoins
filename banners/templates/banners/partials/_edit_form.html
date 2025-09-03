@@ -1,0 +1,237 @@
+{# expects "form" + "banner" in context #}
+
+
+<div class="d-flex justify-content-between align-items-center border-bottom pb-2 my-4 text-muted">
+  <small class="mb-0"> Edit Banner</small>
+  <button type="button" class="btn btn-sm btn-outline-secondary"
+          onclick="document.getElementById('edit-banner-container').innerHTML=''">
+    Close
+  </button>
+</div>
+
+
+<form method="post" enctype="multipart/form-data"
+      hx-post="{% url 'banners:edit_banner' banner.pk %}"
+      hx-target="#edit-banner-container"
+      hx-indicator="#banner-dashboard-spinner"
+      hx-swap="innerHTML">
+  {% csrf_token %}
+
+  {% if form.non_field_errors %}
+    <div class="alert alert-danger py-2 mb-3">
+      {{ form.non_field_errors }}
+    </div>
+  {% endif %}
+
+  <!-- CREATIVE -->
+  <div class="card mb-3 border-0 shadow-sm">
+    <div class="card-body">
+      <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+        <h6 class="mb-0">Creative</h6>
+
+        <!-- Type pills update the select under the hood -->
+        <div class="btn-group btn-group-sm" role="group" aria-label="Creative Type">
+          <button type="button" class="btn btn-outline-secondary type-pill" data-type="image">Image / GIF</button>
+          <button type="button" class="btn btn-outline-secondary type-pill" data-type="video">Video MP4</button>
+        </div>
+      </div>
+
+      <div class="row g-3">
+        <div class="col-12 col-lg-6">
+          <label class="form-label">Name</label>
+          {{ form.name }}
+        </div>
+        <div class="col-6 col-lg-3">
+          <label class="form-label">Position</label>
+          {{ form.position }}
+        </div>
+        <div class="col-6 col-lg-3">
+          <label class="form-label">Type</label>
+          {{ form.creative_type }}
+          <div class="form-text">Use the pills to switch quickly.</div>
+        </div>
+
+        <div class="col-12 col-lg-6">
+          <label class="form-label">Link URL (optional)</label>
+          {{ form.link_url }}
+        </div>
+      </div>
+
+      <hr class="my-3">
+
+      <!-- IMAGE FIELDS (toggle) -->
+      <div class="image-section">
+        <div class="row g-3 align-items-end">
+          <div class="col-12 col-md-6">
+            <label class="form-label">Desktop image (PNG/JPG/GIF)</label>
+            {{ form.image_desktop }}
+            {% if banner.image_desktop %}
+              <div class="mt-2 d-flex align-items-center gap-2 small">
+                <img src="{{ banner.image_desktop.url }}" alt="desktop" style="height:36px;border-radius:6px;">
+                <a class="link-secondary" target="_blank" rel="noopener" href="{{ banner.image_desktop.url }}">Open</a>
+              </div>
+            {% endif %}
+          </div>
+          <div class="col-12 col-md-6">
+            <label class="form-label">Mobile image (optional)</label>
+            {{ form.image_mobile }}
+            {% if banner.image_mobile %}
+              <div class="mt-2 d-flex align-items-center gap-2 small">
+                <img src="{{ banner.image_mobile.url }}" alt="mobile" style="height:36px;border-radius:6px;">
+                <a class="link-secondary" target="_blank" rel="noopener" href="{{ banner.image_mobile.url }}">Open</a>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <!-- VIDEO FIELDS (toggle) -->
+      <div class="video-section">
+        <div class="row g-3 align-items-end">
+          <div class="col-12 col-md-6">
+            <label class="form-label">Desktop video (MP4)</label>
+            {{ form.video_desktop }}
+            {% if banner.video_desktop %}
+              <div class="mt-2 small">
+                <a class="link-secondary" target="_blank" rel="noopener" href="{{ banner.video_desktop.url }}">Open</a>
+              </div>
+            {% endif %}
+          </div>
+          <div class="col-12 col-md-6">
+            <label class="form-label">Mobile video (optional)</label>
+            {{ form.video_mobile }}
+            {% if banner.video_mobile %}
+              <div class="mt-2 small">
+                <a class="link-secondary" target="_blank" rel="noopener" href="{{ banner.video_mobile.url }}">Open</a>
+              </div>
+            {% endif %}
+          </div>
+          <div class="col-12 col-md-6">
+            <label class="form-label">Poster (optional)</label>
+            {{ form.video_poster }}
+            {% if banner.video_poster %}
+              <div class="mt-2 d-flex align-items-center gap-2 small">
+                <img src="{{ banner.video_poster.url }}" alt="poster" style="height:36px;border-radius:6px;">
+                <a class="link-secondary" target="_blank" rel="noopener" href="{{ banner.video_poster.url }}">Open</a>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      {% comment %}
+      Per-field errors inline (optional; keep if you like)
+      {% endcomment %}
+      {% for f in form.visible_fields %}
+        {% if f.errors %}
+          <div class="text-danger small mt-2">{{ f.label }}: {{ f.errors|join:", " }}</div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- SCHEDULE & STATUS -->
+  <div class="card mb-3 border-0 shadow-sm">
+    <div class="card-body">
+      <h6 class="mb-3">Schedule & Status</h6>
+
+      <div class="row g-3">
+        <div class="col-12 col-md-4">
+          <label class="form-label">Starts at</label>
+          {{ form.starts_at }}
+        </div>
+        <div class="col-12 col-md-4">
+          <label class="form-label">Ends at</label>
+          {{ form.ends_at }}
+          <div class="form-text">If empty, <em>Duration</em> can auto-fill this.</div>
+        </div>
+        <div class="col-12 col-md-4">
+          <label class="form-label">Duration (days)</label>
+          {{ form.duration_days }}
+          <div class="form-text">If set with <em>Starts</em>, will auto-fill <em>Ends</em>.</div>
+        </div>
+
+        <div class="col-12 col-md-3">
+          <label class="form-label d-block">Active</label>
+          <div class="form-check form-switch">
+            {{ form.active }} <label class="form-check-label">Active</label>
+          </div>
+          <div class="form-text">Only one active banner per position at a time.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACTIONS -->
+  <div class="d-flex flex-wrap gap-2">
+    <button class="btn btn-primary btn-sm" type="submit">Save changes</button>
+
+    <button class="btn btn-outline-danger btn-sm" type="button"
+            hx-post="{% url 'banners:delete_banner' banner.pk %}"
+            hx-target="#edit-banner-container" hx-swap="innerHTML"
+            hx-confirm="Delete this banner permanently?">
+      Delete
+    </button>
+
+    <button class="btn btn-outline-secondary btn-sm" type="button"
+            onclick="togglePanel('toggle-edit-banner-panel')">
+      Close
+    </button>
+  </div>
+</form>
+
+<script>
+  (function(){
+    // Scope to the edit container so it works after HTMX swaps
+    const root = document.getElementById('edit-banner-container');
+    if(!root) return;
+
+    const typeSelect = root.querySelector('select[name="creative_type"]');
+    const imageSec   = root.querySelector('.image-section');
+    const videoSec   = root.querySelector('.video-section');
+    const pills      = root.querySelectorAll('.type-pill');
+
+    function setAccepts(){
+      // Nice-to-have: hint supported formats
+      const imgDesktop = root.querySelector('input[name="image_desktop"]');
+      const imgMobile  = root.querySelector('input[name="image_mobile"]');
+      const vidDesktop = root.querySelector('input[name="video_desktop"]');
+      const vidMobile  = root.querySelector('input[name="video_mobile"]');
+
+      if (imgDesktop) imgDesktop.setAttribute('accept','.png,.jpg,.jpeg,.gif,.webp');
+      if (imgMobile)  imgMobile.setAttribute('accept','.png,.jpg,.jpeg,.gif,.webp');
+      if (vidDesktop) vidDesktop.setAttribute('accept','.mp4');
+      if (vidMobile)  vidMobile.setAttribute('accept','.mp4');
+    }
+
+    function reflectTypePills(v){
+      pills.forEach(btn => {
+        const on = btn.dataset.type === v;
+        btn.classList.toggle('btn-secondary', on);
+        btn.classList.toggle('btn-outline-secondary', !on);
+      });
+    }
+
+    function toggleSections(){
+      if(!typeSelect || !imageSec || !videoSec) return;
+      const v = typeSelect.value;
+      imageSec.style.display = (v === 'image') ? ''  : 'none';
+      videoSec.style.display = (v === 'video') ? '' : 'none';
+      reflectTypePills(v);
+    }
+
+    // hook up pills to select
+    pills.forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (!typeSelect) return;
+        typeSelect.value = btn.dataset.type;
+        typeSelect.dispatchEvent(new Event('change', {bubbles:true}));
+      });
+    });
+
+    typeSelect && typeSelect.addEventListener('change', toggleSections);
+
+    setAccepts();
+    toggleSections(); // initial
+  })();
+</script>

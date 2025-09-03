@@ -2,24 +2,30 @@
   <!-- Left: header/description + action buttons -->
   <div class="col-12 col-lg-8">
     <div class="card border-0 shadow-sm h-100">
-      <div class="card-body">
-        <div class="d-flex justify-content-between align-items-start mb-3">
-          <h5 class="mb-0"><span class="fw-semibold font-monospace">ChatGPT</span></h5>
-        </div>
-        <div class="container my-3">
-          <pre class="small text-muted" style="white-space:pre-wrap;">Generate article drafts from a URL or prompt, then edit & choose author/categories and publish timing.</pre>
+
+      <!-- Header -->
+      <div class="card-body d-flex flex-column">
+        <div>
+          <h5 class="mb-1 fw-semibold font-monospace">
+            ChatGPT
+          </h5>
+          <p class="text-muted small mb-0">
+            Generate article drafts from a URL or prompt, then edit & choose author/categories and publish timing.
+          </p>
         </div>
       </div>
 
       <div class="px-3 pb-3">
         <div class="d-flex flex-wrap gap-2">
           <button class="btn btn-outline-info btn-sm"
-                  onclick="toggleChatGptFeaturePanel('toogle-chatgpt-create-content-panel')">
-            Generate article
+            onclick="toggleChatGptFeaturePanel('toogle-chatgpt-view-prompts-panel')">
+            <i class="bi bi-folder-plus me-1"></i>
+            View prompts
           </button>
           <button class="btn btn-outline-info btn-sm"
-                  onclick="toggleChatGptFeaturePanel('toogle-chatgpt-view-prompts-panel')">
-            View prompts
+            onclick="toggleChatGptFeaturePanel('toogle-chatgpt-create-content-panel')">
+            <i class="bi bi-robot me-1"></i>
+            Generate article
           </button>
         </div>
       </div>

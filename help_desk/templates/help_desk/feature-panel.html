@@ -2,29 +2,34 @@
     <!-- Left: header/description + action buttons -->
     <div class="col-12 col-lg-8">
         <div class="card border-0 shadow-sm h-100">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-start mb-3">
-                    <h5 class="mb-0"><span class="fw-semibold font-monospace">Help desk</span></h5>
+            <div class="card-body d-flex flex-column">
+                <!-- Header -->
+                <div>
+                    <h5 class="mb-1 fw-semibold font-monospace">
+                        Help desk
+                    </h5>
+                    <p class="text-muted small mb-0">
+                        If you get stuck or run into an issue with the platform, this is the place to start.
+                        Browse or search FAQ articles for quick solutions, or create your own entries to share
+                        knowledge with the team.
+                    </p>
                 </div>
-                <div class="container my-3">
-                    <pre class="small text-muted"
-                        style="white-space:pre-wrap;">If you get stuck or run into an issue with the platform, this is the place to start. Browse or search FAQ articles for quick solutions, or create your own help entries to share knowledge with the team. </pre>
-                </div>
-            </div>
 
-            <div class="px-3 pb-3">
-                <div class="d-flex flex-wrap gap-2">
+                <!-- Actions pinned to bottom -->
+                <div class="mt-auto pt-3 d-flex flex-column flex-sm-row gap-2">
                     <button class="btn btn-outline-info btn-sm" hx-get="{% url 'help_desk:topic_new' %}"
                         hx-target="#create-or-edit-article" hx-swap="innerHTML" hx-indicator="#help-desk-spinner">
-                        Create topic
+                        <i class="bi bi-folder-plus me-1"></i> Create topic
                     </button>
+
                     <a class="btn btn-outline-info btn-sm" href="{% url 'help_desk:article_create' %}">
-                        Create article
+                        <i class="bi bi-file-earmark-plus me-1"></i> Create article
                     </a>
                 </div>
             </div>
         </div>
     </div>
+
 
     <!-- Right: stats -->
     <div class="col-12 col-lg-4">

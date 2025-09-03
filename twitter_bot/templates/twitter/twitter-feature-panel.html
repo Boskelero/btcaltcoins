@@ -1,22 +1,26 @@
 <!-- Actions toolbar -->
 <div class="d-flex flex-wrap gap-2 my-3" role="toolbar" aria-label="Bot actions">
   <button type="button" class="btn btn-outline-info btn-sm"
-          onclick="toggleTwitterFeaturePanel('toggle-twitter-base-promt-panel')">
-    Twitter prompts
+    onclick="toggleTwitterFeaturePanel('toggle-twitter-base-promt-panel')">
+    <i class="bi bi-folder-plus me-1"></i>
+    View prompts
   </button>
 
   <button type="button" class="btn btn-outline-info btn-sm"
-          onclick="toggleTwitterFeaturePanel('toggle-twitter-bot-edit-panel')">
+    onclick="toggleTwitterFeaturePanel('toggle-twitter-bot-edit-panel')">
+    <i class="bi bi-folder-plus me-1"></i>
     Bot details
   </button>
 
   <button type="button" class="btn btn-outline-info btn-sm"
-          onclick="toggleTwitterFeaturePanel('toggle-twitter-create-tweet-panel')">
-    Create Tweet
+    onclick="toggleTwitterFeaturePanel('toggle-twitter-create-ai-tweet-panel')">
+    <i class="bi bi-file-earmark-plus me-1"></i>
+    Create AI Tweet
   </button>
 
   <button type="button" class="btn btn-outline-info btn-sm"
-          onclick="toggleTwitterFeaturePanel('toggle-twitter-create-ai-tweet-panel')">
-    Create AI Tweet
+    onclick="toggleTwitterFeaturePanel('toggle-twitter-create-tweet-panel')">
+    <i class="bi bi-twitter me-1"></i>
+    Create Tweet
   </button>
 </div>

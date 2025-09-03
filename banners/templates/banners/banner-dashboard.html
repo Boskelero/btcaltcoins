@@ -2,20 +2,71 @@
 {% block title %}Banner Dashboard{% endblock %}
 
 {% block content_wrapper %}
-<section class="container rounded-2 my-3 p-3" style="max-width:1300px;">
-    <div class="">
-        <!-- ═══════════  KPI / feature panel ═══════════ -->
-        <div id="banner-feature-panel" hx-get="{% url 'banners:feature_panel' %}" hx-trigger="load" hx-swap="outerHTML">
-            <div class="text-muted small">Loading stats…</div>
-        </div>
+<section class="container rounded-2 my-3 p-3" style="max-width:1500px;">
+
+    <!-- KPI / feature panel -->
+<div id="banner-feature-panel"
+     hx-get="{% url 'banners:feature_panel' %}"
+     hx-trigger="load, bannersChanged from:body"
+     hx-swap="outerHTML">
+  <div class="text-muted small">Loading stats…</div>
+</div>
+
+<div id="banner-dashboard-spinner" class="my-2" style="display:none;">
+  <div class="spinner-border spinner-border-sm text-success" role="status" aria-label="Loading"></div>
+</div>
+    <!-- Create panel (hidden until opened) -->
+    <div class=" my-4">
+        <div id="create-banner-container"><!-- HTMX loads the create form here --></div>
     </div>
-    <!-- ═══════════  Banners paginator ═══════════ -->
-    <div class="my-5">
-        <div id="banners-box" hx-get="{% url 'banners:banner_list' %}" hx-trigger="load" hx-swap="outerHTML">
-            <div class="text-muted small">Loading banners…</div>
-        </div>
+
+    <!-- Edit panel (hidden until opened) -->
+    <div class=" my-4 ">
+        <div id="edit-banner-container"><!-- HTMX loads the edit form here --></div>
     </div>
+
+    <!-- List -->
+<div id="banners-box"
+     hx-get="{% url 'banners:banner_list' %}"
+     hx-trigger="load"
+     hx-swap="outerHTML">
+  <div class="text-muted small">Loading banners…</div>
+</div>
 
 
 </section>
+
+<script>
+    function togglePanel(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.style.display = (el.style.display === 'block') ? 'none' : 'block';
+    }
+
+    // Called from the table “Edit” buttons:
+    //   <button ... onclick="openEditBanner({{ b.pk }})">Edit</button>
+    function openEditBanner(pk) {
+        // open the panel
+        togglePanel('toggle-edit-banner-panel');
+        // load the form
+        htmx.ajax('GET', "{% url 'banners:edit_banner' 0 %}".replace('/0/', `/${pk}/`), {
+            target: '#edit-banner-container',
+            swap: 'innerHTML'
+        });
+    }
+
+    // Optional helper to open create panel and load the form
+    // Use it from your “Create banner” button with:
+    // onclick="openCreateBanner()"
+    function openCreateBanner() {
+        togglePanel('toggle-create-banner-panel');
+        htmx.ajax('GET', "{% url 'banners:create_banner' %}", {
+            target: '#create-banner-container',
+            swap: 'innerHTML'
+        });
+    }
+
+    // If server asks us to close the edit panel (e.g. after delete)
+    document.body.addEventListener('close-edit-panel', () => togglePanel('toggle-edit-banner-panel'));
+</script>
 {% endblock %}

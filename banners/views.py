@@ -1,11 +1,14 @@
+# apps/banners/views.py
 from django.shortcuts import render, get_object_or_404
-from django.http import HttpResponseNotFound, HttpResponseRedirect
+from django.http import HttpResponseNotFound, HttpResponseRedirect, HttpResponse
 from django.core.paginator import Paginator
 from django.db.models import Q, Sum
 from django.contrib.admin.views.decorators import staff_member_required
+from django.views.decorators.http import require_http_methods
 from .models import Banner
+from .forms import BannerCreateForm
+import json
 
-# ───────── Click tracking ─────────
 def click_redirect(request, banner_id: int):
     b = get_object_or_404(Banner, pk=banner_id, active=True)
     if not b.link_url:
@@ -13,11 +16,11 @@ def click_redirect(request, banner_id: int):
     b.bump_click()
     return HttpResponseRedirect(b.link_url)
 
-# ───────── helpers ─────────
+# -------- helpers
 def _build_banner_context(request):
     q      = request.GET.get("q", "").strip()
-    status = request.GET.get("status", "").strip()              # "", "active", "inactive"
-    sort   = request.GET.get("sort", "active_first").strip()    # active_first/newest/oldest/clicks/impressions
+    status = request.GET.get("status", "").strip()
+    sort   = request.GET.get("sort", "active_first").strip()
     page   = request.GET.get("page", 1)
 
     banners = Banner.objects.all()
@@ -43,9 +46,9 @@ def _build_banner_context(request):
     elif sort == "impressions":
         banners = banners.order_by("-impressions_today", "-impressions", "-created_at")
     else:
-        banners = banners.order_by("-active", "-created_at")     # default: active first
+        banners = banners.order_by("-active", "-created_at")
 
-    paginator = Paginator(banners, 6)
+    paginator = Paginator(banners, 20)
     page_obj  = paginator.get_page(page)
 
     return {
@@ -57,8 +60,6 @@ def _build_banner_context(request):
         "push_url": "false",
     }
 
-
-# ───────── Get Feature panel stats ─────────
 def _feature_stats():
     return {
         "active_banners": Banner.objects.filter(active=True).count(),
@@ -67,20 +68,67 @@ def _feature_stats():
         "clicks_total": Banner.objects.aggregate(s=Sum("clicks"))["s"] or 0,
     }
 
-# ───────── views ─────────
+# -------- dashboard & partials
 @staff_member_required(login_url="login")
 def dashboard(request):
     return render(request, "banners/banner-dashboard.html")
 
-# ───────── Render Feature panel stats ─────────
 @staff_member_required(login_url="login")
 def feature_panel(request):
     ctx = _feature_stats()
     return render(request, "banners/partials/_feature_panel.html", ctx)
 
-
-# ───────── Paginator banner List ─────────
 @staff_member_required(login_url="login")
 def banner_list(request):
     ctx = _build_banner_context(request)
     return render(request, "banners/partials/_banner_table.html", ctx)
+
+# -------- create
+@staff_member_required(login_url="login")
+@require_http_methods(["GET", "POST"])
+def create_banner(request):
+    if request.method == "POST":
+        form = BannerCreateForm(request.POST, request.FILES)
+        if form.is_valid():
+            banner = form.save()
+            resp = render(request, "banners/partials/_create_success.html", {"banner": banner})
+            # refresh KPI + list
+            resp["HX-Trigger"] = json.dumps({"bannersChanged": True})
+            return resp
+        return render(request, "banners/partials/_create_form.html", {"form": form})
+
+    # GET
+    form = BannerCreateForm()
+    return render(request, "banners/partials/_create_form.html", {"form": form})
+
+# -------- edit
+@staff_member_required(login_url="login")
+@require_http_methods(["GET", "POST"])
+def edit_banner(request, pk: int):
+    b = get_object_or_404(Banner, pk=pk)
+    if request.method == "POST":
+        form = BannerCreateForm(request.POST, request.FILES, instance=b)
+        if form.is_valid():
+            banner = form.save()
+            resp = render(request, "banners/partials/_edit_success.html", {"banner": banner})
+            resp["HX-Trigger"] = json.dumps({"bannersChanged": True})
+            return resp
+        return render(request, "banners/partials/_edit_form.html", {"form": form, "banner": b})
+
+    # GET
+    form = BannerCreateForm(instance=b)
+    return render(request, "banners/partials/_edit_form.html", {"form": form, "banner": b})
+
+# -------- delete
+@staff_member_required(login_url="login")
+@require_http_methods(["POST"])
+def delete_banner(request, pk: int):
+    b = get_object_or_404(Banner, pk=pk)
+    b.delete()
+    # simple tiny fragment that also closes the edit panel
+    resp = HttpResponse('<div class="alert alert-success mb-3 alert-dismissible fade show" role="alert">Banner deleted. <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>')
+    resp["HX-Trigger"] = json.dumps({"bannersChanged": True, "close-edit-panel": True})
+    return resp
+
+
+
