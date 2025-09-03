@@ -1,0 +1,74 @@
+{% extends "dashboard/base-template.html" %}
+{% load static %}
+
+{% block title %}Help Articles{% endblock %}
+
+{% block content_wrapper %}
+<section class="container rounded-2 p-3 my-3" style="max-width:1150px;">
+aaaa
+  <div class="d-flex gap-2 align-items-center mb-3">
+    <form method="get" class="d-flex gap-2">
+      <input type="text" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Search help…">
+      <select name="topic" class="form-select form-select-sm" style="max-width:220px;">
+        <option value="">All topics</option>
+        {% for t in topics %}
+          <option value="{{ t.slug }}" {% if topic_slug == t.slug %}selected{% endif %}>{{ t.name }}</option>
+        {% endfor %}
+      </select>
+      <button class="btn btn-sm btn-primary" type="submit">Search</button>
+    </form>
+  </div>
+
+  <div class="row g-3">
+    {% for a in articles %}
+      <div class="col-12 col-md-6">
+        <a href="{{ a.get_absolute_url }}" class="text-decoration-none">
+          <div class="card border shadow-sm h-100">
+            <div class="card-body">
+              {% if a.topic %}
+                <div class="small text-muted mb-1">{{ a.topic.name }}</div>
+              {% endif %}
+              <h6 class="mb-1">{{ a.title }}</h6>
+              {% if a.summary %}
+                <div class="small text-secondary">{{ a.summary }}</div>
+              {% endif %}
+              {% if a.has_video %}
+                <div class="mt-2 small">🎬 Includes video</div>
+              {% endif %}
+            </div>
+          </div>
+        </a>
+      </div>
+    {% empty %}
+      <div class="col-12">
+        <div class="alert alert-warning">No articles found.</div>
+      </div>
+    {% endfor %}
+  </div>
+
+  {% if page_obj.paginator.num_pages > 1 %}
+  <nav class="mt-4 d-flex justify-content-between align-items-center font-monospace">
+    <div>
+      {% if page_obj.has_previous %}
+        <a href="?{% if base_qs %}{{ base_qs }}&{% endif %}page={{ page_obj.previous_page_number }}"
+           class="btn btn-sm btn-outline-warning">Previous</a>
+      {% else %}
+        <button class="btn btn-sm btn-outline-warning" disabled>Previous</button>
+      {% endif %}
+    </div>
+    <div class="small text-muted">
+      Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }} | Total: {{ page_obj.paginator.count }}
+    </div>
+    <div>
+      {% if page_obj.has_next %}
+        <a href="?{% if base_qs %}{{ base_qs }}&{% endif %}page={{ page_obj.next_page_number }}"
+           class="btn btn-sm btn-outline-secondary">Next</a>
+      {% else %}
+        <button class="btn btn-sm btn-outline-secondary" disabled>Next</button>
+      {% endif %}
+    </div>
+  </nav>
+  {% endif %}
+
+</section>
+{% endblock %}

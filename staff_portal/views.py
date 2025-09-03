@@ -7,17 +7,14 @@ from django.db.models import Q
 from authors.models import Author
 from articles.models import Article, Category
 from django.utils import timezone
-from django.contrib.admin.views.decorators import staff_member_required
-from django.contrib.auth.decorators import permission_required
 from django.contrib.auth import get_user_model
 from django.core.paginator import Paginator
 from django.db.models import Q, Count
 from django.http import HttpRequest, HttpResponse, HttpResponseForbidden
 from django.shortcuts import get_object_or_404, render
 from django.utils.html import format_html
-
 from authors.models import Author
-from articles.models import Article
+
 
 User = get_user_model()
 HTMX_HEADER = "HX-Request"

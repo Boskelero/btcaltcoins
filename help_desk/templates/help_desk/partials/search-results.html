@@ -1,0 +1,15 @@
+<div class="list-group">
+  {% for a in results %}
+    <a class="list-group-item list-group-item-action" href="{{ a.get_absolute_url }}">
+      <div class="d-flex justify-content-between">
+        <div>
+          <div class="fw-semibold">{{ a.title }}</div>
+          {% if a.summary %}<div class="small text-muted">{{ a.summary }}</div>{% endif %}
+        </div>
+        {% if a.topic %}<div class="small text-secondary">{{ a.topic.name }}</div>{% endif %}
+      </div>
+    </a>
+  {% empty %}
+    <div class="list-group-item">No results.</div>
+  {% endfor %}
+</div>

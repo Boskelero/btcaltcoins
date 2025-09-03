@@ -1,0 +1,94 @@
+{% extends "dashboard/base-template.html" %}
+{% load static %}
+
+{% block generic_html_tags %}
+{{ form.media }} {# CKEditor assets with correct URLs for your environment #}
+<link rel="stylesheet" href="{% static 'css/home_made_ckeditor5/ckeditor-dark.css' %}">
+{% endblock %}
+
+{% block title %}{% if is_edit %}Edit Help Article{% else %}New Help Article{% endif %}{% endblock %}
+
+{% block content_wrapper %}
+
+<!-- Loading spinner -->
+<div class="d-flex justify-content-center my-3">
+  <div id="create-help-desk-article-spinner" style="display:none">
+    <div class="spinner-border spinner-border-sm text-success" role="status" aria-label="Loading"></div>
+  </div>
+  <script>
+    const f = document.getElementById('help-article-form');
+    const sp = document.getElementById('create-help-desk-article-spinner');
+    f?.addEventListener('submit', () => { sp.style.display = 'inline-block'; });
+  </script>
+</div>
+
+
+<section class="container rounded-2 p-3 my-4 border shadow-sm" style="max-width:950px;">
+  {% if messages %}
+  {% for message in messages %}
+  <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+    {{ message|safe }}
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+  {% endfor %}
+  {% endif %}
+
+  <div class="d-flex justify-content-between align-items-start mb-3">
+    <h5 class="mb-0">{% if is_edit %}Edit Help Article{% else %}Create Help Article{% endif %}</h5>
+    <a class="small text-muted" href="{% url 'help_desk:dashboard' %}" style="text-decoration:none;">Back to Help
+      Desk</a>
+  </div>
+
+  <form method="post" action="{{ action_url }}" enctype="multipart/form-data" id="help-article-form"  onsubmit="document.getElementById('create-help-desk-article-spinner').style.display='inline-block'">
+    {% csrf_token %}
+
+    <div class="row g-3">
+      <div class="col-12 col-md-6">
+        <label class="form-label small">Topic</label>
+        {{ form.topic }} {{ form.topic.errors }}
+      </div>
+      <div class="col-12 col-md-6">
+        <label class="form-label small">Order</label>
+        {{ form.order }} {{ form.order.errors }}
+      </div>
+
+      <div class="col-12">
+        <label class="form-label small">Title</label>
+        {{ form.title }} {{ form.title.errors }}
+      </div>
+
+      <div class="col-12">
+        <label class="form-label small">Summary</label>
+        {{ form.summary }} {{ form.summary.errors }}
+      </div>
+
+      <div class="col-12">
+        <label class="form-label small">Body</label>
+        {{ form.body }} {{ form.body.errors }}
+      </div>
+
+      <div class="col-12 col-md-8">
+        <label class="form-label small">Video (optional)</label>
+        {{ form.video }}
+        <div class="form-text">Accepted up 510mb videos.</div>
+        {{ form.video.errors }}
+      </div>
+
+      <div class="col-6 col-md-2">
+        <label class="form-label small d-block">Published</label>
+        <div class="form-check">
+          {{ form.is_published }}
+        </div>
+        {{ form.is_published.errors }}
+      </div>
+
+    </div>
+
+    <button class="btn btn-primary mt-4" type="submit">
+      {% if is_edit %}Save changes{% else %}Create article{% endif %}
+    </button>
+  </form>
+</section>
+
+
+{% endblock %}

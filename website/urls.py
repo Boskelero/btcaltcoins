@@ -20,6 +20,7 @@ urlpatterns = [
     path('chatgpt/', include(('chatgpt.urls', 'chatgpt'), namespace='chatgpt')),
     path('prompts/', include(('prompts.urls', 'prompts'), namespace='prompts')),
     path("staff-portal/", include("staff_portal.urls", namespace="staff_portal")),
+    path("help-desk/", include("help_desk.urls", namespace="help_desk")),
     path("image-generator/", include("image_generator.urls", namespace="image_generator")),
 
     
