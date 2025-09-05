@@ -170,7 +170,7 @@ def article_edit(request: HttpRequest, pk: int) -> HttpResponse:
         form = HelpArticleForm(request.POST, request.FILES, instance=article)
         if form.is_valid():
             article = form.save()
-            messages.success(request, "Help article updated.")
+            messages.info(request, "Help article updated.")
             return redirect(article.get_absolute_url())
     else:
         form = HelpArticleForm(instance=article)
@@ -185,6 +185,20 @@ def article_edit(request: HttpRequest, pk: int) -> HttpResponse:
             "article": article,
         },
     )
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 # ─────────────── HTMX partials: Display all Fqa articles ───────────────
@@ -248,13 +262,12 @@ def topics_grid(request: HttpRequest) -> HttpResponse:
     )
     return render(request, "help_desk/partials/topics/topics-grid.html", {"topics": topics})
 
-
+# views.py
 @staff_member_required(login_url="login")
 def topic_edit(request, pk: int) -> HttpResponse:
     """
     HTMX endpoint to render/submit the Edit Topic form inline.
-    On success, returns a success alert and fires `help-topic-saved`
-    so the topics grid refreshes.
+    On success, returns an alert and fires `help-topic-saved` so the grid refreshes.
     """
     topic = get_object_or_404(HelpTopic, pk=pk)
 
@@ -264,7 +277,10 @@ def topic_edit(request, pk: int) -> HttpResponse:
             topic = form.save()
             html = render_to_string(
                 "help_desk/partials/save-success.html",
-                {"message": f"Topic “{topic.name}” updated."},
+                {
+                    "message": f"Topic “{topic.name}” updated.",
+                    "level": "info", 
+                },
                 request=request,
             )
             resp = HttpResponse(html)
@@ -279,6 +295,7 @@ def topic_edit(request, pk: int) -> HttpResponse:
         {"form": form, "mode": "edit", "topic": topic},
     )
 
+
 @staff_member_required(login_url="login")
 def topic_delete(request: HttpRequest, pk: int) -> HttpResponse:
     topic = get_object_or_404(HelpTopic, pk=pk)
@@ -286,7 +303,7 @@ def topic_delete(request: HttpRequest, pk: int) -> HttpResponse:
     if request.method == "POST":
         name = topic.name
         topic.delete()
-        messages.success(request, f"Topic '{name}' deleted.")
+        messages.error(request, f"Topic '{name}' deleted.")
         response = HttpResponse()
         response["HX-Redirect"] = reverse("help_desk:dashboard")
         return response

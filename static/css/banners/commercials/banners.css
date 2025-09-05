@@ -1,7 +1,7 @@
 /* ===== reset ===== */
 html, body { margin: 0; }
 
-/* Default fallbacks (will be overwritten by JS after media loads) */
+/* Defaults (overwritten by JS after media loads) */
 :root{
   --top-banner-h: 82px;
   --bottom-banner-h: 82px;
@@ -12,28 +12,42 @@ html, body { margin: 0; }
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-/* Push content away from fixed banners */
-body.has-top-banner    { padding-top: calc(var(--top-banner-h) + var(--safe-top)); }
-body.has-bottom-banner { padding-bottom: calc(var(--bottom-banner-h) + var(--safe-bottom)); }
+/* Push content away from fixed banners (clamped to 82px so it never overshoots) */
+body.has-top-banner {
+  padding-top: calc(min(var(--top-banner-h), 82px) + var(--safe-top));
+}
+body.has-bottom-banner {
+  padding-bottom: calc(min(var(--bottom-banner-h), 82px) + var(--safe-bottom));
+}
 
-/* Keep navbar snug under the measured top height */
-body.has-top-banner .navbar.sticky-top { top: calc(var(--top-banner-h) + var(--safe-top)); }
+/* Keep navbar snug under the measured top height (also clamp) */
+body.has-top-banner .navbar.sticky-top {
+  top: calc(min(var(--top-banner-h), 82px) + var(--safe-top));
+}
 
 /* ── Sticky shells (height comes from CSS vars, updated by JS) ── */
 .sticky-top-shell{
   position: fixed; top: var(--safe-top); left: 0; right: 0;
-  width: 100%; height: var(--top-banner-h);
-  z-index: 9999; background: transparent; line-height: 0;
+  width: 100%;
+  height: min(var(--top-banner-h), 82px);  /* ⛔ hard cap */
+  z-index: 9999; background: #1e1e1e; line-height: 0;
 }
 .sticky-bottom-shell{
   position: fixed; bottom: var(--safe-bottom); left: 0; right: 0;
-  width: 100%; height: var(--bottom-banner-h);
-  z-index: 9999; background: transparent; line-height: 0;
+  width: 100%;
+  height: min(var(--bottom-banner-h), 82px);  /* ⛔ hard cap */
+  z-index: 9999; background: #111; line-height: 0;
 }
 .sticky-top-shell .p-0, .sticky-bottom-shell .p-0 { position: relative; padding: 0 !important; }
 
-/* === Bootstrap-like fluid media ===
-   width:100%; height:auto => no cropping; scales with viewport */
+/* Media inside sticky shells also respects the cap */
+.sticky-top-shell .banner-fluid-el,
+.sticky-bottom-shell .banner-fluid-el {
+  max-height: 82px;
+  object-fit: contain;
+}
+
+/* === Bootstrap-like fluid media (general) === */
 .banner-fluid-holder { width:100%; }
 .banner-fluid-el {
   display:block;
@@ -51,19 +65,26 @@ body.has-top-banner .navbar.sticky-top { top: calc(var(--top-banner-h) + var(--s
   display:flex; align-items:center; justify-content:center;
   cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,.35);
   transition:background .2s, transform .08s, border-color .2s;
+  z-index: 4; /* above link overlay */
 }
 .close-button-commercial:hover{
   background:rgba(7,18,27,.92); transform:scale(1.03); border-color:#fff;
 }
 
-/* Mobile: use mobile vars (JS also writes exact measured height) */
+/* Mobile: use mobile vars, also clamp to 82px (mobile defaults are 50px) */
 @media (max-width: 576px){
-  body.has-top-banner    { padding-top: calc(var(--top-banner-h-mobile) + var(--safe-top)); }
-  body.has-bottom-banner { padding-bottom: calc(var(--bottom-banner-h-mobile) + var(--safe-bottom)); }
-  body.has-top-banner .navbar.sticky-top { top: calc(var(--top-banner-h-mobile) + var(--safe-top)); }
+  body.has-top-banner {
+    padding-top: calc(min(var(--top-banner-h-mobile), 82px) + var(--safe-top));
+  }
+  body.has-bottom-banner {
+    padding-bottom: calc(min(var(--bottom-banner-h-mobile), 82px) + var(--safe-bottom));
+  }
+  body.has-top-banner .navbar.sticky-top {
+    top: calc(min(var(--top-banner-h-mobile), 82px) + var(--safe-top));
+  }
 
-  .sticky-top-shell    { height: var(--top-banner-h-mobile); }
-  .sticky-bottom-shell { height: var(--bottom-banner-h-mobile); }
+  .sticky-top-shell    { height: min(var(--top-banner-h-mobile), 82px); }
+  .sticky-bottom-shell { height: min(var(--bottom-banner-h-mobile), 82px); }
 
   .close-button-commercial{ right:8px; bottom:8px; width:30px; height:30px; font-size:16px; }
 }
@@ -75,55 +96,14 @@ body.has-top-banner .navbar.sticky-top { top: calc(var(--top-banner-h) + var(--s
 .banner-sidebar img, .banner-sidebar video{
   display:block; width:300px; height:250px; object-fit:cover; margin:0 auto;
 }
+
 /* Kill 0.5px rounding seams between banner and navbar */
-body.has-top-banner .navbar.sticky-top {
-  /* Pull the navbar up by 1px to overlap the banner bottom */
-  margin-top: -1px;
-}
-
-/* Optional: paint a 1px strip the same color as the navbar under the banner */
+body.has-top-banner .navbar.sticky-top { margin-top: -1px; }
 .sticky-top-shell::after {
-  content: "";
-  position: absolute;
-  left: 0; right: 0; bottom: -1px;
-  height: 1px;
-  background: #1e1e1e; /* match your navbar bg */
-  pointer-events: none;
+  content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px;
+  background: #1e1e1e; pointer-events: none;
 }
 
-/* Make sure the banner container itself can be perfectly measured */
-.banner-fluid-holder { width: 100%; }
-
-/* BS-like fluid media (no cropping) */
-.banner-fluid-el {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-/* Clickable overlay that covers the entire banner area */
-.banner-click-wrap {
-  position: relative;
-  width: 100%;
-  height: 100%;
-}
-
-.banner-click-overlay {
-  position: absolute;
-  inset: 0;                 
-  display: block;
-  z-index: 3;              
-}
-
-/* Make sure the close button is above the overlay */
-.close-button-commercial {
-  z-index: 4;
-}
-
-/* Fluid media (Bootstrap-like) */
-.banner-fluid-holder { width: 100%; }
-.banner-fluid-el {
-  display: block;
-  width: 100%;
-  height: auto;             
-}
+/* Clickable overlay covering creative (behind close button) */
+.banner-click-wrap { position: relative; width: 100%; height: 100%; }
+.banner-click-overlay { position: absolute; inset: 0; display: block; z-index: 3; }

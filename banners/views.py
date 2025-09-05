@@ -48,7 +48,7 @@ def _build_banner_context(request):
     else:
         banners = banners.order_by("-active", "-created_at")
 
-    paginator = Paginator(banners, 20)
+    paginator = Paginator(banners, 8)
     page_obj  = paginator.get_page(page)
 
     return {
@@ -126,7 +126,7 @@ def delete_banner(request, pk: int):
     b = get_object_or_404(Banner, pk=pk)
     b.delete()
     # simple tiny fragment that also closes the edit panel
-    resp = HttpResponse('<div class="alert alert-success mb-3 alert-dismissible fade show" role="alert">Banner deleted. <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>')
+    resp = HttpResponse('<div class="alert alert-danger mb-3 alert-dismissible fade show" role="alert">Banner deleted. <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>')
     resp["HX-Trigger"] = json.dumps({"bannersChanged": True, "close-edit-panel": True})
     return resp
 

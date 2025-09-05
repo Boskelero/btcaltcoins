@@ -1,0 +1,14 @@
+{# we call this when we click on generete from title to generate slug for article #}
+{% if not slug %}
+  <span class="text-muted small">Slug will be auto-generated from the title.</span>
+{% elif taken %}
+  <span class="text-danger small">Taken</span>
+  {% if suggestion %}
+    <button type="button" class="btn btn-link p-0 ms-2 small"
+            onclick="(function(){const el=document.getElementById('id_slug'); el.value='{{ suggestion }}'; el.dispatchEvent(new Event('input'));})();">
+      Use “{{ suggestion }}”
+    </button>
+  {% endif %}
+{% else %}
+  <span class="text-success small">Available</span>
+{% endif %}

@@ -2,24 +2,31 @@
 from __future__ import annotations
 from datetime import datetime
 from typing import Optional
+
+# Django
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import redirect_to_login
 from django.core.paginator import Paginator
 from django.db.models import Q
-from django.http import HttpRequest, HttpResponse, HttpResponseForbidden
+from django.http import (
+    HttpRequest,
+    HttpResponse,
+    HttpResponseForbidden,
+)
 from django.shortcuts import get_object_or_404, redirect, render
+from django.template.loader import render_to_string
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
 from django.utils.html import format_html
-from django.utils.text import slugify
+from django.utils.text import Truncator, slugify
 from django.views.decorators.http import require_http_methods
-from django.utils.text import Truncator
+
+# Local apps
+from articles.forms import EmailSubscriptionForm
 from articles.models import Article, Disclaimer
 from authors.models import Author
 from .forms import ArticleAuthorForm, AuthorEditForm
-from articles.forms import EmailSubscriptionForm
-
 
 HTMX_HEADER = "HX-Request"
 email_subscribe_form = EmailSubscriptionForm()
@@ -71,7 +78,7 @@ def author_article_create(request: HttpRequest) -> HttpResponse:
                 "acting_author": acting_author,
                 "is_edit": False,
                 "action_url": action_url,
-                "hx_enabled": False,   # keep navigation as normal redirect
+                "hx_enabled": False,
             },
         )
 
@@ -201,6 +208,7 @@ def author_article_edit(request: HttpRequest, pk: int) -> HttpResponse:
                 "is_edit": True,
                 "action_url": action_url,
                 "object": article,
+                "article": article,
                 "hx_enabled": False,   # keep as normal page submit + redirect
             },
         )
@@ -214,7 +222,6 @@ def author_article_edit(request: HttpRequest, pk: int) -> HttpResponse:
 
     form = ArticleAuthorForm(post_data, request.FILES, instance=article, user=request.user)
     if not form.is_valid():
-        print("EDIT form invalid:", form.errors.as_json())
         return render(
             request,
             "authors/create-and-edit-article-form.html",
@@ -225,6 +232,7 @@ def author_article_edit(request: HttpRequest, pk: int) -> HttpResponse:
                 "is_edit": True,
                 "action_url": action_url,
                 "object": article,
+                "article": article,
                 "hx_enabled": False,
             },
         )
@@ -259,6 +267,7 @@ def author_article_edit(request: HttpRequest, pk: int) -> HttpResponse:
                         "is_edit": True,
                         "action_url": action_url,
                         "object": article,
+                        "article": article,
                         "hx_enabled": False,
                     },
                 )
@@ -277,12 +286,14 @@ def author_article_edit(request: HttpRequest, pk: int) -> HttpResponse:
     url = reverse("articles:article_page" if obj.published else "articles:preview_article",
                 kwargs={"slug": obj.slug})
     title = Truncator(obj.title or "Untitled").chars(80)
-    messages.success(
+    messages.info(
         request,
-        format_html('✅ Article {}: “{}”. <a href="{}" target="_blank" rel="noopener" class="text-musted ms-2">{}</a>',
+        format_html('✅ Article {}: “{}”. <a href="{}" target="_blank" rel="noopener" class="text-muted ms-2">{}</a>',
             verb, title, url, link_label)
     )
 
+    if request.user.is_staff or request.user.is_superuser:
+        return redirect("staff_portal:dashboard")   # ← adjust to the correct URL name if different
     return redirect("authors:dashboard")
 
 # ───────── Dashboard ─────────
@@ -386,7 +397,7 @@ def author_edit(request: HttpRequest, pk: int | None = None) -> HttpResponse:
 
     form.save()
 
-    messages.success(request, "✅ Author profile updated.")
+    messages.info(request, "✅ Author profile updated.")
 
     if request.headers.get("HX-Request"):
         # Re-render the form area with the success flash visible
@@ -394,6 +405,7 @@ def author_edit(request: HttpRequest, pk: int | None = None) -> HttpResponse:
         return render(request, "authors/_author_edit_form.html", ctx)
 
     return redirect("authors:dashboard")
+
 
 # ───────── Public author page ─────────
 def view_author(request: HttpRequest, slug: str) -> HttpResponse:
@@ -413,3 +425,71 @@ def view_author(request: HttpRequest, slug: str) -> HttpResponse:
     }
     template = "cotton/article_list.html" if request.headers.get(HTMX_HEADER) else "author-page.html"
     return render(request, template, ctx)
+
+
+@login_required
+@require_http_methods(["POST", "DELETE"])
+def delete_article(request, pk):
+    article = get_object_or_404(Article, pk=pk)
+
+    # Optional permission check
+    if request.user != article.author.user and not request.user.is_staff:
+        return HttpResponseForbidden("Not allowed.")
+
+    title = article.title
+    article.delete()
+
+    messages.error(request, f"✅ Article “{title}” was deleted.")
+
+    # Redirect based on role
+    if request.user.is_staff:
+        redirect_url = reverse("staff_portal:dashboard")
+    else:
+        redirect_url = reverse("authors:dashboard")
+
+    # HTMX support
+    if request.headers.get("HX-Request"):
+        resp = HttpResponse(status=204)
+        resp["HX-Redirect"] = redirect_url
+        return resp
+
+    return redirect(redirect_url)
+
+
+
+def _next_unique_slug(base: str, *, exclude_pk=None, max_len: int = 200) -> str:
+    base = (slugify(base) or "untitled")[:max_len]
+    slug = base
+    i = 2
+    qs = Article.objects.all()
+    if exclude_pk:
+        qs = qs.exclude(pk=exclude_pk)
+    while qs.filter(slug=slug).exists():
+        suffix = f"-{i}"
+        slug = f"{base[:max_len - len(suffix)]}{suffix}"
+        i += 1
+    return slug
+
+@login_required
+def check_slug(request):
+    raw = request.GET.get("slug", "") or ""
+    exclude = request.GET.get("exclude") or None  # current article id on edit
+    normalized = slugify(raw)
+
+    taken = False
+    suggestion = ""
+    if normalized:
+        qs = Article.objects.all()
+        if exclude:
+            qs = qs.exclude(pk=exclude)
+        taken = qs.filter(slug=normalized).exists()
+        if taken:
+            suggestion = _next_unique_slug(normalized, exclude_pk=exclude)
+
+    html = render_to_string("authors/_slug_check.html", {
+        "raw": raw,
+        "slug": normalized,
+        "taken": taken,
+        "suggestion": suggestion,
+    })
+    return HttpResponse(html) 

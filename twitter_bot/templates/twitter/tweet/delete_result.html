@@ -1,5 +1,5 @@
 {# templates/twitter/tweet/delete_result.html #}
-<div class="alert {% if ok %}alert-success{% else %}alert-danger{% endif %} py-2 mb-3 d-flex justify-content-between align-items-center">
+<div class="alert {% if ok %}alert-danger{% else %}alert-warning{% endif %} py-2 mb-3 d-flex justify-content-between align-items-center">
   <div>
     {% if ok %}
       {{ msg|default:"🗑️ Tweet deleted." }}

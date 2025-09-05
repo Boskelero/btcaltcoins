@@ -1,20 +1,18 @@
-{% extends "dashboard/base-template.html" %}
+{% extends "staff_portal/base-template.html" %}
 {% block title %}Banner Dashboard{% endblock %}
 
 {% block content_wrapper %}
 <section class="container rounded-2 my-3 p-3" style="max-width:1500px;">
 
     <!-- KPI / feature panel -->
-<div id="banner-feature-panel"
-     hx-get="{% url 'banners:feature_panel' %}"
-     hx-trigger="load, bannersChanged from:body"
-     hx-swap="outerHTML">
-  <div class="text-muted small">Loading stats…</div>
-</div>
+    <div id="banner-feature-panel" hx-get="{% url 'banners:feature_panel' %}"
+        hx-trigger="load, bannersChanged from:body" hx-swap="outerHTML">
+        <div class="text-muted small">Loading stats…</div>
+    </div>
 
-<div id="banner-dashboard-spinner" class="my-2" style="display:none;">
-  <div class="spinner-border spinner-border-sm text-success" role="status" aria-label="Loading"></div>
-</div>
+    <div id="banner-dashboard-spinner" class="my-2" style="display:none;">
+        <div class="spinner-border spinner-border-sm text-success" role="status" aria-label="Loading"></div>
+    </div>
     <!-- Create panel (hidden until opened) -->
     <div class=" my-4">
         <div id="create-banner-container"><!-- HTMX loads the create form here --></div>
@@ -26,12 +24,9 @@
     </div>
 
     <!-- List -->
-<div id="banners-box"
-     hx-get="{% url 'banners:banner_list' %}"
-     hx-trigger="load"
-     hx-swap="outerHTML">
-  <div class="text-muted small">Loading banners…</div>
-</div>
+    <div id="banners-box" hx-get="{% url 'banners:banner_list' %}" hx-trigger="load" hx-swap="outerHTML">
+        <div class="text-muted small">Loading banners…</div>
+    </div>
 
 
 </section>

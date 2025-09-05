@@ -1,0 +1,53 @@
+{# image_generator/partials/forms/style_form.html #}
+<form method="post"
+      hx-post="{{ request.path }}"
+      hx-target="#styles-list-panel"
+      hx-swap="innerHTML">
+  {% csrf_token %}
+
+  <div class="mb-3">
+    <label class="form-label">Name</label>
+    {{ form.name }}
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Guide</label>
+    {{ form.guide }}
+    <div class="form-text">
+      Write a concise style guide. Example: “High-contrast cyberpunk, neon purple, clean lighting.”
+      Only one style can be the default at a time. The system does not auto-switch defaults—first unset the current default, then set a new one.
+      “Active” only controls visibility in the dropdown and does not affect generation unless the style is selected or set as the default.
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-6">
+      <div class="form-check mb-3">
+        {{ form.is_active }} <label class="form-check-label ms-1">Active</label>
+      </div>
+    </div>
+    <div class="col-6">
+      <div class="form-check mb-3">
+        {{ form.is_default }} <label class="form-check-label ms-1">Default</label>
+      </div>
+    </div>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Order</label>
+    {{ form.order }}
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Notes</label>
+    {{ form.notes }}
+  </div>
+
+  <div class="d-flex justify-content-between">
+    <button type="button" class="btn btn-outline-secondary"
+            onclick="document.getElementById('style-form-panel').innerHTML = ''">
+      Cancel
+    </button>
+    <button type="submit" class="btn btn-success">Save Style</button>
+  </div>
+</form>

@@ -1,6 +1,7 @@
 # prompts/views.py
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_http_methods
+from django.contrib.admin.views.decorators import staff_member_required
 from django.shortcuts import render, get_object_or_404, redirect
 from django.http import HttpResponse, HttpResponseBadRequest
 from django.core.paginator import Paginator
@@ -20,7 +21,7 @@ def _trigger(resp, event_name="promptsChanged"):
 
 
 # ───────────────── Feature panel (header + stats) fragment ────────────────
-@login_required
+@staff_member_required(login_url="login")
 def prompt_feature_panel(request):
     total = PromptTemplate.objects.count()
     active = PromptTemplate.objects.filter(is_active=True).count()
@@ -30,38 +31,29 @@ def prompt_feature_panel(request):
 
 
 # ───────────────── Dashboard (shell page) ─────────────────
-@login_required
+@staff_member_required(login_url="login")
 def prompt_dashboard(request):
     """Full page; list loads via HTMX into #prompt-list-container."""
-    return render(request, "prompt-dashboard.html", {})
+    return render(request, "prompts/prompt-dashboard.html", {})
 
 
 # ───────────────── Paginated list (HTMX partial) ─────────────────
 # prompts/views.py (only the two views below change)
 
-@login_required
+@staff_member_required(login_url="login")
 def prompt_dashboard(request):
     """Full page; list loads via HTMX into #prompt-list-container."""
     return render(
         request,
-        "prompt-dashboard.html",
+        "prompts/prompt-dashboard.html",
         {
             "category_choices": PromptTemplate.Category.choices,  # for the filter select
         },
     )
 
 
-@login_required
+@staff_member_required(login_url="login")
 def paginated_prompt_list(request):
-    """
-    HTMX partial: list of prompts with search + status filter + pagination.
-    Query params:
-      - q: search term
-      - status: "active" | "inactive" | ""
-      - category: one of PromptTemplate.Category values or ""
-      - sort: "updated" (default) | "name" | "category"
-      - page: page number
-    """
     q         = (request.GET.get("q") or "").strip()
     status    = (request.GET.get("status") or "").strip()
     category  = (request.GET.get("category") or "").strip()
@@ -119,14 +111,14 @@ def paginated_prompt_list(request):
 
 
 # ───────────────── Display a single card (read-only) ─────────────────
-@login_required
+@staff_member_required(login_url="login")
 def display_base_template(request, pk):
     template = get_object_or_404(PromptTemplate, pk=pk)
     return render(request, "prompts/prompt_card.html", {"template": template})
 
 
 # ───────────────── Edit (GET form / POST save) ─────────────────
-@login_required
+@staff_member_required(login_url="login")
 @require_http_methods(["GET", "POST"])
 def edit_base_template(request, pk):
     template = get_object_or_404(PromptTemplate, pk=pk)
@@ -188,14 +180,14 @@ def edit_base_template(request, pk):
     # Return the updated card + an OOB flash banner; also trigger list/feature refresh
     card_html  = render_to_string("prompts/prompt_card.html", {"template": template}, request=request)
     flash_html = render_to_string(
-        "prompts/_flash.html", {"msg": "Prompt saved.", "level": "success"}, request=request
+        "prompts/_flash.html", {"msg": "Prompt saved.", "level": "info"}, request=request
     )
     resp = HttpResponse(card_html + flash_html)
     return _trigger(resp, "promptsChanged")
 
 
 # ───────────────── Delete (HTMX) ─────────────────
-@login_required
+@staff_member_required(login_url="login")
 @require_http_methods(["DELETE"])
 def delete_base_template(request, pk):
     tpl = get_object_or_404(PromptTemplate, pk=pk)
@@ -206,7 +198,7 @@ def delete_base_template(request, pk):
 
         flash_html = render_to_string(
             "prompts/_flash.html",
-            {"msg": "Prompt deleted.", "level": "success"},
+            {"msg": "Prompt deleted.", "level": "danger"},
             request=request,
         )
 
@@ -226,7 +218,7 @@ def delete_base_template(request, pk):
 
 
 # ───────────────── Create (GET form / POST create) ─────────────────
-@login_required
+@staff_member_required(login_url="login")
 @require_http_methods(["GET", "POST"])
 def create_prompt(request):
     """
@@ -362,10 +354,7 @@ def create_prompt(request):
         }
         return render(request, "prompts/forms/prompt_create_form.html", ctx)
 
-    # Success:
-    #  - OOB append the new card into #prompt-grid for instant feedback
-    #  - OOB flash
-    #  - OOB clear/close the create form
+
     card_col_html   = render_to_string("prompts/_prompt_card_col.html", {"template": obj}, request=request)
     flash_html      = render_to_string("prompts/_flash.html", {"msg": "Prompt created.", "level": "success"}, request=request)
     close_form_html = render_to_string("prompts/_close_create_window.html", {}, request=request)

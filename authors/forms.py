@@ -3,7 +3,7 @@ from __future__ import annotations
 import re
 from datetime import timedelta
 from typing import Optional, Iterable
-
+from django.utils.text import slugify
 from django import forms
 from django.utils import timezone
 from django_ckeditor_5.widgets import CKEditor5Widget
@@ -25,6 +25,16 @@ PIN_CHOICES     = (("12", "12 hours"), ("24", "24 hours"))
 
 
 class ArticleAuthorForm(forms.ModelForm):
+
+    slug = forms.CharField(
+        required=False,
+        widget=forms.TextInput(attrs={
+            "placeholder": "Leave blank to auto-generate from the title",
+            "class": "form-control",
+            "id": "id_slug",
+        })
+    )
+
     # Publish controls
     publish_mode = forms.ChoiceField(choices=PUBLISH_CHOICES, initial="now", widget=forms.RadioSelect)
     publish_at   = forms.DateTimeField(
@@ -33,8 +43,7 @@ class ArticleAuthorForm(forms.ModelForm):
     )
 
     # Core selects
-    author     = forms.ModelChoiceField(queryset=Author.objects.none(),
-                                        widget=forms.Select(attrs={"class": "form-select"}))
+    author     = forms.ModelChoiceField(queryset=Author.objects.none(), widget=forms.Select(attrs={"class": "form-select"}))
     categories = forms.ModelMultipleChoiceField(
         queryset=Category.objects.order_by("name"),
         widget=forms.SelectMultiple(attrs={"class": "form-select", "size": 6}),
@@ -47,8 +56,7 @@ class ArticleAuthorForm(forms.ModelForm):
     )
 
     # Use taggit’s field/widget so the textbox is just "a, b, c"
-    tags = TagField(required=False, widget=TagWidget(attrs={"class": "form-control",
-                                                            "placeholder": "Comma separated"}))
+    tags = TagField(required=False, widget=TagWidget(attrs={"class": "form-control", "placeholder": "Comma separated"}))
 
     # Flags (hidden/removed for non-staff)
     social_media_push = forms.BooleanField(required=False, widget=forms.CheckboxInput(attrs={"class": "form-check-input"}))
@@ -65,6 +73,7 @@ class ArticleAuthorForm(forms.ModelForm):
         model = Article
         fields = [
             "title",
+            'slug',
             "content",
             "meta_title",
             "meta_description",
@@ -76,7 +85,6 @@ class ArticleAuthorForm(forms.ModelForm):
             "author",
             "categories",
             "disclaimer",
-            # flags & pinning
             "social_media_push",
             "is_featured",
             "google_index",
@@ -96,6 +104,10 @@ class ArticleAuthorForm(forms.ModelForm):
         }
 
     # ---------- helpers ----------
+    def clean_slug(self):
+        s = (self.cleaned_data.get("slug") or "").strip()
+        return slugify(s) if s else ""
+    
     @staticmethod
     def _csv_to_list(value: str) -> list[str]:
         if not value:

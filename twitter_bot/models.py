@@ -42,8 +42,6 @@ class TwitterBot(models.Model):
         return self.tweets.order_by("-created_at").first()
 
 
-
-
 class Tweet(models.Model):
     bot = models.ForeignKey(TwitterBot, on_delete=models.CASCADE, related_name="tweets")
     text = models.TextField()
@@ -55,4 +53,3 @@ class Tweet(models.Model):
         return f"Tweet by {self.bot.name} @ {self.created_at:%Y-%m-%d %H:%M}"
 
     
-

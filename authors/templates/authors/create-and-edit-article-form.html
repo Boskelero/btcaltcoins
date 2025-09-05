@@ -1,37 +1,58 @@
-{% extends "dashboard/base-template.html" %}
+{% extends "staff_portal/base-template.html" %}
 {% load static widget_tweaks %}
 
 {% block generic_html_tags %}
-  {{ form.media }}
-  <link rel="stylesheet" href="{% static 'css/home_made_ckeditor5/ckeditor-dark.css' %}">
-  <script src="https://unpkg.com/htmx.org@1.9.12" defer></script>
+{{ form.media }}
+<link rel="stylesheet" href="{% static 'css/home_made_ckeditor5/ckeditor-dark.css' %}">
+<script src="https://unpkg.com/htmx.org@1.9.12" defer></script>
 {% endblock %}
 
 {% block title %}{% if is_edit %}Edit Article{% else %}Create Article{% endif %}{% endblock %}
 
 {% block content_wrapper %}
 <section id="create-article-card" class="container rounded-2 p-3 my-5 border shadow-sm" style="max-width:1150px;">
-  {% if messages %}
-    {% for message in messages %}
-      <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
-        {{ message|safe }}
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-      </div>
-    {% endfor %}
-  {% endif %}
 
-  <div class="mb-3 d-flex justify-content-between align-items-start">
+  <div class="mb-3 d-flex justify-content-between align-items-start align-items-md-center gap-2 flex-wrap">
     <div>
       <div class="small text-muted">Logged in as</div>
       <div class="fw-semibold">{{ user_display|default:user.get_username }}</div>
       {% if acting_author %}
-        <div class="small text-muted mt-2">Writing as</div>
-        <div id="acting-author" class="fw-semibold">{{ acting_author.name }}</div>
+      <div class="small text-muted mt-2">Writing as</div>
+      <div id="acting-author" class="fw-semibold">{{ acting_author.name }}</div>
       {% endif %}
     </div>
-    <a href="{% url 'authors:dashboard' %}" class="text-muted small" style="text-decoration:none;">
-      <small>✍️ Back to author dashboard</small>
-    </a>
+
+    <div class="d-flex align-items-center gap-2">
+      {% if user.is_staff %}
+      <a href="{% url 'staff_portal:dashboard' %}" class="btn btn-outline-secondary btn-sm">
+        Back to staff portal
+      </a>
+      {% else %}
+      <a href="{% url 'authors:dashboard' %}" class="btn btn-outline-secondary btn-sm">
+        Back to author dashboard
+      </a>
+      {% endif %}
+
+      {% if is_edit and article %}
+      <div class="btn-group">
+        <button type="button" class="btn btn-outline-secondary btn-sm dropdown-toggle" data-bs-toggle="dropdown"
+          aria-expanded="false">
+          Manage
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+          <li>
+            <form method="post" action="{% url 'authors:delete_article' article.id %}"
+              onsubmit="return confirm('Delete this article? This cannot be undone.');">
+              {% csrf_token %}
+              <button type="submit" class="dropdown-item text-danger">
+                <i class="bi bi-trash"></i> Delete Article
+              </button>
+            </form>
+          </li>
+        </ul>
+      </div>
+      {% endif %}
+    </div>
   </div>
 
   <form
@@ -45,28 +66,95 @@
       hx-swap="outerHTML"
       hx-indicator="#save-indicator"
     {% endif %}
-  >
+    >
     {% csrf_token %}
+    
+    {# ── Slug row ── #}
+    <div id="slug-row" class="mb-3">
+      <label for="id_slug"
+            class="form-label fw-semibold d-flex justify-content-between align-items-center">
+        <span>Slug*</span>
 
-    <div>
-      <label class="form-label fw-semibold">Title</label>
+        {# live status badge goes in the label, right-aligned #}
+        <span id="slug-hint" class="small"
+              hx-get="{% url 'authors:check_slug' %}"
+              hx-trigger="keyup changed delay:300ms from:#id_slug"
+              hx-vals='js:{
+                "slug": document.querySelector("#id_slug")?.value || "",
+                "exclude": "{{ article.id|default:'' }}"
+              }'
+              hx-swap="outerHTML">
+          <span class="text-muted">Leave blank to auto-generate</span>
+        </span>
+      </label>
+
+      <div class="input-group">
+        {# make sure slug has id="id_slug" and form-control class #}
+        {{ form.slug|add_class:"form-control"|attr:"aria-describedby=slugHelp" }}
+        <button type="button" class="btn btn-outline-secondary" id="btn-slugify">
+          Generate from title
+        </button>
+      </div>
+
+      <div id="slugHelp" class="form-text">
+        Lowercase letters, numbers, and hyphens only (e.g. <code>institutional-crypto-trends</code>).
+      </div>
+
+      <div class="text-danger small">
+        {{ form.slug.errors|striptags }}
+      </div>
+    </div>
+
+    <script>
+      document.addEventListener('DOMContentLoaded', function () {
+        const title = document.querySelector('#id_title') || document.querySelector('input[name="title"]');
+        const slug  = document.querySelector('#id_slug');
+        const btn   = document.getElementById('btn-slugify');
+        if (!title || !slug || !btn) return;
+
+        const makeSlug = (t) => t.toLowerCase()
+          .trim()
+          .replace(/[^a-z0-9\s-]/g, '')
+          .replace(/\s+/g, '-')
+          .replace(/-+/g, '-')
+          .slice(0, 200);
+
+        btn.addEventListener('click', () => {
+          slug.value = makeSlug(title.value || 'untitled');
+          slug.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+      });
+    </script>
+    <style>
+      /* Stack the button under the input on small screens */
+      @media (max-width: 576px){
+        #slug-row .input-group{flex-wrap:wrap;}
+        #slug-row .input-group .form-control{margin-bottom:.5rem;}
+        #slug-row .input-group .btn{width:100%;}
+      }
+    </style>
+
+
+    <div class="my-3">
+      <label class="form-label fw-semibold">Title*</label>
       {{ form.title }}
       <div class="text-danger small">{{ form.title.errors|striptags }}</div>
     </div>
 
-    <div>
-      <label class="form-label fw-semibold">Content</label>
+
+    <div class="my-3">
+      <label class="form-label fw-semibold">Content*</label>
       {{ form.content }}
       <div class="text-danger small">{{ form.content.errors|striptags }}</div>
     </div>
 
-    <div class="row g-3">
+    <div class="row g-3 my-3">
       <div class="col-md-6">
-        <label class="form-label fw-semibold">Meta title</label>
+        <label class="form-label fw-semibold">Meta title*</label>
         {{ form.meta_title }} <div class="text-danger small">{{ form.meta_title.errors|striptags }}</div>
       </div>
       <div class="col-md-6">
-        <label class="form-label fw-semibold">Meta description</label>
+        <label class="form-label fw-semibold">Meta description*</label>
         {{ form.meta_description }} <div class="text-danger small">{{ form.meta_description.errors|striptags }}</div>
       </div>
       <div class="col-12">
@@ -80,7 +168,7 @@
       </div>
     </div>
 
-    <div class="row g-3">
+    <div class="row g-3 my-3">
       {% if user.is_staff %}
       <div class="col-md">
         <label class="form-label fw-semibold">Author</label>
@@ -108,8 +196,24 @@
       </div>
     </div>
 
-    {% if user.is_staff %}
-    <div class="my-3">
+
+
+    <div class="row g-3 my-4">
+      <div class="col-md-6">
+        <label class="form-label fw-semibold d-block">Publish</label>
+        {{ form.publish_mode }}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label fw-semibold">Publish at</label>
+        {{ form.publish_at }} <div class="text-danger small">{{ form.publish_at.errors|striptags }}</div>
+      </div>
+    </div>
+
+
+
+
+        {% if user.is_staff %}
+    <div class="my-5">
       <label class="form-label fw-semibold d-block">Flags (staff only)</label>
       <div class="row row-cols-2 row-cols-md-4 g-3 align-items-center">
         {% if form.social_media_push %}
@@ -152,9 +256,10 @@
     </div>
     {% endif %}
 
-    <div class="my-3">
-      <div class="d-flex justify-content-between align-items-center border-bottom pb-2 my-2 text-muted"
-           role="button" onclick="toggleAdvanced('advanced-block','advanced-arrow')">
+    {% if user.is_staff %}
+    <div class="mb-3">
+      <div class="d-flex justify-content-between align-items-center border-bottom pb-2 text-muted"
+          role="button" onclick="toggleAdvanced('advanced-block','advanced-arrow')">
         <small class="mb-0">Advanced</small>
         <small id="advanced-arrow">⬇️</small>
       </div>
@@ -181,17 +286,9 @@
         </div>
       </div>
     </div>
+    {% endif %}
 
-    <div class="row g-3 my-4">
-      <div class="col-md-6">
-        <label class="form-label fw-semibold d-block">Publish</label>
-        {{ form.publish_mode }}
-      </div>
-      <div class="col-md-6">
-        <label class="form-label fw-semibold">Publish at</label>
-        {{ form.publish_at }} <div class="text-danger small">{{ form.publish_at.errors|striptags }}</div>
-      </div>
-    </div>
+
 
     <button id="save-btn" class="my-3 btn btn-outline-primary btn-lg w-100" type="submit" form="article-form">
       {% if is_edit %}Save Changes{% else %}Save Article{% endif %}
@@ -204,6 +301,7 @@
     </div>
     {% endif %}
   </form>
+
 </section>
 
 <script>
@@ -220,7 +318,7 @@
     const isPinned = document.querySelector('input[name="is_pinned"]');
     const wrap = document.getElementById('pin-duration-wrap');
     if (!isPinned || !wrap) return;
-    function sync(){ wrap.style.display = isPinned.checked ? 'block' : 'none'; }
+    function sync() { wrap.style.display = isPinned.checked ? 'block' : 'none'; }
     isPinned.addEventListener('change', sync);
     sync();
   })();

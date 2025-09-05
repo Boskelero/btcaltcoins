@@ -23,8 +23,18 @@
                             <option value="1024x1024">Square (1024×1024)</option>
                             <option value="1024x1792">Portrait (1024×1792)</option>
                         </select>
+                        <div class="my-2">
+                            <label class="form-label small text-muted mb-1" for="style">Style</label>
+                            <select name="style_id" class="form-select">
+                                <option value="">Auto (use default)</option>
+                                {% for s in styles %}
+                                <option value="{{ s.id }}" {% if default_style and s.id == default_style.id %}selected{% endif %}>
+                                    {{ s.name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
                     </div>
-
                     <button class="btn btn-outline-success w-100 mt-3">Generate Image <i class="bi bi-image me-1"></i></button>
                 </form>
 

@@ -77,10 +77,9 @@ class TelegramBot(models.Model):
 
 class TelegramMessage(models.Model):
     class Status(models.TextChoices):
-        QUEUED   = "queued",   "Queued"
-        SENT     = "sent",     "Sent"
-        FAILED   = "failed",   "Failed"
-        DELETED  = "deleted",  "Deleted"
+        SCHEDULED = "scheduled", "Scheduled"
+        SENT      = "sent",     "Sent"
+        FAILED    = "failed",   "Failed"
 
     class MediaType(models.TextChoices):
         TEXT     = "text",     "Text"

@@ -8,8 +8,9 @@ class Banner(models.Model):
         STICKY_TOP = "sticky_top", "Sticky Top"
         STICKY_BOTTOM = "sticky_bottom", "Sticky Bottom"
         SIDEBAR = "sidebar", "Sidebar"
-        FEATURE = "feature", "Feature"
-
+        FEATURE = "feature", "Leaderboard"
+        # LEADERBOARD   = "leaderboard", "Leaderboard"
+        
     class CreativeType(models.TextChoices):
         IMAGE = "image", "Image / GIF"
         HTML  = "html",  "Raw HTML / JS"

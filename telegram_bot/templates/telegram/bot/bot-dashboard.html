@@ -1,5 +1,5 @@
 {# templates/telegram/bot/bot-dashboard.html #}
-{% extends "dashboard/base-template.html" %}
+{% extends "staff_portal/base-template.html" %}
 
 {% block title %} Telegram Bot {{bot.name}} {% endblock %}
 
@@ -127,10 +127,10 @@
                     hx-trigger="change" hx-target="#message-list-container" hx-swap="innerHTML"
                     hx-include="#msg-search">
                     <option value="">All statuses</option>
-                    <option value="queued">Queued</option>
+                    <option value="scheduled">Scheduled</option>
                     <option value="sent">Sent</option>
                     <option value="failed">Failed</option>
-                    <option value="deleted">Deleted</option>
+                    
                 </select>
             </div>
         </form>

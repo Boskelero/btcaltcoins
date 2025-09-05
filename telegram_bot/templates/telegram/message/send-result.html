@@ -1,4 +1,4 @@
-<!-- {# templates/telegram/message/send_result.html #}
+{# templates/telegram/message/send_result.html #}
 <div class="alert alert-{% if ok %}success{% else %}danger{% endif %} alert-dismissible fade show py-2 mb-3" role="alert">
   {% if ok %}
     ✅ Message sent.
@@ -6,4 +6,4 @@
     ⚠️ {{ error|default:"Failed to send." }}
   {% endif %}
   <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-</div> -->
+</div>

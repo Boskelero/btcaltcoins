@@ -1,22 +1,22 @@
 # telegram_bot/views.py
-
-# ───────────────────────── Imports ─────────────────────────
+# Standard library
 import re
 
+# Django
 from django.contrib.auth.decorators import user_passes_test
 from django.core.paginator import Paginator
-from django.db.models import Q, F
-from django.shortcuts import get_object_or_404, render, redirect
+from django.db.models import F, Q
+from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods, require_POST
 
+# First-party apps
 from prompts.models import PromptTemplate
+
+# Local
+from .core.gpt_engine import generate_message_text
+from .core.telegram_api import TelegramAPIError, delete_message_auto, send_message_auto
 from .models import TelegramBot, TelegramMessage
-from .core.telegram_api import (
-    send_message_auto,
-    delete_message_auto,
-    TelegramAPIError,
-)
 
 
 # ──────────────────────── Access control ───────────────────────
@@ -66,7 +66,7 @@ def get_telegram_bot_details(request, bot_id: int):
     ctx = {
         "bot": bot,
         "total_messages": messages.count(),
-        "messages": messages,  # if you render any list here
+        "messages": messages,
         "telegram_base_prompts": (
             PromptTemplate.objects
             .filter(app=PromptTemplate.App.TELEGRAM)
@@ -86,7 +86,7 @@ def bot_feature_panel(request, bot_id: int):
             bot=bot, status=TelegramMessage.Status.SENT
         ).count(),
         "stats_scheduled": TelegramMessage.objects.filter(
-            bot=bot, status=TelegramMessage.Status.QUEUED
+            bot=bot, status=TelegramMessage.Status.SCHEDULED 
         ).count(),
     }
     return render(request, "telegram/bot/bot-feature-panel.html", ctx)
@@ -202,7 +202,7 @@ def bot_details_panel(request, bot_id):
     ctx = {"bot": bot, "bot_rank_choices": bot_rank_choices, "saved": saved}
     resp = render(request, "telegram/bot/bot_details_panel.html", ctx)
     if saved:
-        _trigger(resp, "botChanged")  # refresh feature panel (header + stats)
+        _trigger(resp, "botChanged")
     return resp
 
 
@@ -261,62 +261,49 @@ def publish_message_view(request, bot_id: int):
 
 # ───────────────────────── Delete message ─────────────────────────
 @staff_or_super_required
-@require_http_methods(["POST"])  # from HTMX form
+@require_http_methods(["POST"])
 def delete_message_view(request, msg_id: int):
     msg = get_object_or_404(TelegramMessage, pk=msg_id)
     bot = msg.bot
     card_id = f"msg-{msg.id}"
 
-    # Local-only deletion (no Telegram call) if requested or no message_id recorded
+    # Local-only deletion
     if (request.POST.get("local") or "").strip() == "1" or not msg.message_id:
         msg.delete()
-        resp = render(
+        return render(
             request,
             "telegram/message/delete_result.html",
             {"ok": True, "card_id": card_id, "msg_txt": "Removed from database."},
         )
-        return _trigger(resp)
 
-    # Try deleting on Telegram, treat “not found” as already removed remotely
     try:
         delete_message_auto(bot=bot, chat_id=msg.chat_id, message_id=msg.message_id)
     except TelegramAPIError as e:
         emsg = str(e)
         if "not found" in emsg.lower() or "message to delete not found" in emsg.lower():
             msg.delete()
-            resp = render(
+            return render(
                 request,
                 "telegram/message/delete_result.html",
-                {
-                    "ok": True,
-                    "card_id": card_id,
-                    "msg_txt": "Message already gone on Telegram; removed locally.",
-                },
+                {"ok": True, "card_id": card_id, "msg_txt": "Message already gone on Telegram; removed locally."},
             )
-            return _trigger(resp)
-
+        # Error case: show red alert, do NOT remove card
         return render(
             request,
             "telegram/message/delete_result.html",
             {"ok": False, "error": f"Telegram error: {emsg}"},
         )
 
-    # Success on Telegram → delete locally
+    # Success on Telegram → delete locally & remove card OOB
     msg.delete()
-    resp = render(
+    return render(
         request,
         "telegram/message/delete_result.html",
         {"ok": True, "card_id": card_id, "msg_txt": "Message deleted on Telegram and removed locally."},
     )
-    return _trigger(resp)
-
 
 
 # ───────────────────────── Generate AI message ─────────────────────────
-# telegram_bot/views.py (add this near your other views)
-from django.views.decorators.http import require_POST
-from .core.gpt_engine import generate_message_text
-
 @staff_or_super_required
 @require_POST
 def generate_ai_message(request, bot_id: int):
@@ -330,7 +317,6 @@ def generate_ai_message(request, bot_id: int):
             "error": "⚠️ Error generating message. Please try again later.",
         })
 
-    # Return the send form partial with ai_text injected into the textarea
     return render(
         request,
         "telegram/message/forms/create-message.html",

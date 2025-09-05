@@ -1,6 +1,15 @@
 import os
 from pathlib import Path
 import environ
+from django.contrib.messages import constants as messages
+
+MESSAGE_TAGS = {
+    messages.DEBUG:   "secondary",
+    messages.INFO:    "info",
+    messages.SUCCESS: "success",
+    messages.WARNING: "warning",
+    messages.ERROR:   "danger",
+}
 
 
 # Load environment variables

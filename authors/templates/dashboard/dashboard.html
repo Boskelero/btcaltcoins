@@ -1,4 +1,4 @@
-{% extends "dashboard/base-template.html" %}
+{% extends "staff_portal/base-template.html" %}
 
 {% block title %}Author {{author.name}} Dashboard{% endblock %}
 
@@ -40,18 +40,18 @@
       <div class="d-flex gap-3">
         <div class="btn btn-outline-info btn-sm" style="cursor:pointer;"
           onclick="toggleAuthorFeaturePanel('toogle-edit-author-panel')">
-          Author details
+          <i class="bi bi-person-lines-fill me-1"></i> Author details
         </div>
         {% if user.is_staff %}
         <div class="btn btn-outline-info btn-sm" style="cursor:pointer;"
           onclick="toggleAuthorFeaturePanel('toogle-author-create-chatgpt-article')">
-          Create Article with Chatgpt
+          <i class="bi bi-file-earmark-text me-1"></i> Create Article with Chatgpt
         </div>
         <a href="{% url 'staff_portal:dashboard' %}" class="btn btn-outline-info btn-sm">
-            Staff portal
+           <i class="bi bi-activity"></i> Staff portal
         </a>
         {% endif %}
-        <a href="{% url 'authors:create-article' %}" class="btn btn-outline-success btn-sm">Create Article</a>
+        <a href="{% url 'authors:create-article' %}" class="btn btn-outline-warning btn-sm"><i class="bi bi-plus-circle me-1"></i> Create Article</a>
       </div>
     </div>
 

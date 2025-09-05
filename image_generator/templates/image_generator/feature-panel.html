@@ -11,8 +11,14 @@
             Image Generator
           </h5>
           <p class="text-muted small mb-0">
-            Generate AI images from text or from a reference image. Nothing is stored; preview first, then download if
-            you like it.
+
+            <strong>How it works:</strong> Generate an image from your input. You can provide a reference URL or write
+            your own prompt.
+            Each generation automatically applies all <em>active</em> image prompts and the <em>default style</em>.
+            To exclude them, deactivate the relevant prompts or unset the default style.
+            If no prompts or default style are active, only your input is sent to the generator.
+
+
           </p>
         </div>
 
@@ -24,6 +30,12 @@
             onclick="toggleImageGeneratorFeaturePanel('toggle-image-generator-promt-panel')">
             <i class="bi bi-folder-plus me-1"></i>
             View image prompts
+          </button>
+
+          <button class="btn btn-outline-info btn-sm"
+            onclick="toggleImageGeneratorFeaturePanel('toggle-image-generator-add-style-panel')">
+            <i class="bi bi-folder-plus me-1"></i>
+            View Styles
           </button>
         </div>
       </div>
@@ -60,29 +72,4 @@
     </section>
   </div>
 
-  <!-- Collapsible list of prompts -->
-  <!-- <div id="toggle-image-generator-promt-panel" style="display:none;" class="col-12">
-    <div class="card border-0 shadow-sm">
-      <div class="card-body">
-        <h6 class="fw-bold mb-2">Active image prompts</h6>
-        {% if image_prompts %}
-          <div class="d-flex flex-column gap-2">
-            {% for p in image_prompts %}
-              <div class="border rounded p-2">
-                <div class="d-flex justify-content-between align-items-center">
-                  <div class="fw-semibold">{{ p.name }}</div>
-                  <span class="badge text-bg-success">Active</span>
-                </div>
-                {% if p.system_preamble %}
-                  <pre class="small mt-2 mb-0" style="white-space:pre-wrap;">{{ p.system_preamble }}</pre>
-                {% endif %}
-              </div>
-            {% endfor %}
-          </div>
-        {% else %}
-          <div class="alert alert-warning small mb-0">No active image prompts.</div>
-        {% endif %}
-      </div>
-    </div>
-  </div> -->
 </div>

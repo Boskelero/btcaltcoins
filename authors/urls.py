@@ -9,7 +9,9 @@ urlpatterns = [
     path("articles/", views.author_articles_list, name="author-my-articles"),
     
     path("articles/create-article/", views.author_article_create, name="create-article"),
+    path("articles/check-slug/", views.check_slug, name="check_slug"),
     path("articles/<int:pk>/edit/", views.author_article_edit, name="edit-article"),
+    path("articles/<int:pk>/delete/", views.delete_article, name="delete_article"),
 
     # Edit author profile:
     path("profile/edit/", views.author_edit, name="edit-author"),             

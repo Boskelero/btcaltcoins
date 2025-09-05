@@ -13,7 +13,7 @@ def render_banner(
     position,
     sticky=False,
     dom_id="",
-    hide_hours=4,
+    hide_hours=1,
     height=None,
     mobile_height=None,
 ):
@@ -126,68 +126,75 @@ def render_banner(
     )
 
     wrapper = f"""
-    <div id="{element_id}" class="sticky-banner {shell_class}"{style_attr}>
-      <div class="p-0 d-flex justify-content-between align-items-center h-100">
-        <div class="flex-grow-1 h-100">{html}</div>
-        <button id="{element_id}-close" class="close-button-commercial" type="button" aria-label="Close banner">X</button>
-      </div>
-    </div>
+        <div id="{element_id}" class="sticky-banner {shell_class}"{style_attr}>
+        <div class="p-0 d-flex justify-content-between align-items-center h-100">
+            <div class="flex-grow-1 h-100">{html}</div>
+            <button id="{element_id}-close" class="close-button-commercial" type="button" aria-label="Close banner">X</button>
+        </div>
+        </div>
 
-    <script>(function(){{
-      var H={{h:{int(hide_hours)}, k:"{position}Dismissed", c:"hide_{position}"}},
-          el=document.getElementById("{element_id}"),
-          btn=document.getElementById("{element_id}-close"),
-          varName="{var_name}",
-          varNameM="{var_name_m}";
+        <script>(function(){{
+        var H={{h:{int(hide_hours)}, k:"{position}Dismissed", c:"hide_{position}"}},
+            el=document.getElementById("{element_id}"),
+            btn=document.getElementById("{element_id}-close"),
+            varName="{var_name}",
+            varNameM="{var_name_m}",
+            CAP=82; // <= hard cap in px
 
-      if(!el||!btn) return;
+        if(!el||!btn) return;
 
-      function setC(n,v,h){{var d=new Date(Date.now()+h*3600000);document.cookie=n+"="+v+";expires="+d.toUTCString()+";path=/";}}
-      function getC(n){{var m=document.cookie.match(new RegExp("(?:^|; )"+n+"=([^;]*)"));return m?m[1]:null;}}
-      function save(){{try{{localStorage.setItem(H.k, Date.now());}}catch(e){{setC(H.c, Date.now(), H.h);}}}}
-      function load(){{try{{return parseInt(localStorage.getItem(H.k),10);}}catch(e){{return parseInt(getC(H.c),10);}}}}
+        function setC(n,v,h){{var d=new Date(Date.now()+h*3600000);document.cookie=n+"="+v+";expires="+d.toUTCString()+";path=/";}}
+        function getC(n){{var m=document.cookie.match(new RegExp("(?:^|; )"+n+"=([^;]*)"));return m?m[1]:null;}}
+        function save(){{try{{localStorage.setItem(H.k, Date.now());}}catch(e){{setC(H.c, Date.now(), H.h);}}}}
+        function load(){{try{{return parseInt(localStorage.getItem(H.k),10);}}catch(e){{return parseInt(getC(H.c),10);}}}}
 
-      function measure(){{
-        var inner = el.querySelector('.banner-fluid-holder');
-        var h = inner ? Math.round(inner.getBoundingClientRect().height) : Math.round(el.offsetHeight);
-        el.style.height = h + "px";                               // lock shell
-        document.documentElement.style.setProperty(varName, h + "px");   // sync padding / navbar offset
-        if (window.matchMedia("(max-width: 576px)").matches) {{
-          document.documentElement.style.setProperty(varNameM, h + "px");
+        function measure(){{
+            var inner = el.querySelector('.banner-fluid-holder');
+            var h = inner ? Math.round(inner.getBoundingClientRect().height) : Math.round(el.offsetHeight);
+
+            // ⛔ clamp to 82px max
+            h = Math.min(h, CAP);
+
+            // lock shell & sync CSS vars used for padding/navbar offset
+            el.style.height = h + "px";
+            document.documentElement.style.setProperty(varName, h + "px");
+            if (window.matchMedia("(max-width: 576px)").matches) {{
+            document.documentElement.style.setProperty(varNameM, h + "px");
+            }}
         }}
-      }}
 
-      var raf;
-      function onResize(){{ cancelAnimationFrame(raf); raf = requestAnimationFrame(measure); }}
+        var raf;
+        function onResize(){{ cancelAnimationFrame(raf); raf = requestAnimationFrame(measure); }}
 
-      function bindLoads(){{
-        var media = el.querySelectorAll(".banner-fluid-el");
-        media.forEach(function(m){{
-          if (m.tagName === "IMG") {{
-            m.addEventListener("load", measure);
-          }} else {{
-            m.addEventListener("loadeddata", measure);
-            m.addEventListener("loadedmetadata", measure);
-          }}
-        }});
-      }}
+        function bindLoads(){{
+            var media = el.querySelectorAll(".banner-fluid-el");
+            media.forEach(function(m){{
+            if (m.tagName === "IMG") {{
+                m.addEventListener("load", measure);
+            }} else {{
+                m.addEventListener("loadeddata", measure);
+                m.addEventListener("loadedmetadata", measure);
+            }}
+            }});
+        }}
 
-      function show(){{
-        el.style.display="block";
-        document.body.classList.add("{body_class}");
-        bindLoads();
-        measure();
-        window.addEventListener("resize", onResize, {{passive:true}});
-      }}
+        function show(){{
+            el.style.display="block";
+            document.body.classList.add("{body_class}");
+            bindLoads();
+            measure();
+            window.addEventListener("resize", onResize, {{passive:true}});
+        }}
 
-      function hide(){{
-        el.style.display="none";
-        document.body.classList.remove("{body_class}");
-        window.removeEventListener("resize", onResize);
-      }}
+        function hide(){{
+            el.style.display="none";
+            document.body.classList.remove("{body_class}");
+            window.removeEventListener("resize", onResize);
+        }}
 
-      var last=load(), now=Date.now(), left=H.h*3600000-(now-(last||0));
-      if(isNaN(last)||left<=0){{ show(); btn.addEventListener("click", function(){{ hide(); save(); }}); }}
-    }})();</script>
-    """
+        var last=load(), now=Date.now(), left=H.h*3600000-(now-(last||0));
+        if(isNaN(last)||left<=0){{ show(); btn.addEventListener("click", function(){{ hide(); save(); }}); }}
+        }})();</script>
+        """
     return mark_safe(wrapper)
+

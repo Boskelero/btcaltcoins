@@ -33,7 +33,7 @@ def dashboard(request):
         "articles_published": Article.objects.filter(published=True).count(),
         "articles_scheduled": Article.objects.filter(published=False, publish_at__gt=now).count(),
     }
-    return render(request, "staff-portal-dashboard.html", ctx)
+    return render(request, "staff_portal/staff-portal-dashboard.html", ctx)
 
 
 # ───────── AUTHORS List (own page) ─────────

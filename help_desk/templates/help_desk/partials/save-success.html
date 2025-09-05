@@ -1,7 +1,8 @@
 {# help_desk/templates/help_desk/partials/save-success.html #}
 <!-- Using this after we have created a Help topic -->
-<div class="alert alert-success mb-3 alert-dismissible fade show" id="help-topic-form-wrap" role="alert">
-  {{ message|default:"Saved successfully." }}
+{% if message %}
+<div class="alert alert-{{ level|default:'success' }} alert-dismissible fade show my-2" role="alert">
+  {{ message|safe }}
   <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
 </div>
-
+{% endif %}

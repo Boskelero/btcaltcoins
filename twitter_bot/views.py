@@ -1,27 +1,26 @@
 # twitter/views.py
 
-# ─── Django Core ───────────────────────────────────────────────
 from django.contrib.auth.decorators import user_passes_test
-from django.views.decorators.http import require_POST
 from django.core.paginator import Paginator
+from django.db.models import Q
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
 from django.views.decorators.csrf import csrf_exempt
-from django.db.models import Q 
+from django.views.decorators.http import require_http_methods, require_POST
 
-# ─── Third-Party & Standard Library ────────────────────────────
-import base64
-
-# ─── App Imports ───────────────────────────────────────────────
+# Project apps
+from prompts.models import PromptTemplate
+from twitter_bot.core.twitter_api import (
+    TwitterAPIError,
+    delete_tweet as twitter_delete_tweet,
+    parse_tweet_id_from_url,
+    post_tweet,
+)
 from twitter_bot.models import Tweet, TwitterBot
-from prompts.models import PromptTemplate 
-from .core.gpt_engine import generate_tweet_text
-from .core.twitter_api import post_tweet
-import re
-from django.views.decorators.http import require_http_methods
-from .core.twitter_api import delete_tweet as twitter_delete_tweet
 
+# Local
+from .core.gpt_engine import generate_tweet_text
 
 
 # ───────────────────────────────────────────────────────────────
@@ -55,7 +54,7 @@ def twitter_dashboard(request):
         "twitter_base_prompts": twitter_base_prompts, 
     }
 
-    return render(request, "twitter-dashboard.html", ctx)
+    return render(request, "twitter/twitter-dashboard.html", ctx)
 
 
 # ── Paginated Tweet List (HTMX fragment) ───────────────────────
@@ -81,7 +80,7 @@ def paginated_tweet_list(request, bot_id):
         "tweets": page.object_list,
         "page_obj": page,
         "paginator": paginator,
-        "current_q": q,  # <-- for pagination links
+        "current_q": q,
     }
 
     if request.headers.get("HX-Request"):
@@ -109,7 +108,6 @@ def edit_bot_prompt(request, pk):
 
 
 # ── Edit Bot Details (rank, desc, etc.) ────────────────────────
-from django.db.models import Count
 @staff_or_super_required
 def bot_details_panel(request, bot_id):
     """
@@ -152,9 +150,7 @@ def get_bot_prompt_card(request, pk):
     return render(request, "twitter/prompts/twitter_bot_prompt_card.html", {"bot": bot})
 
 
-
 # ── Generate Tweet with AI (POST + CSRF exempt) ────────────────
-
 @csrf_exempt
 @staff_or_super_required
 @require_POST
@@ -172,19 +168,6 @@ def generate_tweet_view(request, pk):
 
 
 # ── Publish Simple Tweet  ─────────────────────────
-# twitter/views.py
-from django.views.decorators.http import require_POST
-from django.shortcuts import get_object_or_404, render
-from twitter_bot.models import TwitterBot, Tweet
-from twitter_bot.core.twitter_api import post_tweet, TwitterAPIError
-
-# twitter/views.py
-from django.shortcuts import render, get_object_or_404
-from django.views.decorators.http import require_POST, require_http_methods
-from twitter_bot.models import TwitterBot, Tweet
-from twitter_bot.core.twitter_api import post_tweet, delete_tweet as twitter_delete_tweet, TwitterAPIError, parse_tweet_id_from_url
-
-# A small helper
 def _trigger(resp, event_name="tweetsChanged"):
     resp["HX-Trigger"] = event_name
     return resp
@@ -192,7 +175,7 @@ def _trigger(resp, event_name="tweetsChanged"):
 @staff_or_super_required
 @require_POST
 def publish_tweet_view(request, pk):
-    get_object_or_404(TwitterBot, pk=pk)  # permissions/ownership check
+    get_object_or_404(TwitterBot, pk=pk)
     text = (request.POST.get("tweet_text") or "").strip()
     if not text:
         return render(request, "twitter/tweet/publish_result.html", {"ok": False, "error": "Please enter some tweet text."})
@@ -201,7 +184,7 @@ def publish_tweet_view(request, pk):
     image_bytes = image_file.read() if image_file else None
 
     try:
-        res = post_tweet(text=text, image_bytes=image_bytes)  # returns {"tweet_id","tweet_url"}
+        res = post_tweet(text=text, image_bytes=image_bytes)
         tweet_id  = res.get("tweet_id", "")
         tweet_url = res.get("tweet_url", "")
     except TwitterAPIError as e:
@@ -214,7 +197,7 @@ def publish_tweet_view(request, pk):
         "tweet_url": tweet_url,
         "text": text,
     })
-    return _trigger(resp)  # 🔔 tell the page to refresh list + stats
+    return _trigger(resp)
 
 
 @staff_or_super_required
@@ -250,7 +233,6 @@ def delete_tweet_view(request, tweet_id):
     return _trigger(resp)
 
 
-# twitter/views.py
 @staff_or_super_required
 def bot_stats_card(request, bot_id):
     bot = get_object_or_404(TwitterBot, pk=bot_id)

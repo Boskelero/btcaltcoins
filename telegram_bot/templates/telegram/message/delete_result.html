@@ -1,18 +1,18 @@
 {# templates/telegram/message/delete_result.html #}
-<div
-  class="alert {% if ok %}alert-success{% else %}alert-danger{% endif %} py-2 mb-3 d-flex justify-content-between align-items-center">
-  <div>
+<div class="alert {% if ok %}alert-danger{% else %}alert-warning{% endif %}
+            py-2 mb-3 d-flex justify-content-between align-items-center" role="alert">
+  <div class="me-2">
     {% if ok %}
-    🗑️ {{ msg_txt|default:"Message deleted." }}
+      🗑️ {{ msg_txt|default:"Message deleted." }}
     {% else %}
-    ⚠️ {{ error|default:"Failed to delete message." }}
+      ⚠️ {{ error|default:"Failed to delete message." }}
     {% endif %}
   </div>
 
-  {% if ok and card_id %}
-  <!-- Remove the card from DOM -->
-  <div id="{{ card_id }}" hx-swap-oob="delete"></div>
-  {% endif %}
   <button type="button" class="btn-close ms-2" data-bs-dismiss="alert" aria-label="Close"></button>
-
 </div>
+
+{% if ok and card_id %}
+  {# Remove the card by replacing its outerHTML with empty content #}
+  <template id="{{ card_id }}" hx-swap-oob="outerHTML"></template>
+{% endif %}
