@@ -10,13 +10,14 @@ from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
 from django.urls import reverse
+from django.views.decorators.csrf import csrf_protect
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from .forms import HelpArticleForm, HelpTopicForm
 from .models import HelpArticle, HelpTopic
 
 
 # ────────────────────────────── Helpers ──────────────────────────────
-
 PAGE_SIZE = 8  # unify page size across list + cards for paginator
 
 def _topics_qs():
@@ -41,35 +42,34 @@ def _articles_filtered(q: str, topic_slug: str):
     return qs.select_related("topic").order_by("topic__order", "order", "-created_at")
 
 
-# ────────────────────────────── Pages and sections on Dashboard ────────────────────────────────
-
+# ────────────────────────────── Pages / Sections ────────────────────────────────
 @staff_member_required(login_url="login")
+@require_GET
 def dashboard(request: HttpRequest) -> HttpResponse:
     topics = _topics_qs()
     return render(request, "help_desk/dashboard.html", {"topics": topics})
 
 
 @staff_member_required(login_url="login")
+@require_GET
 def help_desk_feature_panel(request: HttpRequest) -> HttpResponse:
     total_articles = HelpArticle.objects.count()
     total_topics = HelpTopic.objects.count()
     return render(
         request,
         "help_desk/feature-panel.html",
-        {
-            "total_articles": total_articles,
-            "total_topics": total_topics,
-        },
+        {"total_articles": total_articles, "total_topics": total_topics},
     )
 
-# ─────────────── HTMX: Display Search result and show all articles ───────────────
+
+# ─────────────── HTMX: list/search ───────────────
 @staff_member_required(login_url="login")
+@require_GET
 def article_list(request: HttpRequest) -> HttpResponse:
     q = (request.GET.get("q") or "").strip()
     topic_slug = (request.GET.get("topic") or "").strip()
 
     qs = _articles_filtered(q, topic_slug)
-
     paginator = Paginator(qs, PAGE_SIZE)
     page_obj = paginator.get_page(request.GET.get("page"))
 
@@ -91,6 +91,7 @@ def article_list(request: HttpRequest) -> HttpResponse:
 
 
 @staff_member_required(login_url="login")
+@require_GET
 def article_detail(request: HttpRequest, slug: str) -> HttpResponse:
     article = get_object_or_404(HelpArticle, slug=slug, is_published=True)
 
@@ -99,11 +100,12 @@ def article_detail(request: HttpRequest, slug: str) -> HttpResponse:
     total_in_topic = 0
 
     if article.topic_id:
-        # Order the topic’s articles the same way you list them
-        qs = (HelpArticle.objects
-              .filter(is_published=True, topic_id=article.topic_id)
-              .order_by("order", "-created_at", "pk")
-              .values("slug", "title"))
+        qs = (
+            HelpArticle.objects
+            .filter(is_published=True, topic_id=article.topic_id)
+            .order_by("order", "-created_at", "pk")
+            .values("slug", "title")
+        )
         items = list(qs)
         total_in_topic = len(items)
 
@@ -123,13 +125,14 @@ def article_detail(request: HttpRequest, slug: str) -> HttpResponse:
         "article": article,
         "prev_item": prev_item,
         "next_item": next_item,
-        "pos_in_topic": pos_in_topic,       # e.g., 4
-        "total_in_topic": total_in_topic,   # e.g., 6
+        "pos_in_topic": pos_in_topic,
+        "total_in_topic": total_in_topic,
     }
     return render(request, "help_desk/article-detail.html", ctx)
 
 
 @staff_member_required(login_url="login")
+@require_GET
 def search(request: HttpRequest) -> HttpResponse:
     q = (request.GET.get("q") or "").strip()
     qs = HelpArticle.objects.filter(is_published=True)
@@ -140,6 +143,8 @@ def search(request: HttpRequest) -> HttpResponse:
 
 # ─────────────── Article create/edit (full-page, no HTMX) ───────────────
 @staff_member_required(login_url="login")
+@require_http_methods(["GET", "POST"])
+@csrf_protect
 def article_create(request: HttpRequest) -> HttpResponse:
     if request.method == "POST":
         form = HelpArticleForm(request.POST, request.FILES)
@@ -155,15 +160,13 @@ def article_create(request: HttpRequest) -> HttpResponse:
     return render(
         request,
         "help_desk/article-form.html",
-        {
-            "form": form,
-            "is_edit": False,
-            "action_url": reverse("help_desk:article_create"),
-        },
+        {"form": form, "is_edit": False, "action_url": reverse("help_desk:article_create")},
     )
 
 
 @staff_member_required(login_url="login")
+@require_http_methods(["GET", "POST"])
+@csrf_protect
 def article_edit(request: HttpRequest, pk: int) -> HttpResponse:
     article = get_object_or_404(HelpArticle, pk=pk)
     if request.method == "POST":
@@ -187,29 +190,15 @@ def article_edit(request: HttpRequest, pk: int) -> HttpResponse:
     )
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-# ─────────────── HTMX partials: Display all Fqa articles ───────────────
+# ─────────────── HTMX partials: Faq cards ───────────────
 @staff_member_required(login_url="login")
+@require_GET
 def article_cards(request: HttpRequest) -> HttpResponse:
     q = (request.GET.get("q") or "").strip()
     topic_slug = (request.GET.get("topic") or "").strip()
     page = request.GET.get("page")
 
     qs = _articles_filtered(q, topic_slug)
-
     paginator = Paginator(qs, PAGE_SIZE)
     page_obj = paginator.get_page(page)
 
@@ -220,15 +209,14 @@ def article_cards(request: HttpRequest) -> HttpResponse:
     return render(
         request,
         "help_desk/partials/fqa_articles/article-cards.html",
-        {
-            "articles": page_obj.object_list,
-            "page_obj": page_obj,
-            "base_qs": base_qs,
-        },
+        {"articles": page_obj.object_list, "page_obj": page_obj, "base_qs": base_qs},
     )
 
-# ─────────────── HTMX partials: create topic ───────────────
+
+# ─────────────── Topics: create / edit / delete (HTMX) ───────────────
 @staff_member_required(login_url="login")
+@require_http_methods(["GET", "POST"])
+@csrf_protect
 def topic_new(request: HttpRequest) -> HttpResponse:
     """
     HTMX endpoint to render/submit the Create Topic form inline.
@@ -244,16 +232,16 @@ def topic_new(request: HttpRequest) -> HttpResponse:
                 request=request,
             )
             resp = HttpResponse(html)
-            resp["HX-Trigger"] = json.dumps(
-                {"help-topic-saved": {"id": topic.id, "slug": topic.slug}}
-            )
+            resp["HX-Trigger"] = json.dumps({"help-topic-saved": {"id": topic.id, "slug": topic.slug}})
             return resp
     else:
         form = HelpTopicForm()
 
     return render(request, "help_desk/partials/topics/topic-form.html", {"form": form})
 
+
 @staff_member_required(login_url="login")
+@require_GET
 def topics_grid(request: HttpRequest) -> HttpResponse:
     topics = (
         HelpTopic.objects.filter(is_active=True)
@@ -262,9 +250,11 @@ def topics_grid(request: HttpRequest) -> HttpResponse:
     )
     return render(request, "help_desk/partials/topics/topics-grid.html", {"topics": topics})
 
-# views.py
+
 @staff_member_required(login_url="login")
-def topic_edit(request, pk: int) -> HttpResponse:
+@require_http_methods(["GET", "POST"])
+@csrf_protect
+def topic_edit(request: HttpRequest, pk: int) -> HttpResponse:
     """
     HTMX endpoint to render/submit the Edit Topic form inline.
     On success, returns an alert and fires `help-topic-saved` so the grid refreshes.
@@ -277,10 +267,7 @@ def topic_edit(request, pk: int) -> HttpResponse:
             topic = form.save()
             html = render_to_string(
                 "help_desk/partials/save-success.html",
-                {
-                    "message": f"Topic “{topic.name}” updated.",
-                    "level": "info", 
-                },
+                {"message": f"Topic “{topic.name}” updated.", "level": "info"},
                 request=request,
             )
             resp = HttpResponse(html)
@@ -297,25 +284,21 @@ def topic_edit(request, pk: int) -> HttpResponse:
 
 
 @staff_member_required(login_url="login")
+@require_POST
+@csrf_protect
 def topic_delete(request: HttpRequest, pk: int) -> HttpResponse:
     topic = get_object_or_404(HelpTopic, pk=pk)
+    name = topic.name
+    topic.delete()
+    messages.error(request, f"Topic '{name}' deleted.")
+    resp = HttpResponse()
+    resp["HX-Redirect"] = reverse("help_desk:dashboard")
+    return resp
 
-    if request.method == "POST":
-        name = topic.name
-        topic.delete()
-        messages.error(request, f"Topic '{name}' deleted.")
-        response = HttpResponse()
-        response["HX-Redirect"] = reverse("help_desk:dashboard")
-        return response
-
-    return redirect("help_desk:dashboard")
-
-
-# help_desk/views.py
-from django.views.decorators.http import require_POST
 
 @staff_member_required(login_url="login")
 @require_POST
+@csrf_protect
 def article_delete(request: HttpRequest, pk: int) -> HttpResponse:
     article = get_object_or_404(HelpArticle, pk=pk)
     title = article.title
