@@ -109,15 +109,15 @@
     <div class="container mt-3">
       <!-- Search -->
       <form id="tweet-search-form" class="row g-2 align-items-stretch mb-3"
-        hx-get="{% url 'twitter:paginated_tweet_list' bot.id %}" hx-target="#tweet-list-container" hx-swap="innerHTML"
+        hx-get="{% url 'twitter:paginated_tweet_list' %}" hx-target="#tweet-list-container" hx-swap="innerHTML"
         hx-push-url="false">
         <div class="col-md-8">
           <div class="input-group">
             <input id="tweet-q" class="form-control" type="search" name="q" placeholder="Search tweet text or URL…"
-              hx-get="{% url 'twitter:paginated_tweet_list' bot.id %}" hx-trigger="keyup changed delay:250ms"
+              hx-get="{% url 'twitter:paginated_tweet_list' %}" hx-trigger="keyup changed delay:250ms"
               hx-target="#tweet-list-container" hx-swap="innerHTML" hx-include="#tweet-search-form">
             <button class="btn btn-outline-secondary" type="button" title="Clear"
-              hx-get="{% url 'twitter:paginated_tweet_list' bot.id %}" hx-target="#tweet-list-container"
+              hx-get="{% url 'twitter:paginated_tweet_list' %}" hx-target="#tweet-list-container"
               hx-swap="innerHTML" hx-include="#tweet-search-form" hx-vals='{"q": ""}'>×</button>
           </div>
         </div>
@@ -127,7 +127,7 @@
       </form>
 
       <!-- Results -->
-      <div class="row g-3" id="tweet-list-container" hx-get="{% url 'twitter:paginated_tweet_list' bot.id %}"
+      <div class="row g-3" id="tweet-list-container" hx-get="{% url 'twitter:paginated_tweet_list' %}"
         hx-trigger="load, tweetsChanged from:body"
         hx-target="#tweet-list-container" hx-swap="innerHTML">
         <!-- Tweets load here -->

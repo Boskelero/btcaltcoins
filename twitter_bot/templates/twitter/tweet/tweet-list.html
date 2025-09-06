@@ -118,7 +118,7 @@
     <div class="d-flex justify-content-between w-100 p-2">
         {% if page_obj.has_previous %}
         <button
-            hx-get="{% url 'twitter:paginated_tweet_list' bot.id %}?page={{ page_obj.previous_page_number }}&q={{ current_q|urlencode }}"
+            hx-get="{% url 'twitter:paginated_tweet_list' %}?page={{ page_obj.previous_page_number }}&q={{ current_q|urlencode }}"
             hx-target="#tweet-list-container" hx-swap="innerHTML" class="btn btn-sm btn-outline-warning">
             Previous
         </button>
@@ -128,7 +128,7 @@
 
         {% if page_obj.has_next %}
         <button
-            hx-get="{% url 'twitter:paginated_tweet_list' bot.id %}?page={{ page_obj.next_page_number }}&q={{ current_q|urlencode }}"
+            hx-get="{% url 'twitter:paginated_tweet_list' %}?page={{ page_obj.next_page_number }}&q={{ current_q|urlencode }}"
             hx-target="#tweet-list-container" hx-swap="innerHTML" class="btn btn-sm btn-outline-secondary ms-auto">
             Next
         </button>

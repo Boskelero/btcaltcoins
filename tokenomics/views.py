@@ -28,4 +28,4 @@ def tokenomics_dashboard(request):
         'tokens_page':tokens_page,
         'global_market':global_market
     }
-    return render(request, 'tokenomics-base-template.html', context)
+    return render(request, 'tokenomics/base-template.html', context)

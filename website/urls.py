@@ -1,38 +1,67 @@
-from django.contrib import admin
-from django.urls import path, include
+# core/urls.py
 from django.conf import settings
 from django.conf.urls.static import static
+from django.contrib import admin
 from django.contrib.sitemaps.views import sitemap
-from articles.sitemaps import StaticSitemap, ArticlesSitemap
+from django.urls import include, path
 
-sitemaps = {'static': StaticSitemap, 'articles': ArticlesSitemap}
+from articles.sitemaps import ArticlesSitemap, StaticSitemap
 
+# ──────────────────────────────────────────────────────────────
+# Sitemaps
+# ──────────────────────────────────────────────────────────────
+sitemaps = {
+    "static": StaticSitemap,
+    "articles": ArticlesSitemap,
+}
+
+# ──────────────────────────────────────────────────────────────
+# URL Patterns
+# ──────────────────────────────────────────────────────────────
 urlpatterns = [
-    path('admin/', admin.site.urls),
+    # Admin
+    path("admin/", admin.site.urls),
 
-    path('account/', include('django.contrib.auth.urls')),
-    path('members/', include(('members.urls', 'members'), namespace='members')),
+    # Auth
+    path("account/", include("django.contrib.auth.urls")),
+    path("members/", include(("members.urls", "members"), namespace="members")),
 
-    path('telegram/', include(('telegram_bot.urls', 'telegram'), namespace='telegram')),
-    path('twitter/', include(('twitter_bot.urls', 'twitter'), namespace='twitter')),
-    path('chatgpt/', include(('chatgpt.urls', 'chatgpt'), namespace='chatgpt')),
-    path('prompts/', include(('prompts.urls', 'prompts'), namespace='prompts')),
-    path("staff-portal/", include("staff_portal.urls", namespace="staff_portal")),
-    path("help-desk/", include("help_desk.urls", namespace="help_desk")),
-    path("image-generator/", include("image_generator.urls", namespace="image_generator")),
-
+    # Product apps
+    path("", include(("articles.urls", "articles"), namespace="articles")),
     path('authors/', include(('authors.urls', 'author'), namespace='author')),
-    path("b/", include("banners.urls", namespace="banners")),
-    
-    path('ckeditor5/', include('django_ckeditor_5.urls')),
-    path('tokenomics/', include('tokenomics.urls')),
-    path('api/', include('api.urls')),
-    path('', include(('articles.urls', 'articles'), namespace='articles')),
-    
-    path('sitemap.xml', sitemap, {'sitemaps': sitemaps},
-         name='django.contrib.sitemaps.views.sitemap'),
-] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+    path("b/", include(("banners.urls", "banners"), namespace="banners")),
+    path("help-desk/", include(("help_desk.urls", "help_desk"), namespace="help_desk")),
+    path("image-generator/", include(("image_generator.urls", "image_generator"), namespace="image_generator")),
+    path("staff-portal/", include(("staff_portal.urls", "staff_portal"), namespace="staff_portal")),
 
-# Live reload during development
+    path("tokenomics/", include(("tokenomics.urls", "tokenomics"), namespace="tokenomics")),
+    # Tools / integrations
+    path("api/", include(("api.urls", "api"))),
+    path("chatgpt/", include(("chatgpt.urls", "chatgpt"), namespace="chatgpt")),
+    path("prompts/", include(("prompts.urls", "prompts"), namespace="prompts")),
+    path("telegram/", include(("telegram_bot.urls", "telegram_bot"), namespace="telegram_bot")),
+    path("twitter/", include(("twitter_bot.urls", "twitter_bot"), namespace="twitter_bot")),
+    path("ckeditor5/", include("django_ckeditor_5.urls")),
+
+    # Sitemaps
+    path("sitemap.xml", sitemap, {"sitemaps": sitemaps}, name="django.contrib.sitemaps.views.sitemap"),
+]
+
+# ──────────────────────────────────────────────────────────────
+# Dev-only helpers
+# ──────────────────────────────────────────────────────────────
 if settings.DEBUG:
-    urlpatterns += [path("__reload__/", include("django_browser_reload.urls"))]
+    urlpatterns += [
+        path("__reload__/", include("django_browser_reload.urls")),
+    ]
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+    urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
+
+
+
+
+
+
+
+
+

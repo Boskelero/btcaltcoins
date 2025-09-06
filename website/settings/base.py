@@ -3,14 +3,6 @@ from pathlib import Path
 import environ
 from django.contrib.messages import constants as messages
 
-MESSAGE_TAGS = {
-    messages.DEBUG:   "secondary",
-    messages.INFO:    "info",
-    messages.SUCCESS: "success",
-    messages.WARNING: "warning",
-    messages.ERROR:   "danger",
-}
-
 
 # Load environment variables
 env = environ.Env(
@@ -130,6 +122,14 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 STATIC_URL = '/static/'
 MEDIA_URL = '/media/'
+
+MESSAGE_TAGS = {
+    messages.DEBUG:   "secondary",
+    messages.INFO:    "info",
+    messages.SUCCESS: "success",
+    messages.WARNING: "warning",
+    messages.ERROR:   "danger",
+}
 
 
 DEFAULT_FILE_STORAGE = 'articles.storage.MediaStorage'
