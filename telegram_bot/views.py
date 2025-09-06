@@ -9,7 +9,7 @@ from django.db.models import F, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods, require_POST
-
+from django.views.decorators.csrf import csrf_protect
 # First-party apps
 from prompts.models import PromptTemplate
 
@@ -209,6 +209,7 @@ def bot_details_panel(request, bot_id):
 # ─────────────────────── Send message (simple) ───────────────────────
 @staff_or_super_required
 @require_POST
+@csrf_protect
 def publish_message_view(request, bot_id: int):
     bot = get_object_or_404(TelegramBot, pk=bot_id)
 
@@ -262,6 +263,7 @@ def publish_message_view(request, bot_id: int):
 # ───────────────────────── Delete message ─────────────────────────
 @staff_or_super_required
 @require_http_methods(["POST"])
+@csrf_protect
 def delete_message_view(request, msg_id: int):
     msg = get_object_or_404(TelegramMessage, pk=msg_id)
     bot = msg.bot
@@ -306,6 +308,7 @@ def delete_message_view(request, msg_id: int):
 # ───────────────────────── Generate AI message ─────────────────────────
 @staff_or_super_required
 @require_POST
+@csrf_protect
 def generate_ai_message(request, bot_id: int):
     bot = get_object_or_404(TelegramBot, pk=bot_id)
     prompt = (request.POST.get("prompt") or "").strip()

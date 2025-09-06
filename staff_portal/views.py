@@ -10,11 +10,10 @@ from django.utils import timezone
 from django.contrib.auth import get_user_model
 from django.core.paginator import Paginator
 from django.db.models import Q, Count
-from django.http import HttpRequest, HttpResponse, HttpResponseForbidden
+from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, render
-from django.utils.html import format_html
 from authors.models import Author
-
+from django.views.decorators.http import require_GET
 
 User = get_user_model()
 HTMX_HEADER = "HX-Request"
@@ -29,6 +28,7 @@ def wants_fragment(request) -> bool:
 
 # ───────── Staff Dashboard ─────────
 @staff_member_required(login_url="login")
+@require_GET
 def dashboard(request):
     now = timezone.now()
     ctx = {
@@ -46,6 +46,7 @@ def dashboard(request):
 # ───────── AUTHORS List (own page) ─────────
 @staff_member_required(login_url="login")
 @permission_required("authors.view_author", raise_exception=True)
+@require_GET
 def authors_list(request: HttpRequest) -> HttpResponse:
     q     = (request.GET.get("q") or "").strip()
     rank  = (request.GET.get("rank") or "").strip()
@@ -105,6 +106,7 @@ def author_card(request: HttpRequest, pk: int) -> HttpResponse:
 # ───────── USERS List its own page ─────────
 @staff_member_required(login_url="login")
 @permission_required("auth.view_user", raise_exception=True)
+@require_GET
 def users_list(request: HttpRequest) -> HttpResponse:
     q    = (request.GET.get("q") or "").strip()
     role = (request.GET.get("role") or "").strip()  # "", "staff", "super", "active", "inactive"
@@ -151,6 +153,7 @@ def users_list(request: HttpRequest) -> HttpResponse:
 
 @staff_member_required(login_url="login")
 @permission_required("auth.view_user", raise_exception=True)
+@require_GET
 def user_card(request: HttpRequest, pk: int) -> HttpResponse:
     u = get_object_or_404(User.objects.select_related("author_profile"), pk=pk)
 
@@ -174,26 +177,9 @@ def user_card(request: HttpRequest, pk: int) -> HttpResponse:
 
 
 
-
-@staff_member_required(login_url="login")
-def toggle_staff(request: HttpRequest, pk: int) -> HttpResponse:
-    """Superusers can toggle is_staff on a user. Returns HTMX trigger to refresh table."""
-    if not request.user.is_superuser:
-        return HttpResponseForbidden("Only superusers can change staff status.")
-
-    u = get_object_or_404(User, pk=pk)
-    u.is_staff = not u.is_staff
-    u.save(update_fields=["is_staff"])
-
-    # Tell HTMX containers to refresh
-    resp = HttpResponse(status=204)
-    resp["HX-Trigger"] = "refreshUsers"
-    return resp
-
-
-
 @staff_member_required(login_url="login")
 @permission_required("articles.view_article", raise_exception=True)
+@require_GET
 def articles_list(request: HttpRequest) -> HttpResponse:
     """
     Staff portal > Articles table (filters + pagination).

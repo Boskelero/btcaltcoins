@@ -15,5 +15,4 @@ urlpatterns = [
     # Users
     path("users/", views.users_list, name="users"),
     path("users/<int:pk>/card/", views.user_card, name="user-card"),
-    path("users/<int:pk>/toggle-staff/", views.toggle_staff, name="toggle-staff"),
 ]
