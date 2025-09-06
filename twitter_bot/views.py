@@ -202,12 +202,11 @@ def _trigger(resp, event_name="tweetsChanged"):
 MAX_IMAGE_BYTES = 5 * 1024 * 1024  # 5 MB
 ALLOWED_MIME = {"image/png", "image/jpeg", "image/webp"}
 
-
 @staff_or_super_required
 @require_POST
 @csrf_protect
 def publish_tweet_view(request, pk):
-    get_object_or_404(TwitterBot, pk=pk)
+    bot = get_object_or_404(TwitterBot, pk=pk)
     text = (request.POST.get("tweet_text") or "").strip()
     if not text:
         return render(
@@ -244,7 +243,14 @@ def publish_tweet_view(request, pk):
             {"ok": False, "error": str(e)},
         )
 
-    Tweet.objects.create(bot_id=pk, text=text, tweet_url=tweet_url, tweet_id=tweet_id)
+    # Save tweet with publish flag
+    Tweet.objects.create(
+        bot=bot,
+        text=text,
+        tweet_url=tweet_url,
+        tweet_id=tweet_id,
+        is_published=True,  # ✅ mark published
+    )
 
     resp = render(
         request,
