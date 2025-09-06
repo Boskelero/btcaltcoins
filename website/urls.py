@@ -10,11 +10,9 @@ sitemaps = {'static': StaticSitemap, 'articles': ArticlesSitemap}
 urlpatterns = [
     path('admin/', admin.site.urls),
 
-    # Built-in auth (login/logout/password reset)
-    path('account/', include('django.contrib.auth.urls')),  # /account/login/
+    path('account/', include('django.contrib.auth.urls')),
     path('members/', include(('members.urls', 'members'), namespace='members')),
 
-    # namespaced includes
     path('telegram/', include(('telegram_bot.urls', 'telegram'), namespace='telegram')),
     path('twitter/', include(('twitter_bot.urls', 'twitter'), namespace='twitter')),
     path('chatgpt/', include(('chatgpt.urls', 'chatgpt'), namespace='chatgpt')),
@@ -23,11 +21,9 @@ urlpatterns = [
     path("help-desk/", include("help_desk.urls", namespace="help_desk")),
     path("image-generator/", include("image_generator.urls", namespace="image_generator")),
 
-    
-    # Authors: public pages + private dashboard
     path('authors/', include(('authors.urls', 'author'), namespace='author')),
     path("b/", include("banners.urls", namespace="banners")),
-    # Other apps
+    
     path('ckeditor5/', include('django_ckeditor_5.urls')),
     path('tokenomics/', include('tokenomics.urls')),
     path('api/', include('api.urls')),

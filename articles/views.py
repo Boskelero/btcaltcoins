@@ -171,13 +171,7 @@ def search_articles(request):
     return render(request, 'pages/search-page.html', context)
 
 def view_tag(request, tag_value):
-    """
-    Display all articles that contain the given tag slug.
 
-    URL example :  /tag/bitcoin/
-                   /tag/defi/?page=2
-    """
-    print('Viewing tag..')
     try:
         # 1️⃣  Look-up the Tag object (404 if it doesn’t exist)
         tag = get_object_or_404(Tag, slug=tag_value.lower())

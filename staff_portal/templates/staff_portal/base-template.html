@@ -84,8 +84,8 @@
 
           {% if user.is_authenticated %}
           {% if user.is_superuser %}
-          <span class="badge bg-danger">Superadmin</span>
-          <a href="/admin/" class="text-white text-decoration-none ms-2 ">Super dashboard</a>
+          <a href="/admin/" class="text-white text-decoration-none ms-2 "><span class="badge bg-secondary">Super dashboard</span> </a>
+
           {% elif user.author_profile %}
           <span class="badge bg-primary">Author: {{ user.author_profile.name|default:user.username }}</span>
           {% else %}
@@ -102,7 +102,7 @@
           <a href="{% url 'banners:dashboard' %}" class="text-white text-decoration-none ms-2">Banners</a>
           <a href="{% url 'help_desk:dashboard' %}" class="text-white text-decoration-none ms-2">Help desk</a>
           {% endif %}
-          <a href="{% url 'author:dashboard' %}" class="text-white text-decoration-none ms-2">Dashboard</a>
+          <a href="{% url 'author:dashboard' %}" class="text-white text-decoration-none ms-2">Author</a>
           {% else %}
           <a href="{% url 'login' %}?next={{ request.path }}" class="text-danger text-decoration-none">
             Error
@@ -121,15 +121,15 @@
           {% if user.author_profile %}
           <a href="{% url 'author:dashboard' %}" class="text-white text-decoration-none ms-2">Author</a>
           {% endif %}
-          <a href="{% url 'logout' %}?next={{ request.path }}" class="text-white text-decoration-none ms-2">Logout</a>
+          <a href="{% url 'logout' %}?next={{ request.path }}" class=" text-whitetext-decoration-none ms-2">Logout</a>
           {% elif user.author_profile %}
           <a href="{% url 'author:dashboard' %}" class="text-white text-decoration-none ms-2">Dashboard</a>
           <a href="{% url 'logout' %}?next={{ request.path }}" class="text-decoration-none ms-2">Logout</a>
           {% else %}
-          <a href="{% url 'logout' %}?next={{ request.path }}" class="text-white text-decoration-none ms-2">Logout</a>
+          <a href="{% url 'logout' %}?next={{ request.path }}" class="text-decoration-none ms-2">Logout</a>
           {% endif %}
           {% else %}
-          <a href="{% url 'login' %}?next={{ request.path }}" class="text-white text-danger text-decoration-none ms-2">Login</a>
+          <a href="{% url 'login' %}?next={{ request.path }}" class="text-danger text-decoration-none ms-2">Login</a>
           {% endif %}
         </div>
       </nav>
@@ -164,7 +164,7 @@
 
 
 
-  <main class="flex-grow-1">
+  <main class="flex-grow-1" id="page-root" hx-history-elt>
     {% block content_wrapper %}
 
     {% endblock %}
@@ -181,21 +181,5 @@
 
 </body>
 
-<script>
-  // Read cookie helper
-  function getCookie(name) {
-    const value = `; ${document.cookie}`;
-    const parts = value.split(`; ${name}=`);
-    if (parts.length === 2) return parts.pop().split(";").shift();
-  }
-
-  // Attach X-CSRFToken to all HTMX requests
-  document.body.addEventListener("htmx:configRequest", function (evt) {
-    const token = getCookie("csrftoken");
-    if (token) {
-      evt.detail.headers["X-CSRFToken"] = token;
-    }
-  });
-</script>
 
 </html>

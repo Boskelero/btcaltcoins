@@ -60,7 +60,7 @@ def chatgpt_feature_panel(request: HttpRequest) -> HttpResponse:
         "published": published,
         "scheduled": scheduled,
     }
-    return render(request, "chatgpt/feature-panel.html", ctx)
+    return render(request, "chatgpt/sections/feature-panel.html", ctx)
 
 # ───────── Dashboard (shell)  ─────────
 @login_required
@@ -72,7 +72,7 @@ def chatgpt_dashboard(request: HttpRequest) -> HttpResponse:
     )
     return render(
         request,
-        "chatgpt-dashboard.html",
+        "chatgpt/dashboard.html",
         {
             "form_media": ArticleDraftForm().media,
             "chatgpt_prompts": chatgpt_prompts,
@@ -138,7 +138,7 @@ def paginated_article_list(request: HttpRequest) -> HttpResponse:
         "current_pub": pub,
         "current_sort": sort,
     }
-    html = render_to_string("partials/ai_article/article_card.html", ctx, request=request)
+    html = render_to_string("chatgpt/partials/ai_article/article_card.html", ctx, request=request)
     return HttpResponse(html)
 
 # ─────────  Generate draft (no DB write) ─────────
@@ -154,7 +154,7 @@ def generate_article_view(request: HttpRequest) -> HttpResponse:
     )
     if not ok or not fields:
         html = render_to_string(
-            "partials/ai_article/result.html",
+            "chatgpt/partials/ai_article/result.html",
             {"ok": False, "errors": [msg or "Generation failed."], "data": {}},
             request=request,
         )
@@ -170,7 +170,7 @@ def generate_article_view(request: HttpRequest) -> HttpResponse:
         "ai_generated":     True,
     }
     form = ArticleDraftForm(initial=initial)
-    html = render_to_string("partials/ai_article/draft_form.html", {"form": form}, request=request)
+    html = render_to_string("chatgpt/partials/ai_article/draft_form.html", {"form": form}, request=request)
     return HttpResponse(html)
 
 
@@ -180,7 +180,7 @@ def generate_article_view(request: HttpRequest) -> HttpResponse:
 def save_article_view(request: HttpRequest) -> HttpResponse:
     form = ArticleDraftForm(request.POST, request.FILES)
     if not form.is_valid():
-        html = render_to_string("partials/ai_article/draft_form.html", {"form": form}, request=request)
+        html = render_to_string("chatgpt/partials/ai_article/draft_form.html", {"form": form}, request=request)
         return HttpResponse(html, status=400)
 
     cd = form.cleaned_data
@@ -196,7 +196,7 @@ def save_article_view(request: HttpRequest) -> HttpResponse:
     if publish_mode == "schedule":
         if not publish_at:
             form.add_error("publish_at", "Select a date/time for scheduled publish.")
-            html = render_to_string("partials/ai_article/draft_form.html", {"form": form}, request=request)
+            html = render_to_string("chatgpt/partials/ai_article/draft_form.html", {"form": form}, request=request)
             return HttpResponse(html, status=400)
         article.publish_at = publish_at
         article.published = False
@@ -219,7 +219,7 @@ def save_article_view(request: HttpRequest) -> HttpResponse:
         },
         "message": "✅ Article saved successfully.",
     }
-    html = render_to_string("partials/ai_article/result.html", success_ctx, request=request)
+    html = render_to_string("chatgpt/partials/ai_article/result.html", success_ctx, request=request)
     # Fire an event the feature panel listens for
     return _trigger(HttpResponse(html, status=200), articlesChanged=True)
 

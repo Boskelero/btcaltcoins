@@ -11,14 +11,12 @@
 
   <div class="row g-3">
     <div class="col-lg-7">
-      <div id="users-box"
-           hx-get="{% url 'staff_portal:users' %}"
-           hx-trigger="load"
-           hx-target="#users-box"
-           hx-swap="outerHTML">
+      <div id="users-box" hx-history-elt hx-get="{% url 'staff_portal:users' %}"
+        hx-trigger="load, refreshUsers from:body" hx-target="#users-box" hx-swap="innerHTML">
         <div class="text-muted small">Loading users…</div>
       </div>
     </div>
+
 
     <div class="col-lg-5">
       <div id="user-card" class="card shadow-sm">

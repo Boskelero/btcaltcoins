@@ -191,9 +191,14 @@
         <label class="form-label fw-semibold">Cover image</label>
         {{ form.cover_image }} <div class="text-danger small">{{ form.cover_image.errors|striptags }}</div>
       </div>
+
+      {% if user.is_staff %}
       <div class="col-md-6">
-        {% include 'authors/image-upload-or-ai-image.html' %}
+        <input type="hidden" name="ai_image_path" id="ai_image_path" value="">
+        {% include 'authors/image-upload-or-ai-image.html' with styles=image_styles %}
       </div>
+      {% endif %}
+
     </div>
 
 
@@ -212,7 +217,7 @@
 
 
 
-        {% if user.is_staff %}
+    {% if user.is_staff %}
     <div class="my-5">
       <label class="form-label fw-semibold d-block">Flags (staff only)</label>
       <div class="row row-cols-2 row-cols-md-4 g-3 align-items-center">
@@ -337,4 +342,7 @@
     authorSelect?.addEventListener('change', sync);
   })();
 </script>
+
+
+
 {% endblock %}

@@ -1,6 +1,6 @@
 <div class="my-4">
     <div class="card border-0 shadow-sm">
-        <div class="card-body d-flex flex-wrap gap-2">
+        <div class="card-body d-flex flex-wrap gap-2" hx-boost="true" hx-target="#page-root" hx-select="#page-root">
 
             <!-- User & Author Management -->
             <a href="{% url 'staff_portal:users' %}" class="btn btn-outline-info btn-sm">
@@ -9,6 +9,7 @@
             <a href="{% url 'staff_portal:authors' %}" class="btn btn-outline-info btn-sm">
                 <i class="bi bi-person-lines-fill me-1"></i> Authors
             </a>
+
 
             <!-- ChatGPT Article -->
             <button type="button" class="btn btn-outline-info btn-sm"
@@ -41,7 +42,7 @@
             </a>
 
             <!-- Create Article -->
-            <a href="{% url 'authors:create-article' %}" class="btn btn-outline-warning btn-sm">
+            <a href="{% url 'authors:create-article' %}" class="btn btn-outline-warning btn-sm" hx-boost="false">
                 <i class="bi bi-plus-circle me-1"></i> Create Article
             </a>
         </div>

@@ -16,17 +16,20 @@
     <div class="col-12 col-md-6">
       <label class="form-label">Style</label>
       <select id="ai-style" class="form-select">
-        <option value="photo" selected>Photo</option>
-        <option value="illustration">Illustration</option>
-        <option value="3d">3D</option>
+        {% if styles %}
+          {% for s in styles %}
+            <option value="{{ s.id }}">{{ s.name }}</option>
+          {% endfor %}
+        {% else %}
+          <option value="">Default</option>
+        {% endif %}
       </select>
     </div>
 
     <div class="col-12 d-flex gap-2">
-      {# ⚠️ NOT a form submit; just an HTMX request #}
       <button type="button"
               class="btn btn-outline-primary"
-              hx-post="{% url 'authors:author-my-articles' %}"  {# placeholder endpoint #}
+              hx-post="{% url 'authors:generate_ai_image' %}"
               hx-vals='js:{"prompt": document.getElementById("ai-prompt").value,
                           "style":  document.getElementById("ai-style").value}'
               hx-target="#ai-image-result"
@@ -39,8 +42,8 @@
               onclick="toggleGenerateAiImage('toggle-ai-image-generator')">Close</button>
     </div>
 
-    <div id="ai-image-indicator" class="htmx-indicator text-center mt-2" style="display:none;">
-      <div class="spinner-border" role="status" aria-label="Loading"></div>
+    <div id="ai-image-indicator" class="htmx-indicator text-center mt-2">
+      <div class="spinner-border spinner-border-sm" role="status" aria-label="Loading"></div>
       <div class="small text-muted mt-2">Generating…</div>
     </div>
 
@@ -66,4 +69,58 @@
     const token = document.querySelector('input[name=csrfmiddlewaretoken]')?.value;
     if (token) e.detail.headers['X-CSRFToken'] = token;
   });
+
+  // Take a generated image URL, fetch it, and programmatically put it into the
+  // cover image <input type="file"> so it behaves exactly like a user upload.
+
+  async function setCoverImageFromUrl(url, filename, savedPath) {
+    const input = document.querySelector('#id_cover_image');
+    const hidden = document.getElementById('ai_image_path');
+
+    // clear any previous hidden fallback
+    if (hidden) hidden.value = '';
+
+    try {
+      const res = await fetch(url, { credentials: 'omit' });
+      if (!res.ok) throw new Error('Failed to fetch');
+      const blob = await res.blob();
+      const file = new File([blob], filename || 'ai-image.png', { type: blob.type || 'image/png' });
+
+      const dt = new DataTransfer();
+      dt.items.add(file);
+      if (!input) throw new Error('Cover image input not found');
+      input.files = dt.files;
+
+      // small UI note
+      const noteId = 'ai-image-note';
+      let note = input.parentElement.querySelector('#' + noteId);
+      if (!note) {
+        note = document.createElement('div');
+        note.id = noteId;
+        note.className = 'form-text';
+        input.parentElement.appendChild(note);
+      }
+      note.textContent = 'AI image attached: ' + (filename || file.name);
+
+    } catch (err) {
+      // Fallback: let the server attach it on save
+      if (hidden && savedPath) {
+        hidden.value = savedPath;
+
+        // Optional UX message
+        alert('Could not attach via browser; will attach on Save.');
+      } else {
+        alert('Could not attach AI image: ' + (err?.message || err));
+      }
+    }
+  }
+
+  function clearAiPreview() {
+    const result = document.getElementById('ai-image-result');
+    if (result) result.innerHTML = '<div class="text-muted">No AI image yet.</div>';
+    const hidden = document.getElementById('ai_image_path');
+    if (hidden) hidden.value = '';
+  }
+
+
 </script>

@@ -23,9 +23,9 @@ urlpatterns = [
 static_pages = [
     path('advertise/', views.static_page, {'template_name': 'static_pages/advertise.html'}, name='advertise'),
     path('about-us/', views.static_page, {'template_name': 'static_pages/about-us.html'}, name='about-us'),
-    path('privacy-policy/', views.static_page, {'template_name': 'disclaimers/privacy-policy.html'}, name='privacy-policy'),
-    path('editorial-policy/', views.static_page, {'template_name': 'disclaimers/editorial-policy.html'}, name='editorial-policy'),
-    path('terms-and-conditions/', views.static_page, {'template_name': 'disclaimers/terms-and-conditions.html'}, name='terms-and-conditions'),
+    path('privacy-policy/', views.static_page, {'template_name': 'static_pages/disclaimers/privacy-policy.html'}, name='privacy-policy'),
+    path('editorial-policy/', views.static_page, {'template_name': 'static_pages/disclaimers/editorial-policy.html'}, name='editorial-policy'),
+    path('terms-and-conditions/', views.static_page, {'template_name': 'static_pages/disclaimers/terms-and-conditions.html'}, name='terms-and-conditions'),
 ]
 
 # Robots.txt

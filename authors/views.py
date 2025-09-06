@@ -1,17 +1,27 @@
 # authors/views.py
 from __future__ import annotations
+
+# ── Standard library
+import os
+import uuid
+import mimetypes
+import urllib.request
+from urllib.parse import urlparse
 from datetime import datetime
 from typing import Optional
 
-# Django
+# ── Django core
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import redirect_to_login
+from django.core.files.base import ContentFile, File
+from django.core.files.storage import default_storage
 from django.core.paginator import Paginator
 from django.db.models import Q
 from django.http import (
     HttpRequest,
     HttpResponse,
+    HttpResponseBadRequest,
     HttpResponseForbidden,
 )
 from django.shortcuts import get_object_or_404, redirect, render
@@ -19,14 +29,18 @@ from django.template.loader import render_to_string
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
 from django.utils.html import format_html
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.text import Truncator, slugify
-from django.views.decorators.http import require_http_methods
+from django.views.decorators.http import require_http_methods, require_POST
 
-# Local apps
+# ── Local apps
 from articles.forms import EmailSubscriptionForm
 from articles.models import Article, Disclaimer
 from authors.models import Author
 from .forms import ArticleAuthorForm, AuthorEditForm
+from image_generator.models import ImageStyle
+from image_generator.core.generator import generate_image
+
 
 HTMX_HEADER = "HX-Request"
 email_subscribe_form = EmailSubscriptionForm()
@@ -55,6 +69,9 @@ def _author_only_or_login(request: HttpRequest) -> Author | HttpResponse:
         return redirect_to_login(request.get_full_path(), login_url=reverse_lazy("login"))
     return author
 
+def _image_styles():
+    return ImageStyle.objects.filter(is_active=True).order_by("order", "name")
+
 # ───────── Create article ─────────
 @login_required
 @require_http_methods(["GET", "POST"])
@@ -71,7 +88,7 @@ def author_article_create(request: HttpRequest) -> HttpResponse:
         acting_author = form.initial.get("author") or my_author
         return render(
             request,
-            "authors/create-and-edit-article-form.html",
+            "authors/forms/create-and-edit-article-form.html",
             {
                 "form": form,
                 "user_display": user_display,
@@ -79,6 +96,7 @@ def author_article_create(request: HttpRequest) -> HttpResponse:
                 "is_edit": False,
                 "action_url": action_url,
                 "hx_enabled": False,
+                "image_styles": _image_styles(),
             },
         )
 
@@ -100,7 +118,7 @@ def author_article_create(request: HttpRequest) -> HttpResponse:
     if not form.is_valid():
         return render(
             request,
-            "authors/create-and-edit-article-form.html",
+            "authors/forms/create-and-edit-article-form.html",
             {
                 "form": form,
                 "user_display": user_display,
@@ -108,6 +126,7 @@ def author_article_create(request: HttpRequest) -> HttpResponse:
                 "is_edit": False,
                 "action_url": action_url,
                 "hx_enabled": False,
+                "image_styles": _image_styles(),
             },
         )
 
@@ -116,6 +135,18 @@ def author_article_create(request: HttpRequest) -> HttpResponse:
     publish_at   = _aware(cd.get("publish_at"))
 
     article: Article = form.save(commit=False)
+
+    ai_path = (request.POST.get("ai_image_path") or "").strip()
+    if ai_path and not request.FILES.get("cover_image"):
+        try:
+            with default_storage.open(ai_path, "rb") as fh:
+                base = os.path.basename(ai_path)
+                # save=False because we will save the article later
+                article.cover_image.save(base, File(fh), save=False)
+        except Exception as e:
+            # optional: messages.warning(request, f"Could not attach AI image: {e}")
+            pass
+
 
     # Non-staff lock
     if not (request.user.is_staff or request.user.is_superuser):
@@ -134,7 +165,7 @@ def author_article_create(request: HttpRequest) -> HttpResponse:
             form.add_error("publish_at", "Select a date/time for scheduled publish.")
             return render(
                 request,
-                "authors/create-and-edit-article-form.html",
+                "authors/forms/create-and-edit-article-form.html",
                 {
                     "form": form,
                     "user_display": user_display,
@@ -173,7 +204,21 @@ def author_article_create(request: HttpRequest) -> HttpResponse:
             verb, title, url, link_label)
     )
 
-    return redirect("authors:dashboard")
+    raw_next = request.POST.get("next") or request.GET.get("next")
+    if raw_next and url_has_allowed_host_and_scheme(raw_next, allowed_hosts={request.get_host()}):
+        next_url = raw_next
+    else:
+        next_url = reverse("staff_portal:dashboard") if (request.user.is_staff or request.user.is_superuser) \
+                else reverse("authors:dashboard")
+
+    # HTMX-aware redirect (works if you later enable hx on the form)
+    if request.headers.get("HX-Request"):
+        resp = HttpResponse(status=204)
+        resp["HX-Redirect"] = next_url
+        return resp
+
+    # Normal redirect
+    return redirect(next_url)
 
 # ─────────Edit article ─────────
 @login_required
@@ -184,11 +229,13 @@ def author_article_edit(request: HttpRequest, pk: int) -> HttpResponse:
         return author_or_redirect
     my_author = author_or_redirect
 
-    # staff can edit any; non-staff only theirs
     if request.user.is_staff or request.user.is_superuser:
         article = get_object_or_404(Article, pk=pk)
     else:
         article = get_object_or_404(Article, pk=pk, author=my_author)
+
+    prev_published  = article.published
+    prev_publish_at = article.publish_at
 
     def display_user(u):
         return (u.get_full_name() or u.get_username()).strip()
@@ -200,7 +247,7 @@ def author_article_edit(request: HttpRequest, pk: int) -> HttpResponse:
         form = ArticleAuthorForm(instance=article, user=request.user)
         return render(
             request,
-            "authors/create-and-edit-article-form.html",
+            "authors/forms/create-and-edit-article-form.html",
             {
                 "form": form,
                 "user_display": user_display,
@@ -209,7 +256,8 @@ def author_article_edit(request: HttpRequest, pk: int) -> HttpResponse:
                 "action_url": action_url,
                 "object": article,
                 "article": article,
-                "hx_enabled": False,   # keep as normal page submit + redirect
+                "hx_enabled": False,
+                "image_styles": _image_styles(),
             },
         )
 
@@ -224,7 +272,7 @@ def author_article_edit(request: HttpRequest, pk: int) -> HttpResponse:
     if not form.is_valid():
         return render(
             request,
-            "authors/create-and-edit-article-form.html",
+            "authors/forms/create-and-edit-article-form.html",
             {
                 "form": form,
                 "user_display": user_display,
@@ -234,15 +282,27 @@ def author_article_edit(request: HttpRequest, pk: int) -> HttpResponse:
                 "object": article,
                 "article": article,
                 "hx_enabled": False,
+                "image_styles": _image_styles(),
             },
         )
 
     cd = form.cleaned_data
-    publish_mode = cd.get("publish_mode")
+    publish_mode = cd.get("publish_mode")          # e.g. "now" | "schedule" | "" (or None)
     publish_at   = _aware(cd.get("publish_at"))
 
     obj: Article = form.save(commit=False)
 
+    # attach AI image (unchanged) ...
+    ai_path = (request.POST.get("ai_image_path") or "").strip()
+    if ai_path and not request.FILES.get("cover_image"):
+        try:
+            with default_storage.open(ai_path, "rb") as fh:
+                base = os.path.basename(ai_path)
+                obj.cover_image.save(base, File(fh), save=False)
+        except Exception:
+            pass
+
+    # lock for non-staff (unchanged) ...
     if not (request.user.is_staff or request.user.is_superuser):
         obj.author = my_author
         if getattr(my_author, "rank", "") == "external":
@@ -253,38 +313,50 @@ def author_article_edit(request: HttpRequest, pk: int) -> HttpResponse:
     if not obj.slug:
         obj.slug = _unique_slug(obj.title)
 
-    if publish_mode:
-        if publish_mode == "schedule":
-            if not publish_at:
-                form.add_error("publish_at", "Select a date/time for scheduled publish.")
-                return render(
-                    request,
-                    "authors/create-and-edit-article-form.html",
-                    {
-                        "form": form,
-                        "user_display": user_display,
-                        "acting_author": acting_author,
-                        "is_edit": True,
-                        "action_url": action_url,
-                        "object": article,
-                        "article": article,
-                        "hx_enabled": False,
-                    },
-                )
-            obj.publish_at = publish_at
-            obj.published  = False
-        else:
-            obj.publish_at = timezone.now()
+    # ---------- NEW publish-state logic ----------
+    # Do nothing if user didn't choose a mode (keep state as-is)
+    if publish_mode == "schedule":
+        if not publish_at:
+            form.add_error("publish_at", "Select a date/time for scheduled publish.")
+            return render(
+                request,
+                "authors/forms/create-and-edit-article-form.html",
+                {
+                    "form": form,
+                    "user_display": user_display,
+                    "acting_author": acting_author,
+                    "is_edit": True,
+                    "action_url": action_url,
+                    "object": article,
+                    "article": article,
+                    "hx_enabled": False,
+                },
+            )
+        obj.published  = False
+        obj.publish_at = publish_at
+
+    elif publish_mode == "now":
+        # Only set a *new* publish timestamp if we're moving from draft/scheduled to published.
+        if not prev_published:
             obj.published  = True
+            obj.publish_at = timezone.now()
+        else:
+            # already published -> keep the original timestamp
+            obj.published  = True
+            obj.publish_at = prev_publish_at
+    else:
+        # publish_mode missing or a "keep" option -> don't touch publish flags
+        obj.published  = prev_published
+        obj.publish_at = prev_publish_at
+    # --------------------------------------------
 
     obj.save()
     form.save_m2m()
 
-    # Flash with link
     verb = "updated"
-    link_label = "| View live" if obj.published else "Preview"
+    link_label = "View live" if obj.published else "Preview"
     url = reverse("articles:article_page" if obj.published else "articles:preview_article",
-                kwargs={"slug": obj.slug})
+                  kwargs={"slug": obj.slug})
     title = Truncator(obj.title or "Untitled").chars(80)
     messages.info(
         request,
@@ -292,9 +364,8 @@ def author_article_edit(request: HttpRequest, pk: int) -> HttpResponse:
             verb, title, url, link_label)
     )
 
-    if request.user.is_staff or request.user.is_superuser:
-        return redirect("staff_portal:dashboard")   # ← adjust to the correct URL name if different
-    return redirect("authors:dashboard")
+    return redirect("staff_portal:dashboard" if (request.user.is_staff or request.user.is_superuser)
+                    else "authors:dashboard")
 
 # ───────── Dashboard ─────────
 @login_required
@@ -308,7 +379,7 @@ def author_dashboard(request: HttpRequest) -> HttpResponse:
         "published_count": Article.objects.filter(author=author, published=True).count(),
         "draft_count": Article.objects.filter(author=author, published=False).count(),
     }
-    return render(request, "dashboard/dashboard.html", ctx)
+    return render(request, "authors/dashboard/dashboard.html", ctx)
 
 # ───────── author article list  ─────────
 @login_required
@@ -345,11 +416,11 @@ def author_articles_list(request: HttpRequest) -> HttpResponse:
 
     if request.headers.get(HTMX_HEADER):
         if fragment == "table":
-            return render(request, "dashboard/_articles_table_fragment.html", ctx)
+            return render(request, "authors/dashboard/_articles_table_fragment.html", ctx)
         if fragment == "widget":
-            return render(request, "dashboard/_articles_widget.html", ctx)
+            return render(request, "authors/dashboard/_articles_widget.html", ctx)
 
-    return render(request, "dashboard/articles_page.html", ctx)
+    return render(request, "authors/dashboard/articles_page.html", ctx)
 
 # ───────── Edit author page ─────────
 @login_required
@@ -380,7 +451,7 @@ def author_edit(request: HttpRequest, pk: int | None = None) -> HttpResponse:
         form = AuthorEditForm(instance=author, user=request.user)
         ctx = {"form": form, "object": author, "user_display": user_display}
         # HTMX fragment vs full page
-        template = "authors/_author_edit_form.html" if request.headers.get("HX-Request") else "authors/author_edit_page.html"
+        template = "authors/forms/_author_edit_form.html" if request.headers.get("HX-Request") else "authors/author_edit_page.html"
         return render(request, template, ctx)
 
     # POST
@@ -388,7 +459,7 @@ def author_edit(request: HttpRequest, pk: int | None = None) -> HttpResponse:
 
     if not form.is_valid():
         ctx = {"form": form, "object": author, "user_display": user_display}
-        template = "authors/_author_edit_form.html" if request.headers.get("HX-Request") else "authors/author_edit_page.html"
+        template = "authors/forms/_author_edit_form.html" if request.headers.get("HX-Request") else "authors/author_edit_page.html"
         return render(request, template, ctx)
 
     # Non-staff cannot change rank even if they hack a POST
@@ -402,29 +473,9 @@ def author_edit(request: HttpRequest, pk: int | None = None) -> HttpResponse:
     if request.headers.get("HX-Request"):
         # Re-render the form area with the success flash visible
         ctx = {"form": AuthorEditForm(instance=author, user=request.user), "object": author, "user_display": user_display}
-        return render(request, "authors/_author_edit_form.html", ctx)
+        return render(request, "authors/forms/_author_edit_form.html", ctx)
 
     return redirect("authors:dashboard")
-
-
-# ───────── Public author page ─────────
-def view_author(request: HttpRequest, slug: str) -> HttpResponse:
-    author = get_object_or_404(Author, slug=slug)
-    featured_articles = Article.objects.filter(published=True).order_by("-created_at")[:3]
-    latest_news = Article.objects.filter(published=True, author=author).order_by("-publish_at")[:3]
-
-    news_articles = Article.objects.filter(published=True, author=author).order_by("-publish_at")
-    page_obj = Paginator(news_articles, 4).get_page(request.GET.get("page", 1))
-
-    ctx = {
-        "author": author,
-        "featured_articles": featured_articles,
-        "latest_news": latest_news,
-        "page_obj": page_obj,
-        "email_subscribe_form": email_subscribe_form,
-    }
-    template = "cotton/article_list.html" if request.headers.get(HTMX_HEADER) else "author-page.html"
-    return render(request, template, ctx)
 
 
 @login_required
@@ -454,7 +505,6 @@ def delete_article(request, pk):
         return resp
 
     return redirect(redirect_url)
-
 
 
 def _next_unique_slug(base: str, *, exclude_pk=None, max_len: int = 200) -> str:
@@ -493,3 +543,108 @@ def check_slug(request):
         "suggestion": suggestion,
     })
     return HttpResponse(html) 
+
+
+def _ext_from_content_type(content_type: str) -> str:
+    """
+    Map content-type to a safe file extension.
+    Default to .png if unknown.
+    """
+    if not content_type:
+        return ".png"
+    content_type = content_type.lower()
+    if "jpeg" in content_type or "jpg" in content_type:
+        return ".jpg"
+    if "png" in content_type:
+        return ".png"
+    if "webp" in content_type:
+        return ".webp"
+    # fallback
+    return ".png"
+
+
+@login_required
+@require_POST
+def generate_ai_image(request):
+    prompt   = (request.POST.get("prompt") or "").strip()
+    style_id = (request.POST.get("style") or "").strip()
+    size     = (request.POST.get("size") or "1792x1024").strip()
+
+    if not prompt:
+        return HttpResponseBadRequest("Missing prompt")
+
+    # Convert style_id to int if possible (your core expects Optional[int])
+    try:
+        style_id_int = int(style_id) if style_id else None
+    except ValueError:
+        style_id_int = None
+
+    # 1) Ask your engine to generate an image and return a URL
+    image_url = generate_image(
+        user_prompt=prompt,
+        size=size,
+        style_id=style_id_int,
+        prefix=None,  
+    )
+    if not image_url:
+        return HttpResponseBadRequest("Image generator returned no URL")
+
+    # 2) Download the image bytes from the returned URL
+    try:
+        req = urllib.request.Request(image_url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            content_type = resp.headers.get("Content-Type", "")
+            data = resp.read()
+    except Exception as e:
+        return HttpResponseBadRequest(f"Failed to fetch generated image: {e}")
+
+    if not data:
+        return HttpResponseBadRequest("Empty image from generator URL")
+
+    # Pick a file extension from content-type or URL
+    ext = _ext_from_content_type(content_type)
+    if ext == ".png":
+        # try to guess from URL if content-type was generic
+        guessed = mimetypes.guess_extension(mimetypes.guess_type(image_url)[0] or "")
+        if guessed:
+            ext = guessed
+
+    # 3) Save to your default storage so it’s fetchable by the browser
+    filename   = f"ai_previews/{timezone.now():%Y/%m/%d}/{uuid.uuid4().hex}{ext}"
+    saved_path = default_storage.save(filename, ContentFile(data))
+    saved_url  = default_storage.url(saved_path)
+    img_name   = saved_path.split("/")[-1]
+
+    # 4) Return the preview partial (unchanged contract with your front-end)
+    html = render_to_string(
+        "authors/partials/ai_image_result.html",
+        {
+            "image_url": saved_url,    
+            "image_name": img_name,
+            "prompt": prompt,
+            "saved_path": saved_path,
+           
+        },
+        request=request,
+    )
+    return HttpResponse(html)
+
+
+# ───────── Public author page ─────────
+def view_author(request: HttpRequest, slug: str) -> HttpResponse:
+    author = get_object_or_404(Author, slug=slug)
+    featured_articles = Article.objects.filter(published=True).order_by("-created_at")[:3]
+    latest_news = Article.objects.filter(published=True, author=author).order_by("-publish_at")[:3]
+
+    news_articles = Article.objects.filter(published=True, author=author).order_by("-publish_at")
+    page_obj = Paginator(news_articles, 4).get_page(request.GET.get("page", 1))
+
+    ctx = {
+        "author": author,
+        "featured_articles": featured_articles,
+        "latest_news": latest_news,
+        "page_obj": page_obj,
+        "email_subscribe_form": email_subscribe_form,
+    }
+    template = "cotton/article_list.html" if request.headers.get(HTMX_HEADER) else "author-page.html"
+    return render(request, template, ctx)

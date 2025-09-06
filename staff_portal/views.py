@@ -18,6 +18,13 @@ from authors.models import Author
 
 User = get_user_model()
 HTMX_HEADER = "HX-Request"
+# constants
+HTMX_REQUEST  = "HX-Request"
+HTMX_BOOSTED  = "HX-Boosted"
+
+def wants_fragment(request) -> bool:
+    """Return True only for in-page HTMX swaps, not boosted navigations."""
+    return request.headers.get(HTMX_REQUEST) and not request.headers.get(HTMX_BOOSTED)
 
 
 # ───────── Staff Dashboard ─────────
@@ -74,10 +81,12 @@ def authors_list(request: HttpRequest) -> HttpResponse:
         "push_url": push,
     }
 
-    if request.headers.get(HTMX_HEADER):
+    if wants_fragment(request):
+        # in-page update (filters, pagination, click author) → fragment
         return render(request, "staff_portal/partials/authors_table.html", ctx)
 
-    return render(request, "staff_portal/authors_page.html", ctx)
+    # direct navigation or Back/Forward (boosted) → full page
+    return render(request, "staff_portal/pages/authors_page.html", ctx)
 
 
 @staff_member_required(login_url="login")
@@ -134,10 +143,10 @@ def users_list(request: HttpRequest) -> HttpResponse:
         "push_url": push,
     }
 
-    if request.headers.get(HTMX_HEADER):
+    if wants_fragment(request):
         return render(request, "staff_portal/partials/users_table.html", ctx)
 
-    return render(request, "staff_portal/users_page.html", ctx)
+    return render(request, "staff_portal/pages/users_page.html", ctx)
 
 
 @staff_member_required(login_url="login")
