@@ -70,28 +70,28 @@
                  value="{{ initial.max_tokens|default:1200 }}">
         </div>
 
-        <div class="col-12">
+        <!-- <div class="col-12">
           <label class="form-label small text-muted mb-1">Model hint (optional)</label>
           <input type="text" name="model_hint" class="form-control"
                  value="{{ initial.model_hint|default_if_none:'' }}">
           <div class="form-text">e.g. gpt-4o, gpt-4.1, etc. (optional)</div>
-        </div>
+        </div> -->
 
         <div class="col-12">
-          <label class="form-label small text-muted mb-1">System preamble (optional)</label>
+          <label class="form-label small text-muted mb-1">Note for yourself (optional)</label>
           <textarea name="system_preamble" class="form-control" rows="3">{{ initial.system_preamble|default_if_none:'' }}</textarea>
         </div>
 
         <div class="col-12">
-          <label class="form-label small text-muted mb-1">Template text *</label>
+          <label class="form-label small text-muted mb-1">Template text *(Prompt)</label>
           <textarea name="template_text" class="form-control" rows="6" required>{{ initial.template_text|default_if_none:'' }}</textarea>
         </div>
 
-        <div class="col-12">
+        <!-- <div class="col-12">
           <label class="form-label small text-muted mb-1">Variables (JSON object)</label>
           <textarea name="variables" class="form-control" rows="4" placeholder='{"tone":"playful"}'>{{ initial.variables|default_if_none:'' }}</textarea>
           <div class="form-text">Must be valid JSON (object).</div>
-        </div>
+        </div> -->
 
         <div class="col-12 d-flex align-items-center gap-2">
           <input type="checkbox" class="form-check-input" name="is_active" id="is_active"
