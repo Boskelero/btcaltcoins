@@ -39,7 +39,6 @@ INSTALLED_APPS = [
     'chatgpt',
     'help_desk',
     'image_generator',
-    'members',
     'prompts',
     'staff_portal',
     'tokenomics',

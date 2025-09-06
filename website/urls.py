@@ -24,7 +24,6 @@ urlpatterns = [
 
     # Auth
     path("account/", include("django.contrib.auth.urls")),
-    path("members/", include(("members.urls", "members"), namespace="members")),
 
     # Product apps
     path("", include(("articles.urls", "articles"), namespace="articles")),
