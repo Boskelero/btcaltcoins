@@ -1,8 +1,9 @@
+# apps/banners/templatetags/banner.py
 from django import template
 from django.urls import reverse
 from django.utils.safestring import mark_safe
-from django.db.models import F
-from banners.services import get_banner
+from django.db.models import F, Q
+from django.utils import timezone
 from banners.models import Banner as B
 
 register = template.Library()
@@ -18,25 +19,32 @@ def render_banner(
     mobile_height=None,
 ):
     """
-    height: desktop fallback height in px (e.g. 85)
-    mobile_height: mobile fallback height in px (e.g. 50)
-
-    We still measure the real height once media loads, so these are just
-    safe defaults to avoid any initial flash/gap.
+    Render the single, currently-live banner for a given position.
+    Only returns a banner if:
+      active = True AND
+      (starts_at is null OR starts_at <= now) AND
+      (ends_at   is null OR now < ends_at)
     """
-    b = get_banner(position)
+    now = timezone.now()
+
+    # Select ONLY a banner that is live right now
+    b = (
+        B.objects.filter(position=position, active=True)
+        .filter(Q(starts_at__lte=now) | Q(starts_at__isnull=True))
+        .filter(Q(ends_at__gt=now) | Q(ends_at__isnull=True))
+        .order_by("-created_at")
+        .first()
+    )
     if not b:
         return ""
 
-    # bump impressions
+    # bump impressions (atomic)
     type(b).objects.filter(pk=b.pk).update(
         impressions=F("impressions") + 1,
         impressions_today=F("impressions_today") + 1,
     )
 
     # ----- Build media (image/html/video) -----
-    # We always place the creative inside a "banner-click-wrap" (position:relative),
-    # and if link_url is present we add a full-cover absolute <a> overlay.
     overlay_start = overlay_end = ""
     if b.link_url:
         click_url = reverse("banners:click", args=[b.id])
@@ -59,7 +67,6 @@ def render_banner(
                 f'<source media="(max-width: 576px)" srcset="{b.image_mobile.url}">'
             )
         bits.append(
-            # fluid like Bootstrap: width:100%; height:auto; JS measures height
             f'<img src="{src}" alt="{b.image_alt or b.name}" class="banner-fluid-el" loading="lazy">'
         )
         media_html = f'<picture class="banner-fluid-holder">{"".join(bits)}</picture>'
@@ -74,7 +81,7 @@ def render_banner(
             '</div>'
         )
 
-    else:  # VIDEO (MP4)
+    else:  # VIDEO
         attrs = []
         if b.video_autoplay: attrs += ["autoplay", "playsinline"]
         if b.video_muted:    attrs += ["muted"]
@@ -100,7 +107,6 @@ def render_banner(
             )
         media_html = f'<div class="banner-fluid-holder">{video_desk}{video_mob}</div>'
 
-    # Wrap creative in a relative container and inject clickable overlay if any
     html = f'<div class="banner-click-wrap">{media_html}{overlay_start}</div>'
 
     if not sticky:
@@ -113,17 +119,12 @@ def render_banner(
     var_name = "--top-banner-h" if position == "sticky_top" else "--bottom-banner-h"
     var_name_m = "--top-banner-h-mobile" if position == "sticky_top" else "--bottom-banner-h-mobile"
 
-    # per-banner fallback heights (CSS vars)
     inline_vars = []
     if height is not None:
         inline_vars.append(f"{var_name}:{int(height)}px")
     if mobile_height is not None:
         inline_vars.append(f"{var_name_m}:{int(mobile_height)}px")
-    style_attr = (
-        f' style="display:none;{";".join(inline_vars)}"'
-        if inline_vars
-        else ' style="display:none;"'
-    )
+    style_attr = f' style="display:none;{";".join(inline_vars)}"' if inline_vars else ' style="display:none;"'
 
     wrapper = f"""
         <div id="{element_id}" class="sticky-banner {shell_class}"{style_attr}>
@@ -134,67 +135,36 @@ def render_banner(
         </div>
 
         <script>(function(){{
-        var H={{h:{int(hide_hours)}, k:"{position}Dismissed", c:"hide_{position}"}},
-            el=document.getElementById("{element_id}"),
-            btn=document.getElementById("{element_id}-close"),
-            varName="{var_name}",
-            varNameM="{var_name_m}",
-            CAP=82; // <= hard cap in px
-
+        var H={{h:{int(hide_hours)}, k:"{position}Dismissed", c:"hide_{position}"}};
+        var el=document.getElementById("{element_id}"), btn=document.getElementById("{element_id}-close"),
+            varName="{var_name}", varNameM="{var_name_m}", CAP=82;
         if(!el||!btn) return;
-
         function setC(n,v,h){{var d=new Date(Date.now()+h*3600000);document.cookie=n+"="+v+";expires="+d.toUTCString()+";path=/";}}
         function getC(n){{var m=document.cookie.match(new RegExp("(?:^|; )"+n+"=([^;]*)"));return m?m[1]:null;}}
         function save(){{try{{localStorage.setItem(H.k, Date.now());}}catch(e){{setC(H.c, Date.now(), H.h);}}}}
         function load(){{try{{return parseInt(localStorage.getItem(H.k),10);}}catch(e){{return parseInt(getC(H.c),10);}}}}
-
         function measure(){{
             var inner = el.querySelector('.banner-fluid-holder');
             var h = inner ? Math.round(inner.getBoundingClientRect().height) : Math.round(el.offsetHeight);
-
-            // ⛔ clamp to 82px max
             h = Math.min(h, CAP);
-
-            // lock shell & sync CSS vars used for padding/navbar offset
             el.style.height = h + "px";
             document.documentElement.style.setProperty(varName, h + "px");
             if (window.matchMedia("(max-width: 576px)").matches) {{
-            document.documentElement.style.setProperty(varNameM, h + "px");
+                document.documentElement.style.setProperty(varNameM, h + "px");
             }}
         }}
-
-        var raf;
-        function onResize(){{ cancelAnimationFrame(raf); raf = requestAnimationFrame(measure); }}
-
+        var raf; function onResize(){{ cancelAnimationFrame(raf); raf = requestAnimationFrame(measure); }}
         function bindLoads(){{
             var media = el.querySelectorAll(".banner-fluid-el");
             media.forEach(function(m){{
-            if (m.tagName === "IMG") {{
-                m.addEventListener("load", measure);
-            }} else {{
-                m.addEventListener("loadeddata", measure);
-                m.addEventListener("loadedmetadata", measure);
-            }}
+                if (m.tagName === "IMG") m.addEventListener("load", measure);
+                else {{ m.addEventListener("loadeddata", measure); m.addEventListener("loadedmetadata", measure); }}
             }});
         }}
-
-        function show(){{
-            el.style.display="block";
-            document.body.classList.add("{body_class}");
-            bindLoads();
-            measure();
-            window.addEventListener("resize", onResize, {{passive:true}});
-        }}
-
-        function hide(){{
-            el.style.display="none";
-            document.body.classList.remove("{body_class}");
-            window.removeEventListener("resize", onResize);
-        }}
-
-        var last=load(), now=Date.now(), left=H.h*3600000-(now-(last||0));
+        function show(){{ el.style.display="block"; document.body.classList.add("{body_class}"); bindLoads(); measure(); window.addEventListener("resize", onResize, {{passive:true}}); }}
+        function hide(){{ el.style.display="none"; document.body.classList.remove("{body_class}"); window.removeEventListener("resize", onResize); }}
+        var last=load(), now=Date.now(), left={int(hide_hours)}*3600000-(now-(last||0));
         if(isNaN(last)||left<=0){{ show(); btn.addEventListener("click", function(){{ hide(); save(); }}); }}
         }})();</script>
-        """
+    """
     return mark_safe(wrapper)
-

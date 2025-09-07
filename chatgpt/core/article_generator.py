@@ -40,6 +40,10 @@ def _suggest_unique_slug_and_title(base_title: str) -> Tuple[str, str]:
     return title, slug
 
 
+from typing import Tuple, Optional, Dict
+from django.conf import settings
+from prompts.models import PromptTemplate
+
 def generate_article(
     *,
     content_type: str,                 # e.g. "news", "editorial", "press_release"
@@ -62,24 +66,50 @@ def generate_article(
     if not text_prompt:
         return False, "Provide a text prompt.", None
 
-    # 1) Collect all active base prompts + category prompts
-    base_prompts = PromptTemplate.objects.filter(category="base", is_active=True).order_by("updated_at")
-    type_prompts = PromptTemplate.objects.filter(category=content_type, is_active=True).order_by("updated_at")
-    if not base_prompts.exists():
-        return False, "Base template(s) not found.", None
-    if not type_prompts.exists():
-        return False, f"Content template for '{content_type}' not found.", None
+    # Normalize the requested category to match your stored categories
+    cat = (content_type or "").strip().lower()
+    if not cat:
+        return False, "Content type is required.", None
 
-    parts = [p.template_text for p in base_prompts] + [p.template_text for p in type_prompts]
+    # Restrict to ChatGPT app prompts only
+    APP = "chatgpt"
+    CAT_BASE = "base"
 
+    # 1) Collect active base prompts (ChatGPT app only), ordered by updated_at
+    base_qs = (
+        PromptTemplate.objects
+        .filter(app=APP, category=CAT_BASE, is_active=True)
+        .order_by("updated_at")
+    )
+    if not base_qs.exists():
+        return False, "Base template(s) for ChatGPT not found.", None
 
-    prompt = "\n\n".join(parts)
-    
+    # 2) Collect active prompts for the requested content type (ChatGPT app only)
+    type_qs = (
+        PromptTemplate.objects
+        .filter(app=APP, category=cat, is_active=True)
+        .order_by("updated_at")
+    )
+    if not type_qs.exists():
+        return False, f"Content template for '{cat}' in ChatGPT not found.", None
 
-    # Add user text at the end
+    # 3) Build the prompt text: all base + all type prompts (text only)
+    base_texts = [p.template_text.strip() for p in base_qs if (p.template_text or "").strip()]
+    type_texts = [p.template_text.strip() for p in type_qs if (p.template_text or "").strip()]
+    if not base_texts:
+        return False, "Base templates are empty.", None
+    if not type_texts:
+        return False, f"No non-empty templates found for '{cat}'.", None
+
+    prompt = "\n\n".join(base_texts + type_texts)
     prompt += f"\n\n# User Text Prompt\n{text_prompt}"
-    print('This is what is being sent to chatgpt prompt \n', prompt)
-    # 2) Call OpenAI
+
+    # 4) Temperature / Max tokens: take from the FIRST base prompt if present, else defaults
+    first_base = base_qs.first()
+    temperature = first_base.temperature if getattr(first_base, "temperature", None) is not None else 0.8
+    max_tokens  = first_base.max_tokens  if getattr(first_base, "max_tokens",  None) is not None else 600
+    print('This is the prompt before we send it to chatgpt \n', prompt)
+    # 5) Call OpenAI
     try:
         client = _get_openai_client()
         rsp = client.chat.completions.create(
@@ -88,26 +118,25 @@ def generate_article(
                 {"role": "system", "content": "You are a helpful assistant specializing in article creation."},
                 {"role": "user", "content": prompt},
             ],
-            temperature=0.8,
-            max_tokens=600,
+            temperature=float(temperature),
+            max_tokens=int(max_tokens),
         )
         gpt_raw = rsp.choices[0].message.content if rsp and rsp.choices else ""
-        print('gpt_raw \n', gpt_raw)
     except Exception as err:
         return False, f"OpenAI error: {err}", None
 
     if not gpt_raw or not gpt_raw.strip():
         return False, "OpenAI returned empty content.", None
 
-    # 3) Parse the output into fields your UI expects
+    # 6) Parse the output into fields your UI expects
     fields = parse_content_fields(gpt_raw)
     if not fields or not fields.get("content"):
         return False, "Failed to parse GPT output.", None
 
-    # 4) Ensure unique title & slug suggestions (no DB save here)
+    # 7) Ensure unique title & slug suggestions (no DB save here)
     base_title = (fields.get("title") or "Untitled").strip()
     title_suggested, slug_suggested = _suggest_unique_slug_and_title(base_title)
-
     fields["title_suggested"] = title_suggested
-    fields["slug_suggested"] = slug_suggested
+    fields["slug_suggested"]  = slug_suggested
+
     return True, "Draft generated.", fields

@@ -2,26 +2,58 @@
 {% now "U" as now_ts %}
 
 <div id="banners-box">
-  <form id="banners-search-form"
-        class="row g-2 mb-3 align-items-stretch"
-        hx-get="{% url 'banners:banner_list' %}"
-        hx-target="#banners-box"
-        hx-swap="outerHTML"
-        hx-push-url="{{ push_url|default:'false' }}"
-        hx-trigger="change, keyup changed delay:250ms from:#q">
+  <form
+    id="banners-search-form"
+    class="row g-2 mb-3 align-items-stretch"
+    hx-get="{% url 'banners:banner_list' %}"
+    hx-target="#banners-box"
+    hx-swap="outerHTML"
+    hx-push-url="{{ push_url|default:'false' }}"
+    hx-trigger="submit, change, keyup changed delay:250ms from:#q"
+    hx-indicator="#banner-dashboard-spinner"
+  >
+    {# keep current page on manual refresh #}
+    <input type="hidden" name="page" value="{{ page_obj.number }}"/>
 
     <div class="col-lg-6">
       <div class="input-group">
-        <input id="q" class="form-control" type="search" name="q"
-               placeholder="Search name, position or type…"
-               value="{{ current_q }}" autocomplete="off">
-        <button class="btn btn-outline-secondary" type="button"
-                hx-get="{% url 'banners:banner_list' %}"
-                hx-target="#banners-box"
-                hx-swap="outerHTML"
-                hx-push-url="{{ push_url|default:'false' }}"
-                hx-include="#banners-search-form"
-                hx-vals='{"q": ""}'>×</button>
+        <input
+          id="q"
+          class="form-control"
+          type="search"
+          name="q"
+          placeholder="Search name, position or type…"
+          value="{{ current_q }}"
+          autocomplete="off"
+        >
+        <!-- Clear search -->
+        <button
+          class="btn btn-outline-secondary"
+          type="button"
+          hx-get="{% url 'banners:banner_list' %}"
+          hx-target="#banners-box"
+          hx-swap="outerHTML"
+          hx-push-url="{{ push_url|default:'false' }}"
+          hx-include="#banners-search-form"
+          hx-vals='{"q": ""}'
+          title="Clear search"
+        >×</button>
+
+        <button
+          class="btn btn-outline-info"
+          type="button"
+          hx-get="{% url 'banners:banner_list' %}"
+          hx-target="#banners-box"
+          hx-swap="outerHTML"
+          hx-include="#banners-search-form"
+          hx-indicator="#banner-dashboard-spinner"
+
+          hx-on:click="htmx.ajax('GET','{% url 'banners:feature_panel' %}',{target:'#banner-feature-panel',swap:'outerHTML'})"
+          title="Refresh list & stats"
+        >
+          <i class="bi bi-arrow-repeat"></i> Refresh
+        </button>
+
       </div>
     </div>
 
@@ -35,7 +67,7 @@
       </select>
     </div>
 
-    <div class="col-lg-3">
+    <div class="col-lg-3 d-flex gap-2">
       <select class="form-select" name="status" title="Status">
         <option value="" {% if not current_status %}selected{% endif %}>All statuses</option>
         <option value="active" {% if current_status == 'active' %}selected{% endif %}>Active</option>
@@ -43,6 +75,7 @@
       </select>
     </div>
   </form>
+
 
   <div class="table-responsive">
     <table class="table table-hover align-middle">
@@ -75,7 +108,11 @@
           </td>
           <td class="text-muted">{% if b.starts_at %}{{ b.starts_at|date:"M d, Y H:i" }}{% else %}—{% endif %}</td>
           <td class="text-muted">{% if b.ends_at %}{{ b.ends_at|date:"M d, Y H:i" }}{% else %}—{% endif %}</td>
-          <td class="text-muted">{{b.duration_days}}</td>
+          <td class="text-muted">
+            {% if b.total_days %}{{ b.total_days }}
+            {% elif b.duration_days %}{{ b.duration_days }}
+            {% else %}—{% endif %}
+          </td>
           <td class="text-muted">{{ b.impressions_today|default:"0" }}</td>
           <td class="text-muted">{{ b.clicks|default:"0" }}</td>
           <td class="text-end">
@@ -92,12 +129,12 @@
               {% elif b.creative_type == 'html' and b.html_desktop %}
                 <button class="btn btn-outline-secondary" disabled>HTML</button>
               {% endif %}
-                  <button class="btn btn-outline-primary" type="button" onclick="openEditBanner({{ b.pk }})">Edit</button>
+              <button class="btn btn-outline-primary" type="button" onclick="openEditBanner({{ b.pk }})">Edit</button>
             </div>
           </td>
         </tr>
         {% empty %}
-        <tr><td colspan="9" class="text-muted">No banners found.</td></tr>
+        <tr><td colspan="10" class="text-muted">No banners found.</td></tr>
         {% endfor %}
       </tbody>
     </table>
@@ -107,11 +144,14 @@
   <nav class="mt-3 d-flex justify-content-between align-items-center font-monospace">
     <div>
       {% if page_obj.has_previous %}
-      <button type="button" class="btn btn-sm btn-outline-warning"
-              hx-get="{% url 'banners:banner_list' %}?q={{ current_q|urlencode }}&sort={{ current_sort }}&status={{ current_status }}&page={{ page_obj.previous_page_number }}"
-              hx-target="#banners-box" hx-swap="outerHTML" hx-push-url="{{ push_url|default:'false' }}">
-        Previous
-      </button>
+      <button
+        type="button"
+        class="btn btn-sm btn-outline-warning"
+        hx-get="{% url 'banners:banner_list' %}?q={{ current_q|urlencode }}&sort={{ current_sort }}&status={{ current_status }}&page={{ page_obj.previous_page_number }}"
+        hx-target="#banners-box"
+        hx-swap="outerHTML"
+        hx-push-url="{{ push_url|default:'false' }}"
+      >Previous</button>
       {% endif %}
     </div>
     <div class="small text-muted">
@@ -119,11 +159,14 @@
     </div>
     <div>
       {% if page_obj.has_next %}
-      <button type="button" class="btn btn-sm btn-outline-secondary"
-              hx-get="{% url 'banners:banner_list' %}?q={{ current_q|urlencode }}&sort={{ current_sort }}&status={{ current_status }}&page={{ page_obj.next_page_number }}"
-              hx-target="#banners-box" hx-swap="outerHTML" hx-push-url="{{ push_url|default:'false' }}">
-        Next
-      </button>
+      <button
+        type="button"
+        class="btn btn-sm btn-outline-secondary"
+        hx-get="{% url 'banners:banner_list' %}?q={{ current_q|urlencode }}&sort={{ current_sort }}&status={{ current_status }}&page={{ page_obj.next_page_number }}"
+        hx-target="#banners-box"
+        hx-swap="outerHTML"
+        hx-push-url="{{ push_url|default:'false' }}"
+      >Next</button>
       {% endif %}
     </div>
   </nav>

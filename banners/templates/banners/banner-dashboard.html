@@ -5,9 +5,11 @@
 <section class="container rounded-2 my-3 p-3" style="max-width:1500px;">
 
     <!-- KPI / feature panel -->
-    <div id="banner-feature-panel" hx-get="{% url 'banners:feature_panel' %}"
-        hx-trigger="load, bannersChanged from:body" hx-swap="outerHTML">
-        <div class="text-muted small">Loading stats…</div>
+    <div id="banner-feature-panel"
+        hx-get="{% url 'banners:feature_panel' %}"
+        hx-trigger="load, bannersChanged from:body"
+        hx-swap="outerHTML">
+    <div class="text-muted small">Loading stats…</div>
     </div>
 
     <div id="banner-dashboard-spinner" class="my-2" style="display:none;">
@@ -24,7 +26,7 @@
     </div>
 
     <!-- List -->
-    <div id="banners-box" hx-get="{% url 'banners:banner_list' %}" hx-trigger="load" hx-swap="outerHTML">
+    <div id="banners-box" hx-get="{% url 'banners:banner_list' %}" hx-trigger="load, bannersChanged from:body" hx-swap="outerHTML">
         <div class="text-muted small">Loading banners…</div>
     </div>
 
@@ -39,7 +41,6 @@
     }
 
     // Called from the table “Edit” buttons:
-    //   <button ... onclick="openEditBanner({{ b.pk }})">Edit</button>
     function openEditBanner(pk) {
         // open the panel
         togglePanel('toggle-edit-banner-panel');
@@ -64,4 +65,6 @@
     // If server asks us to close the edit panel (e.g. after delete)
     document.body.addEventListener('close-edit-panel', () => togglePanel('toggle-edit-banner-panel'));
 </script>
+
+
 {% endblock %}

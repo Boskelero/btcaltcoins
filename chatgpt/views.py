@@ -2,37 +2,37 @@
 from __future__ import annotations
 from datetime import datetime
 from typing import Optional
+import json
 
-from django.contrib.auth.decorators import login_required
+from django.contrib.admin.views.decorators import staff_member_required
+from django.contrib.auth.decorators import permission_required
 from django.core.paginator import Paginator
+from django.db import IntegrityError, transaction
 from django.db.models import Q
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import render, redirect
 from django.template.loader import render_to_string
 from django.utils import timezone
-from django.utils.safestring import mark_safe
 from django.utils.text import slugify
-from django.views.decorators.http import require_POST
+from django.views.decorators.csrf import csrf_protect
+from django.views.decorators.http import require_GET, require_POST
 
 from articles.models import Article
 from chatgpt.core.article_generator import generate_article
 from chatgpt.forms import ArticleDraftForm
 from prompts.models import PromptTemplate
-import json
-from django.contrib.admin.views.decorators import staff_member_required
 
 HTMX_HEADER = "HX-Request"
 
-
 # ── Helpers ──────────────────────────────────────────────────────────────────
 def _trigger(resp: HttpResponse, **events) -> HttpResponse:
-    # e.g. _trigger(resp, articlesChanged=True)
     if events:
         resp["HX-Trigger"] = json.dumps(events)
     return resp
 
 def _unique_slug_from_title(title: str) -> str:
     base = slugify(title)[:180] or "untitled"
+    # Handle race conditions against a unique slug constraint, if present.
     slug = base
     i = 2
     while Article.objects.filter(slug=slug).exists():
@@ -47,23 +47,20 @@ def _ensure_aware(dt: Optional[datetime]) -> Optional[datetime]:
 
 
 # ───────── Feature panel (HTMX fragment) ─────────
-@login_required
+@staff_member_required(login_url="login")
+@require_GET
 def chatgpt_feature_panel(request: HttpRequest) -> HttpResponse:
     total = Article.objects.count()
     ai_total = Article.objects.filter(ai_generated=True).count()
     published = Article.objects.filter(ai_generated=True, published=True).count()
     scheduled = Article.objects.filter(ai_generated=True, published=False).count()
 
-    ctx = {
-        "total": total,
-        "ai_total": ai_total,
-        "published": published,
-        "scheduled": scheduled,
-    }
+    ctx = {"total": total, "ai_total": ai_total, "published": published, "scheduled": scheduled}
     return render(request, "chatgpt/sections/feature-panel.html", ctx)
 
 # ───────── Dashboard (shell)  ─────────
-@login_required
+@staff_member_required(login_url="login")
+@require_GET
 def chatgpt_dashboard(request: HttpRequest) -> HttpResponse:
     chatgpt_prompts = (
         PromptTemplate.objects
@@ -73,23 +70,13 @@ def chatgpt_dashboard(request: HttpRequest) -> HttpResponse:
     return render(
         request,
         "chatgpt/dashboard.html",
-        {
-            "form_media": ArticleDraftForm().media,
-            "chatgpt_prompts": chatgpt_prompts,
-        },
+        {"form_media": ArticleDraftForm().media, "chatgpt_prompts": chatgpt_prompts},
     )
 
 # ───────── Paginated Article list (HTMX partial) ─────────
-@login_required
+@staff_member_required(login_url="login")
+@require_GET
 def paginated_article_list(request: HttpRequest) -> HttpResponse:
-    """
-    Filters:
-      - q: search title/content
-      - ai: "" | "ai" | "human"
-      - pub: "" | "published" | "scheduled"
-      - sort: "newest" | "title" | "publish_at" | "ai_first" | "human_first"
-      - page: page number
-    """
     q       = (request.GET.get("q") or "").strip()
     ai      = (request.GET.get("ai") or "").strip()
     pub     = (request.GET.get("pub") or "").strip()
@@ -98,23 +85,17 @@ def paginated_article_list(request: HttpRequest) -> HttpResponse:
 
     qs = Article.objects.all()
 
-    # Search
     if q:
         qs = qs.filter(Q(title__icontains=q) | Q(content__icontains=q))
-
-    # AI / Human filter
     if ai == "ai":
         qs = qs.filter(ai_generated=True)
     elif ai == "human":
         qs = qs.filter(ai_generated=False)
-
-    # Publication filter
     if pub == "published":
         qs = qs.filter(published=True)
     elif pub == "scheduled":
         qs = qs.filter(published=False)
 
-    # Sorting
     if sort == "title":
         qs = qs.order_by("title", "-created_at")
     elif sort == "publish_at":
@@ -123,7 +104,7 @@ def paginated_article_list(request: HttpRequest) -> HttpResponse:
         qs = qs.order_by("-ai_generated", "-created_at")
     elif sort == "human_first":
         qs = qs.order_by("ai_generated", "-created_at")
-    else:  # "newest"
+    else:
         qs = qs.order_by("-created_at")
 
     paginator = Paginator(qs, 6)
@@ -142,16 +123,14 @@ def paginated_article_list(request: HttpRequest) -> HttpResponse:
     return HttpResponse(html)
 
 # ─────────  Generate draft (no DB write) ─────────
-@login_required
+@staff_member_required(login_url="login")
 @require_POST
+@csrf_protect
 def generate_article_view(request: HttpRequest) -> HttpResponse:
-    text_prompt = (request.POST.get("text_prompt") or "").strip()
+    text_prompt  = (request.POST.get("text_prompt") or "").strip()
     content_type = (request.POST.get("content_type") or "article").strip()
 
-    ok, msg, fields = generate_article(
-        content_type=content_type,
-        text_prompt=text_prompt or None,
-    )
+    ok, msg, fields = generate_article(content_type=content_type, text_prompt=text_prompt or None)
     if not ok or not fields:
         html = render_to_string(
             "chatgpt/partials/ai_article/result.html",
@@ -162,7 +141,8 @@ def generate_article_view(request: HttpRequest) -> HttpResponse:
 
     initial = {
         "title":            fields.get("title_suggested") or fields.get("title") or "",
-        "content":          mark_safe(fields.get("content") or ""),
+        # Avoid mark_safe here; let the form/template control what is safe to render.
+        "content":          fields.get("content") or "",
         "meta_title":       fields.get("meta_title") or "",
         "meta_description": fields.get("meta_description") or "",
         "tags":             fields.get("tags") or "",
@@ -173,10 +153,11 @@ def generate_article_view(request: HttpRequest) -> HttpResponse:
     html = render_to_string("chatgpt/partials/ai_article/draft_form.html", {"form": form}, request=request)
     return HttpResponse(html)
 
-
 # ───────── Save article (triggers list + feature refresh) ─────────
-@login_required
+@staff_member_required(login_url="login")
+@permission_required("articles.add_article", raise_exception=True)
 @require_POST
+@csrf_protect
 def save_article_view(request: HttpRequest) -> HttpResponse:
     form = ArticleDraftForm(request.POST, request.FILES)
     if not form.is_valid():
@@ -188,24 +169,41 @@ def save_article_view(request: HttpRequest) -> HttpResponse:
     publish_at: Optional[datetime] = _ensure_aware(cd.get("publish_at"))
 
     article: Article = form.save(commit=False)
-    article.slug = _unique_slug_from_title(cd["title"])
 
-    if not article.keywords and cd.get("tags"):
-        article.keywords = cd["tags"]
+    # Defensive slugging (handle concurrency if unique=True on slug)
+    for _ in range(3):
+        article.slug = _unique_slug_from_title(cd["title"])
+        try:
+            with transaction.atomic():
+                if publish_mode == "schedule":
+                    if not publish_at:
+                        form.add_error("publish_at", "Select a date/time for scheduled publish.")
+                        html = render_to_string("chatgpt/partials/ai_article/draft_form.html", {"form": form}, request=request)
+                        return HttpResponse(html, status=400)
+                    article.publish_at = publish_at
+                    article.published = False
+                else:
+                    article.publish_at = timezone.now()
+                    article.published = True
 
-    if publish_mode == "schedule":
-        if not publish_at:
-            form.add_error("publish_at", "Select a date/time for scheduled publish.")
-            html = render_to_string("chatgpt/partials/ai_article/draft_form.html", {"form": form}, request=request)
-            return HttpResponse(html, status=400)
-        article.publish_at = publish_at
-        article.published = False
+                # If keywords empty, reuse tags
+                if not getattr(article, "keywords", None) and cd.get("tags"):
+                    article.keywords = cd["tags"]
+
+                article.ai_generated = True
+                article.save()
+                form.save_m2m()
+                break
+        except IntegrityError:
+            # slug collision under concurrent saves → try again with next suffix
+            continue
     else:
-        article.publish_at = timezone.now()
-        article.published = True
-
-    article.save()
-    form.save_m2m()
+        html = render_to_string(
+            "chatgpt/partials/ai_article/result.html",
+            {"ok": False, "errors": ["Could not allocate a unique slug. Try again."]},
+            request=request,
+        )
+        return HttpResponse(html, status=409)
 
     success_ctx = {
         "ok": True,
@@ -220,11 +218,4 @@ def save_article_view(request: HttpRequest) -> HttpResponse:
         "message": "✅ Article saved successfully.",
     }
     html = render_to_string("chatgpt/partials/ai_article/result.html", success_ctx, request=request)
-    # Fire an event the feature panel listens for
     return _trigger(HttpResponse(html, status=200), articlesChanged=True)
-
-
-
-
-
-

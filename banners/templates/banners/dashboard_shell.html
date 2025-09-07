@@ -4,10 +4,10 @@
 
 {% block content_wrapper %}
 <div class="container rounded-2 p-3 my-2" style="max-width:1150px;">
-  <div id="banners-box"
+  <div id="banners-box-shell"
        hx-get="{% url 'banners:banner_list' %}"
        hx-trigger="load"
-       hx-target="#banners-box"
+       hx-target="#banners-box-shell"
        hx-swap="outerHTML">
     <div class="text-muted small">Loading banners…</div>
   </div>
