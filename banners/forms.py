@@ -1,8 +1,6 @@
 from django import forms
 from datetime import timedelta
 from .models import Banner
-from datetime import timedelta
-from django.utils import timezone
 
 class BannerCreateForm(forms.ModelForm):
     class Meta:
@@ -44,31 +42,50 @@ class BannerCreateForm(forms.ModelForm):
 
     def clean(self):
         data = super().clean()
-
-        # ---- Make naive datetimes aware in the current timezone
-        tz = timezone.get_current_timezone()
-        s = data.get("starts_at")
-        e = data.get("ends_at")
-
-        if s and timezone.is_naive(s):
-            data["starts_at"] = timezone.make_aware(s, tz)
-        if e and timezone.is_naive(e):
-            data["ends_at"] = timezone.make_aware(e, tz)
-
-        # ---- Existing creative validations...
         ctype = data.get("creative_type")
+
         if ctype == Banner.CreativeType.HTML:
             raise forms.ValidationError("Use Super Admin to create HTML/JS banners.")
+
         if ctype == Banner.CreativeType.IMAGE and not (data.get("image_desktop") or data.get("image_mobile")):
             raise forms.ValidationError("Upload at least one image (desktop or mobile).")
+
         if ctype == Banner.CreativeType.VIDEO and not (data.get("video_desktop") or data.get("video_mobile")):
             raise forms.ValidationError("Upload at least one video (desktop or mobile).")
 
-        # ---- Optional: auto-calc ends_at from starts_at + duration_days
-        s = data.get("starts_at")
-        e = data.get("ends_at")
-        days = data.get("duration_days")
-        if s and days and not e:
-            data["ends_at"] = s + timedelta(days=int(days))
+        # Form-level convenience: if user left Ends empty but provided Starts + Duration,
+        # compute a value so the user sees it right after save.
+        starts_at = data.get("starts_at")
+        ends_at   = data.get("ends_at")
+        days      = data.get("duration_days")
+
+        if starts_at and days and not ends_at:
+            try:
+                data["ends_at"] = starts_at + timedelta(days=int(days))
+            except Exception:
+                pass
 
         return data
+
+    def save(self, commit=True):
+        """
+        Ensure ends_at is computed BEFORE model.save(), regardless of model fallback.
+        This covers cases where cleaned_data['ends_at'] was None but instance.ends_at
+        still kept its previous value, or where the model condition didn't run.
+        """
+        obj = super().save(commit=False)
+
+        starts_at = self.cleaned_data.get("starts_at")
+        ends_at   = self.cleaned_data.get("ends_at")
+        days      = self.cleaned_data.get("duration_days")
+
+        if starts_at and days and not ends_at:
+            try:
+                obj.ends_at = starts_at + timedelta(days=int(days))
+            except Exception:
+                pass
+
+        if commit:
+            obj.save()
+            self.save_m2m()
+        return obj

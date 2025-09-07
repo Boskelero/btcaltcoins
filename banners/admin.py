@@ -1,8 +1,22 @@
-from django.contrib import admin
+# apps/banners/admin.py
+from django.contrib import admin, messages
+from django.utils import timezone
 from .models import Banner
+
+@admin.action(description="Deactivate expired (selected)")
+def deactivate_expired(modeladmin, request, queryset):
+    now = timezone.now()
+    # only deactivate among the selected rows
+    expired_qs = queryset.filter(active=True, ends_at__isnull=False, ends_at__lte=now)
+    count = expired_qs.update(active=False)
+    if count:
+        messages.success(request, f"Deactivated {count} expired banner(s).")
+    else:
+        messages.info(request, "No selected banners were expired and active.")
 
 @admin.register(Banner)
 class BannerAdmin(admin.ModelAdmin):
+    actions = [deactivate_expired]
     list_display = (
         "name", "position", "creative_type", "active",
         "starts_at", "ends_at", "get_total_days",

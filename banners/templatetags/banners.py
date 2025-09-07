@@ -20,14 +20,30 @@ def render_banner(
 ):
     """
     Render the single, currently-live banner for a given position.
-    Only returns a banner if:
+    A banner is live if:
       active = True AND
       (starts_at is null OR starts_at <= now) AND
       (ends_at   is null OR now < ends_at)
     """
     now = timezone.now()
 
-    # Select ONLY a banner that is live right now
+    # 1) Deactivate expired banners (cheap single UPDATE)
+    B.objects.filter(active=True, ends_at__isnull=False, ends_at__lte=now).update(active=False)
+
+    # 2) Auto-activate a scheduled candidate for THIS position if its window includes 'now'
+    candidate = (
+        B.objects.filter(position=position, active=False)
+        .filter(starts_at__isnull=False, starts_at__lte=now)
+        .filter(Q(ends_at__gt=now) | Q(ends_at__isnull=True))
+        .order_by("-starts_at", "-created_at")
+        .first()
+    )
+    if candidate:
+        # ensure uniqueness per position
+        B.objects.filter(position=position, active=True).exclude(pk=candidate.pk).update(active=False)
+        B.objects.filter(pk=candidate.pk, active=False).update(active=True)
+
+    # 3) Select the banner that is live right now for this position
     b = (
         B.objects.filter(position=position, active=True)
         .filter(Q(starts_at__lte=now) | Q(starts_at__isnull=True))
@@ -45,7 +61,7 @@ def render_banner(
     )
 
     # ----- Build media (image/html/video) -----
-    overlay_start = overlay_end = ""
+    overlay_start = ""
     if b.link_url:
         click_url = reverse("banners:click", args=[b.id])
         overlay_start = (
@@ -54,21 +70,12 @@ def render_banner(
         )
 
     media_html = ""
-
     if b.creative_type == B.CreativeType.IMAGE:
-        src = (
-            b.image_desktop.url
-            if b.image_desktop
-            else (b.image_mobile.url if b.image_mobile else "")
-        )
+        src = b.image_desktop.url if b.image_desktop else (b.image_mobile.url if b.image_mobile else "")
         bits = []
         if b.image_mobile:
-            bits.append(
-                f'<source media="(max-width: 576px)" srcset="{b.image_mobile.url}">'
-            )
-        bits.append(
-            f'<img src="{src}" alt="{b.image_alt or b.name}" class="banner-fluid-el" loading="lazy">'
-        )
+            bits.append(f'<source media="(max-width: 576px)" srcset="{b.image_mobile.url}">')
+        bits.append(f'<img src="{src}" alt="{b.image_alt or b.name}" class="banner-fluid-el" loading="lazy">')
         media_html = f'<picture class="banner-fluid-holder">{"".join(bits)}</picture>'
 
     elif b.creative_type == B.CreativeType.HTML:
@@ -128,43 +135,48 @@ def render_banner(
 
     wrapper = f"""
         <div id="{element_id}" class="sticky-banner {shell_class}"{style_attr}>
-        <div class="p-0 d-flex justify-content-between align-items-center h-100">
+          <div class="p-0 d-flex justify-content-between align-items-center h-100">
             <div class="flex-grow-1 h-100">{html}</div>
             <button id="{element_id}-close" class="close-button-commercial" type="button" aria-label="Close banner">X</button>
-        </div>
+          </div>
         </div>
 
         <script>(function(){{
-        var H={{h:{int(hide_hours)}, k:"{position}Dismissed", c:"hide_{position}"}};
-        var el=document.getElementById("{element_id}"), btn=document.getElementById("{element_id}-close"),
-            varName="{var_name}", varNameM="{var_name_m}", CAP=82;
-        if(!el||!btn) return;
-        function setC(n,v,h){{var d=new Date(Date.now()+h*3600000);document.cookie=n+"="+v+";expires="+d.toUTCString()+";path=/";}}
-        function getC(n){{var m=document.cookie.match(new RegExp("(?:^|; )"+n+"=([^;]*)"));return m?m[1]:null;}}
-        function save(){{try{{localStorage.setItem(H.k, Date.now());}}catch(e){{setC(H.c, Date.now(), H.h);}}}}
-        function load(){{try{{return parseInt(localStorage.getItem(H.k),10);}}catch(e){{return parseInt(getC(H.c),10);}}}}
-        function measure(){{
+          var H={{h:{int(hide_hours)}, k:"{position}Dismissed", c:"hide_{position}"}};
+          var el=document.getElementById("{element_id}"), btn=document.getElementById("{element_id}-close"),
+              varName="{var_name}", varNameM="{var_name_m}", CAP=82;
+          if(!el||!btn) return;
+
+          function setC(n,v,h){{var d=new Date(Date.now()+h*3600000);document.cookie=n+"="+v+";expires="+d.toUTCString()+";path=/";}}
+          function getC(n){{var m=document.cookie.match(new RegExp("(?:^|; )"+n+"=([^;]*)"));return m?m[1]:null;}}
+          function save(){{try{{localStorage.setItem(H.k, Date.now());}}catch(e){{setC(H.c, Date.now(), H.h);}}}}
+          function load(){{try{{return parseInt(localStorage.getItem(H.k),10);}}catch(e){{return parseInt(getC(H.c),10);}}}}
+
+          function measure(){{
             var inner = el.querySelector('.banner-fluid-holder');
             var h = inner ? Math.round(inner.getBoundingClientRect().height) : Math.round(el.offsetHeight);
             h = Math.min(h, CAP);
             el.style.height = h + "px";
             document.documentElement.style.setProperty(varName, h + "px");
             if (window.matchMedia("(max-width: 576px)").matches) {{
-                document.documentElement.style.setProperty(varNameM, h + "px");
+              document.documentElement.style.setProperty(varNameM, h + "px");
             }}
-        }}
-        var raf; function onResize(){{ cancelAnimationFrame(raf); raf = requestAnimationFrame(measure); }}
-        function bindLoads(){{
+          }}
+
+          var raf; function onResize(){{ cancelAnimationFrame(raf); raf = requestAnimationFrame(measure); }}
+          function bindLoads(){{
             var media = el.querySelectorAll(".banner-fluid-el");
             media.forEach(function(m){{
-                if (m.tagName === "IMG") m.addEventListener("load", measure);
-                else {{ m.addEventListener("loadeddata", measure); m.addEventListener("loadedmetadata", measure); }}
+              if (m.tagName === "IMG") m.addEventListener("load", measure);
+              else {{ m.addEventListener("loadeddata", measure); m.addEventListener("loadedmetadata", measure); }}
             }});
-        }}
-        function show(){{ el.style.display="block"; document.body.classList.add("{body_class}"); bindLoads(); measure(); window.addEventListener("resize", onResize, {{passive:true}}); }}
-        function hide(){{ el.style.display="none"; document.body.classList.remove("{body_class}"); window.removeEventListener("resize", onResize); }}
-        var last=load(), now=Date.now(), left={int(hide_hours)}*3600000-(now-(last||0));
-        if(isNaN(last)||left<=0){{ show(); btn.addEventListener("click", function(){{ hide(); save(); }}); }}
+          }}
+
+          function show(){{ el.style.display="block"; document.body.classList.add("{body_class}"); bindLoads(); measure(); window.addEventListener("resize", onResize, {{passive:true}}); }}
+          function hide(){{ el.style.display="none"; document.body.classList.remove("{body_class}"); window.removeEventListener("resize", onResize); }}
+
+          var last=load(), now=Date.now(), left={int(hide_hours)}*3600000-(now-(last||0));
+          if(isNaN(last)||left<=0){{ show(); btn.addEventListener("click", function(){{ hide(); save(); }}); }}
         }})();</script>
     """
     return mark_safe(wrapper)

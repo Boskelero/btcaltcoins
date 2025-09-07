@@ -5,11 +5,13 @@
 <section class="container rounded-2 my-3 p-3" style="max-width:1500px;">
 
     <!-- KPI / feature panel -->
-    <div id="banner-feature-panel"
-        hx-get="{% url 'banners:feature_panel' %}"
-        hx-trigger="load, bannersChanged from:body"
-        hx-swap="outerHTML">
-    <div class="text-muted small">Loading stats…</div>
+<div id="banner-feature-panel"
+     hx-get="{% url 'banners:feature_panel' %}"
+     hx-trigger="load"
+     hx-swap="outerHTML">
+  <div class="text-muted small">Loading stats…</div>
+</div>
+
     </div>
 
     <div id="banner-dashboard-spinner" class="my-2" style="display:none;">

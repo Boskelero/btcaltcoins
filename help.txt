@@ -55,7 +55,3 @@ Please content with the following structure:
 "Content: (around 600 words, formatted in HTML with <h3>, <p>, <a> etc.
 
 
-
-
-
-I'm managing Cryptonic twitter channel | <a href="https://x.com/NewsCryptonic" target="_blank"> @NewsCryptonic </a> - Email: cryptonic953@gmail.com - P: W,
