@@ -48,8 +48,13 @@
       <!-- Sidebar Column -->
       <div class="col-12 col-lg-4">
         <div class="sticky-top" style="top:120px;">
+          {% load banners %}
+          <div class="banner-sidebar">
+            <aside>
+              {% render_banner "sidebar" %}
+            </aside>
+          </div>
 
-          
 
           <div class="mt-4">
             {% include 'components/email-subscribers.html' %}
@@ -62,4 +67,3 @@
 </div>
 
 {% endblock %}
-

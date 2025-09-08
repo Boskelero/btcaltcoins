@@ -130,14 +130,13 @@
                     </li>
                     {% endfor %}
                 </ul>
-                <div class="">
-                    {# {% include 'banners/banner300x250.html' %} #}
-                    {% include 'banners/banner300x250.html' %}
+                {% load banners %}
+                <div class="banner-sidebar mt-2">
+                    <aside>
+                        {% render_banner "sidebar" %}
+                    </aside>
                 </div>
             </div>
-
-
-
         </div>
     </div>
 

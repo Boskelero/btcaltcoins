@@ -82,7 +82,9 @@ body.has-top-banner .navbar.sticky-top {
   body.has-top-banner .navbar.sticky-top {
     top: calc(min(var(--top-banner-h-mobile), 82px) + var(--safe-top));
   }
-
+  .banner-feature{
+    padding:10px;
+  }
   .sticky-top-shell    { height: min(var(--top-banner-h-mobile), 82px); }
   .sticky-bottom-shell { height: min(var(--bottom-banner-h-mobile), 82px); }
 
@@ -96,7 +98,9 @@ body.has-top-banner .navbar.sticky-top {
 .banner-sidebar img, .banner-sidebar video{
   display:block; width:300px; height:250px; object-fit:cover; margin:0 auto;
 }
-
+.banner-feature img, .banner-feature video{
+  margin-top:20px;
+}
 /* Kill 0.5px rounding seams between banner and navbar */
 body.has-top-banner .navbar.sticky-top { margin-top: -1px; }
 .sticky-top-shell::after {
