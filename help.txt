@@ -5,14 +5,11 @@ Activate env enviroment on cmd:
 env\Scripts\activate.bat
 
 
-
-
 Only visible on large screens
 d-none d-lg-block
 
 Only visible on small and medium screens
 d-block d-lg-none
-
 
 
 docker build -t cryptonic .
@@ -36,15 +33,14 @@ Always do your coding on the dev branch.
 
 1. Work Locally on dev
 git switch dev
-# make changes, commit them
 git add .
 git commit -m "Describe your changes"
 git push origin dev
 
 ---- ---- ---- ---- ---- ---- ---- ---- 
 
-2. Prepare for Deployment
-Fetch the latest changes from GitHub:
+2. Prepare for Deployment Do this in Dev branch 
+Fetch Latest Info (Any Branch)
 git fetch origin
 
 ---- ---- ---- ---- ---- ---- ---- ---- 
@@ -64,3 +60,5 @@ git merge main
 git push origin dev
 
 ---- ---- ---- ---- ---- ---- ---- ---- 
+One-liner: save changes on dev → push dev → merge into main → push main
+git switch dev && git add . && git commit -m "msg" && git push origin dev && git fetch origin && git switch main && git merge dev && git push origin main

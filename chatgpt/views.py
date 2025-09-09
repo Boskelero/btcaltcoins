@@ -122,7 +122,9 @@ def paginated_article_list(request: HttpRequest) -> HttpResponse:
     html = render_to_string("chatgpt/partials/ai_article/article_card.html", ctx, request=request)
     return HttpResponse(html)
 
-# ─────────  Generate draft (no DB write) ─────────
+# -----------------------------------------------------------------------------
+# Django view: generate draft (no DB write)
+# -----------------------------------------------------------------------------
 @staff_member_required(login_url="login")
 @require_POST
 @csrf_protect
@@ -141,7 +143,6 @@ def generate_article_view(request: HttpRequest) -> HttpResponse:
 
     initial = {
         "title":            fields.get("title_suggested") or fields.get("title") or "",
-        # Avoid mark_safe here; let the form/template control what is safe to render.
         "content":          fields.get("content") or "",
         "meta_title":       fields.get("meta_title") or "",
         "meta_description": fields.get("meta_description") or "",

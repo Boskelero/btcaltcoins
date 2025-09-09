@@ -23,7 +23,7 @@ def extract_doc_id(google_doc_url):
     return parts[1].split("/")[0]
 
 from django.utils.html import strip_tags
-from articles.utils.link_policy import LinkPolicy  
+# from articles.utils.link_policy import LinkPolicy  
 
 def fetch_google_doc_data(google_doc_url):
     """
@@ -44,15 +44,15 @@ def fetch_google_doc_data(google_doc_url):
     extracted_title = None
     title_set = False
 
-    link_policy = LinkPolicy()
+    # link_policy = LinkPolicy()
 
     for element in doc.get("body", {}).get("content", []):
         paragraph = element.get("paragraph")
         if not paragraph:
             continue
 
-        # html = convert_paragraph_to_html(paragraph).strip()
-        html = convert_paragraph_to_html(paragraph, link_policy).strip()
+        # html = convert_paragraph_to_html(paragraph, link_policy).strip()
+        html = convert_paragraph_to_html(paragraph).strip()
         # Use first HEADING or bold paragraph as title
         if not title_set:
             if paragraph.get("paragraphStyle", {}).get("namedStyleType", "").startswith("HEADING") or \

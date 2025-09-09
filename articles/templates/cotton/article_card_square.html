@@ -1,30 +1,51 @@
 {% load static %}
 <div class="col-6 col-md-4 d-flex justify-content-center">
-    <div style="width: 320px; position: relative;">
-        <!-- Link wrapper -->
-        <a href="{% url 'articles:article_page' slug=article.slug %}" class="text-decoration-none d-block">
+  <article class="mini-card w-100 h-100" style="max-width:320px;">
+    <a href="{% url 'articles:article_page' slug=article.slug %}" class="text-decoration-none d-block">
+      <div class="image-container">
+        {% if article.cover_image %}
+          <img class="img-fluid zoom-image"
+               src="{{ article.cover_image.url }}"
+               alt="{{ article.title }}"
+               style="width:100%; height:170px; object-fit:cover;" loading="lazy">
+        {% else %}
+          <img class="img-fluid zoom-image"
+               src="{% static 'images/logo/if-no-image-this-is-base.png' %}"
+               alt="{{ article.title }}"
+               style="width:100%; height:170px; object-fit:cover;" loading="lazy">
+        {% endif %}
+      </div>
+    </a>
 
-            <!-- Image container -->
-            <div class="image-container">
-                {% if article.cover_image %}
-                <img class="img-fluid zoom-image" src="{{ article.cover_image.url }}" alt="{{ article.title }}"
-                    style="width:100%; height:170px;" loading="lazy">
-                {% else %}
-                <img class="img-fluid zoom-image" src="{% static 'images/logo/if-no-image-this-is-base.png' %}"
-                    alt="{{ article.title }}" style="width:100%; height:170px;" loading="lazy">
-                {% endif %}
-            </div>
+    <div class="pt-2 d-flex flex-column flex-grow-1">
+      <h6 class="fw-bold mb-2 title-clamp">
+        <a href="{% url 'articles:article_page' slug=article.slug %}" class="text-decoration-none">
+          {{ article.title }}
         </a>
-        <!-- Text -->
-        <div class="pt-2">
-            <h6 class="fw-bold ">
-                 <a href="{% url 'articles:article_page' slug=article.slug %}">{{ article.title }}</a>
-            </h6>
-            <small class="text-muted">
-                <small class="text-info">By {{ article.author.name }}</small>
-                <span class="convert-time-hours" data-time="{{ article.publish_at|date:'c' }}"></span> |
-                <span class="text-success">Altcoins</span>
-            </small>
-        </div>
+      </h6>
+
+      <!-- pinned to bottom -->
+      <p class="small text-muted mt-auto mb-0">
+        <span class="text-info">By {{ article.author.name }}</span> |
+        <span class="convert-time-hours" data-time="{{ article.publish_at|date:'c' }}"></span> |
+        <span class="text-success">Altcoins</span>
+      </p>
     </div>
+  </article>
 </div>
+<style>
+    /* make the tile a vertical flex column */
+.mini-card { display:flex; flex-direction:column; }
+
+/* clamp long titles to 2 lines to keep rows even */
+.title-clamp {
+  display:-webkit-box;
+  -webkit-line-clamp:2;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+}
+
+/* (optional) ensure images don’t distort if inline style is removed */
+.image-container img { object-fit: cover; }
+
+</style>

@@ -11,7 +11,7 @@ from taggit.forms import TagField, TagWidget  # ← use taggit’s field/widget
 
 from articles.models import Article, Category, Disclaimer
 from authors.models import Author
-
+from articles.utils.html_clean import clean_links_and_colors
 
 class ArticleForm(forms.ModelForm):
     class Meta:
@@ -19,6 +19,9 @@ class ArticleForm(forms.ModelForm):
         fields = ["title", "slug", "content", "cover_image", "published", "publish_at", "categories"]
         widgets = {"publish_at": forms.DateTimeInput(attrs={"type": "datetime-local"})}
 
+    def clean_content(self):
+        html = self.cleaned_data.get("content", "")
+        return clean_links_and_colors(html)
 
 PUBLISH_CHOICES = (("now", "Now"), ("schedule", "Schedule"))
 PIN_CHOICES     = (("12", "12 hours"), ("24", "24 hours"))

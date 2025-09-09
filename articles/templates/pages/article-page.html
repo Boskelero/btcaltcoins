@@ -119,11 +119,11 @@
                     {% endif %}
                     <span>By&nbsp;
                         <a href="{% url 'author:author-page' slug=article.author.slug %}"
-                            class="fw-semibold text-info opacity-75">{{ article.author }}</a>
+                            class="fw-semibold text-info opacity-75">{{ article.author }} |</a>
                     </span>
+                    <span id="publish-time" data-time="{{ article.publish_at|date:'c' }}"></span>
                 </div>
 
-                <span id="publish-time" data-time="{{ article.publish_at|date:'c' }}"></span>
             </div>
 
             {# Cover image #}
@@ -206,11 +206,8 @@
                 </div>
                 {% endfor %}
 
-                <div class="text-center mt-3">
-                    <a href="#" class="text-white fw-bold small text-decoration-none"
-                        onmouseover="this.style.color='orange'" onmouseout="this.style.color='white'">
-                        View more
-                    </a>
+                <div class="my-4">
+                    
                 </div>
 
                 <div class="mt-4 sticky-top" style="top:120px;">
@@ -223,7 +220,6 @@
                 </div>
 
             </div>
-
 
         </div>
 
@@ -252,7 +248,8 @@
 {# ────────────────────────────────────────────────────────────── #}
 {# 3 ▸ Scripts & Styles (unchanged) #}
 {# ────────────────────────────────────────────────────────────── #}
-<!-- <script>
+
+<script>
     // local-time converter
     function convertUTCToLocalTime() {
         const el = document.getElementById("publish-time");
@@ -267,106 +264,120 @@
         $('blockquote').addClass('styled');
     });
 
-</script> -->
+</script> 
 <style>
-    /* 
-    The order of postion.
-    padding-top
-    padding-right
-    padding-bottom
-    padding-left */
-    .ck-content h2 {
-        font-size: 2rem;
-        padding-top: 15px;
+/* headings */
+.ck-content h2 { font-size: 2rem;  padding-top: 15px; }
+.ck-content h3 { font-size: 1.18rem; padding-top: 15px; }
+.ck-content h4 { font-size: 1.5rem;  padding-top: 15px; }
+
+/* Links inside editor + reader */
+.article-body a,
+.ck-content a {
+  color: inherit !important;
+  background: transparent !important;
+
+  text-decoration-line: underline !important;
+  text-decoration-color: orange !important;
+  text-underline-offset: 2px;
+  text-decoration-thickness: 1px;
+  text-decoration-skip-ink: auto;
+
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+/* nested spans from Google Docs should not override underline/color */
+.article-body a *, .ck-content a * {
+  color: inherit !important;
+  background: transparent !important;
+  text-decoration: inherit !important;
+  text-decoration-color: inherit !important;
+}
+
+/* visited + hover */
+.article-body a:visited, .ck-content a:visited {
+  color: inherit !important;
+  text-decoration-color: orange !important;
+}
+.article-body a:hover, .ck-content a:hover {
+  color: orange !important;
+}
+
+/* content area */
+.ck-content {
+  line-height: 1.75;
+  font-size: 1.05rem;
+  width:90%;
+  position: relative;
+  overflow: visible; 
+}
+
+/* images */
+.ck-content img,
+.ck-content span img {           /* keep both for safety */
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* image align helpers */
+.image-style-align-left   { float: left;  margin-right: 10px; }
+.image-style-align-center { display: block; margin-left: auto; margin-right: auto; }
+.image-style-align-right  { float: right; margin-left: 10px; }
+
+/* Blockquote */
+.article-body blockquote,
+.ck-content blockquote {
+  --bq-accent: rgb(3, 188, 37);    /* right accent + quote color */
+
+  position: relative;
+  display: block;
+  width: 95%;
+  margin: 10px auto;
+  padding: 20px 20px 20px 44px;
+
+
+  border-right: 2px solid var(--bq-accent);
+  border-radius: 8px;
+
+  opacity: 0.8;                     /* keep if you like the faded look */
+  box-shadow: 0 1px 0 rgba(0,0,0,.06);
+}
+
+/* Quote mark */
+.article-body blockquote::before,
+.ck-content blockquote::before {
+  content: "❝";
+  position: absolute;
+  left: 12px;
+  top: 8px;
+  font-size: 35px;
+  line-height: 1;
+  color: var(--bq-accent);
+  pointer-events: none;
+  user-select: none;
+}
+
+/* tidy inner spacing */
+.article-body blockquote > :first-child,
+.ck-content blockquote > :first-child { margin-top: 0; }
+.article-body blockquote > :last-child,
+.ck-content blockquote > :last-child  { margin-bottom: 0; }
+
+/* utility */
+.text-warning { color: #e8713b !important; }
+
+
+
+@media (max-width: 576px){
+    .ck-content{
+        width:100%;
     }
+}
 
-    .ck-content h3 {
-        font-size: 1.18rem;
-        padding-top: 15px;
-    }
-
-    .ck-content h4 {
-        font-size: 1.5rem;
-        padding-top: 15px;
-    }
-
-    .ck-content p a {
-        /* color: black !important; */
-        text-decoration: underline !important;
-        text-decoration-color: orange !important;
-    }
-
-    .ck-content p a:hover {
-        color: orange !important;
-        text-decoration: underline !important;
-        text-decoration-color: orange !important;
-    }
-
-    .ck-content li a {
-        /* color: black !important; */
-        text-decoration: underline !important;
-        text-decoration-color: orange !important;
-    }
-
-    .ck-content li a:hover {
-        color: orange !important;
-        text-decoration: underline !important;
-        text-decoration-color: orange !important;
-    }
-
-    .ck-content {
-        line-height: 1.75;
-        font-size: 1.05rem;
-        width: 100%;
-        position: relative;
-        overflow: hidden;
-    }
-
-    .ck-content span img {
-        max-width: 100%;
-        height: auto;
-        display: block;
-    }
-
-    .ck-content img {
-        max-width: 100%;
-        height: auto;
-        display: block;
-    }
-
-    .image-style-align-left {
-        float: left;
-        margin-right: 10px;
-    }
-
-    .image-style-align-center {
-        display: block;
-        margin-left: auto;
-        margin-right: auto;
-    }
-
-    .image-style-align-right {
-        float: right;
-        margin-left: 10px;
-    }
-
-    /* CSS styles for the blockquote */
-    blockquote.styled {
-        width: 93%;
-        margin: 10px auto;
-        border-radius: 5px;
-        opacity: 0.8;
-        padding: 20px;
-        border-right: 2px solid rgb(3, 188, 37);
-    }
-
-
-
-
-    .text-warning {
-        color: #e8713b !important;
-    }
 </style>
+
 
 
 {% endblock %}

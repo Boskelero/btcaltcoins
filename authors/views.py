@@ -40,7 +40,7 @@ from authors.models import Author
 from .forms import ArticleAuthorForm, AuthorEditForm
 from image_generator.models import ImageStyle
 from image_generator.core.generator import generate_image
-
+from chatgpt.forms import ArticleDraftForm
 
 HTMX_HEADER = "HX-Request"
 email_subscribe_form = EmailSubscriptionForm()
@@ -378,6 +378,7 @@ def author_dashboard(request: HttpRequest) -> HttpResponse:
         "total_articles": Article.objects.filter(author=author).count(),
         "published_count": Article.objects.filter(author=author, published=True).count(),
         "draft_count": Article.objects.filter(author=author, published=False).count(),
+        "form_media": ArticleDraftForm().media,
     }
     return render(request, "authors/dashboard/dashboard.html", ctx)
 

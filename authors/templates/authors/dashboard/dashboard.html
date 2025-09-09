@@ -1,6 +1,10 @@
 {% extends "staff_portal/base-template.html" %}
-
+{% load static %}
 {% block title %}Author {{author.name}} Dashboard{% endblock %}
+{% block generic_html_tags %}
+{{ form_media|safe }}
+<link rel="stylesheet" href="{% static 'css/home_made_ckeditor5/ckeditor-dark.css' %}">
+{% endblock %}
 
 {% block content_wrapper %}
 <section class="py-4">
@@ -109,4 +113,54 @@
   }
 
 </script>
+<script>
+  (function () {
+    function initPublishDatetimeToggle(root) {
+      const form = root.querySelector('form');
+      if (!form) return;
+      const dt = form.querySelector('#publish_at_input');
+
+      function toggleDT() {
+        const checked = form.querySelector('input[name="publish_mode"]:checked');
+        const schedule = checked && checked.value === 'schedule';
+        if (dt) { dt.disabled = !schedule; dt.required = schedule; }
+      }
+      form.addEventListener('change', (e) => {
+        if (e.target.name === 'publish_mode') toggleDT();
+      });
+      toggleDT();
+    }
+
+    // Before HTMX replaces #ai-step2, remove any CKEditor wrappers to avoid duplicates
+    document.body.addEventListener('htmx:beforeSwap', function (evt) {
+      const target = evt.detail && evt.detail.target;
+      if (target && target.id === 'ai-step2') {
+        target.querySelectorAll('.ck-editor').forEach(node => node.remove());
+      }
+    });
+
+    // After swap, init the toggle + CKEditor
+    document.body.addEventListener('htmx:afterSwap', function (evt) {
+      const target = evt.detail && evt.detail.target;
+      if (target && target.id === 'ai-step2') {
+        initPublishDatetimeToggle(target);
+        if (window.django_ckeditor_5 && typeof window.django_ckeditor_5.init === 'function') {
+          window.django_ckeditor_5.init();
+        }
+      }
+    });
+
+    // If content is already there on first load
+    document.addEventListener('DOMContentLoaded', function () {
+      const step2 = document.getElementById('ai-step2');
+      if (step2) {
+        initPublishDatetimeToggle(step2);
+        if (window.django_ckeditor_5 && typeof window.django_ckeditor_5.init === 'function') {
+          window.django_ckeditor_5.init();
+        }
+      }
+    });
+  })();
+</script>
+
 {% endblock %}

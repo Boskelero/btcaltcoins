@@ -78,3 +78,11 @@ a:hover {
 
 
 
+/* article body / ck output container */
+.article-body, .ck-content {
+  color: inherit;
+}
+.article-body [style*="color:"],
+.ck-content [style*="color:"] { color: inherit !important; }
+.article-body [style*="background-color:"],
+.ck-content [style*="background-color:"] { background-color: transparent !important; }

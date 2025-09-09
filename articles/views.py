@@ -81,7 +81,7 @@ def home_page(request):
         Article.objects.filter(
             published=True, categories__name__iexact="Press release"
         )
-        .order_by("-publish_at")[:4]
+        .order_by("-publish_at")[:5]
     )
 
     altcoins = (

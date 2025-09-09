@@ -3,7 +3,6 @@ from pathlib import Path
 import environ
 from django.contrib.messages import constants as messages
 
-
 # Load environment variables
 env = environ.Env(
     DEBUG=(bool, False)
@@ -18,8 +17,6 @@ OPENAI_API_KEY = os.getenv("OPENAI_KEY")
 LOGIN_URL = '/account/login/'
 LOGIN_REDIRECT_URL = '/authors/dashboard/'
 LOGOUT_REDIRECT_URL = '/'
-
-
 
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = env("SECRET_KEY")
@@ -106,7 +103,6 @@ DATABASES = {
 }
 
 
-
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
     {'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator'},
@@ -115,9 +111,11 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 LANGUAGE_CODE = 'en-us'
-TIME_ZONE = 'UTC'
 USE_I18N = True
-USE_TZ = True
+USE_L10N = True
+USE_TZ = True   
+TIME_ZONE = 'Asia/Jerusalem'
+
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
@@ -132,10 +130,10 @@ MESSAGE_TAGS = {
     messages.ERROR:   "danger",
 }
 
-
 DEFAULT_FILE_STORAGE = 'articles.storage.MediaStorage'
 STATICFILES_STORAGE = 'articles.storage.StaticStorage'
 CKEDITOR_5_FILE_STORAGE = 'articles.storage.CKEditorGCSStorage'
+GS_QUERYSTRING_AUTH = False
 
 # ✅ CKEditor config
 customColorPalette = [
@@ -147,75 +145,134 @@ customColorPalette = [
     {'color': 'hsl(207, 90%, 54%)', 'label': 'Blue'},
 ]
 
+
 CKEDITOR_5_CONFIGS = {
-    'extends': {
-        'blockToolbar': [
-            'paragraph', 'heading1', 'heading2', 'heading3', '|',
-            'bulletedList', 'numberedList', '|',
-            'blockQuote', 'link', 'HtmlEmbed', 'mediaEmbed'
+    "extends": {
+        "language": "en",
+
+        # Block toolbar
+        "blockToolbar": [
+            "paragraph", "heading1", "heading2", "heading3", "|",
+            "bulletedList", "numberedList", "|",
+            "blockQuote", "link", "htmlEmbed", "mediaEmbed"
         ],
-        'toolbar': [
-            'alignment', 'HtmlEmbed', 'heading', '|', 'outdent', 'indent', '|',
-            'bold', 'italic', 'highlight', '|', 'sourceEditing', 'insertImage', '|',
-            'blockQuote', 'link', 'imageUpload', '|', 'mediaEmbed', 'removeFormat',
-            'insertTable', 'bulletedList', 'numberedList',
+
+        # Main toolbar
+        "toolbar": [
+            "htmlEmbed", "heading", "|", "alignment", "outdent", "indent", "|",
+            "bold", "italic", "highlight", "|", "sourceEditing", "insertImage", "|",
+            "blockQuote", "link", "imageUpload", "|", "mediaEmbed", "removeFormat",
+            "insertTable", "bulletedList", "numberedList"
         ],
-        'image': {
-            'toolbar': [
-                'imageTextAlternative', 'imageStyle:alignLeft',
-                'imageStyle:alignCenter', 'imageStyle:alignRight'
+
+        # Image options
+        "image": {
+            "toolbar": [
+                "imageTextAlternative", "imageStyle:alignLeft",
+                "imageStyle:alignCenter", "imageStyle:alignRight"
             ],
-            'styles': ['alignLeft', 'alignRight', 'alignCenter'],
+            "styles": ["alignLeft", "alignRight", "alignCenter"],
         },
-        'mediaEmbed': {
-            'previewsInData': True,
-        },
-        'table': {
-            'contentToolbar': [
-                'tableColumn', 'tableRow', 'mergeTableCells',
-                'tableProperties', 'tableCellProperties'
-            ],
-            'tableProperties': {
-                'borderColors': customColorPalette,
-                'backgroundColors': customColorPalette
-            },
-            'tableCellProperties': {
-                'borderColors': customColorPalette,
-                'backgroundColors': customColorPalette
-            }
-        },
-        'heading': {
-            'options': [
-                {'model': 'paragraph', 'title': 'Paragraph', 'class': 'ck-heading_paragraph'},
-                {'model': 'heading1', 'view': 'h1', 'title': 'Heading 1', 'class': 'ck-heading_heading1'},
-                {'model': 'heading2', 'view': 'h2', 'title': 'Heading 2', 'class': 'ck-heading_heading2'},
-                {'model': 'heading3', 'view': 'h3', 'title': 'Heading 3', 'class': 'ck-heading_heading3'},
-                {'model': 'heading4', 'view': 'h4', 'title': 'Heading 4', 'class': 'ck-heading_heading4'}
+
+        # Media embed (fix YouTube preview)
+        "mediaEmbed": {
+            "previewsInData": True,
+            "extraProviders": [
+                {
+                    "name": "youtube",
+                    "url": [
+                        r"^https?:\/\/(?:www\.)?youtube\.com\/watch\?v=([\w\-]{11}).*",
+                        r"^https?:\/\/youtu\.be\/([\w\-]{11}).*",
+                        r"^https?:\/\/(?:www\.)?youtube\.com\/embed\/([\w\-]{11}).*",
+                        r"^https?:\/\/(?:www\.)?youtube\.com\/shorts\/([\w\-]{11}).*"
+                    ],
+                    # CKEditor evals this arrow function to render the preview iframe
+                    "html": (
+                        "match => {"
+                        "  const id = match[1];"
+                        "  return ("
+                        "    '<div class=\"ck-media__wrapper\">'"
+                        "    + '<iframe src=\"https://www.youtube-nocookie.com/embed/' + id + '\"'"
+                        "    + ' frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\"'"
+                        "    + ' allowfullscreen></iframe>'"
+                        "    + '</div>'"
+                        "  );"
+                        "}"
+                    )
+                }
+                # You can add more providers (e.g., Vimeo) here if you like.
             ]
         },
-        'link': {
-            'decorators': {
-                'openInNewWindow': {
-                    'mode': 'manual',
-                    'label': 'New Window & No-Follow',
-                    'attributes': {'target': '_blank', 'rel': 'noopener noreferrer'}
-                },
-                'nofollow': {
-                    'mode': 'manual',
-                    'label': 'No-Follow',
-                    'attributes': {'rel': 'nofollow'}
+
+        # Table options
+        "table": {
+            "contentToolbar": [
+                "tableColumn", "tableRow", "mergeTableCells",
+                "tableProperties", "tableCellProperties"
+            ],
+            "tableProperties": {
+                "borderColors": customColorPalette,
+                "backgroundColors": customColorPalette
+            },
+            "tableCellProperties": {
+                "borderColors": customColorPalette,
+                "backgroundColors": customColorPalette
+            }
+        },
+
+        # Headings
+        "heading": {
+            "options": [
+                {"model": "paragraph", "title": "Paragraph", "class": "ck-heading_paragraph"},
+                {"model": "heading1", "view": "h1", "title": "Heading 1", "class": "ck-heading_heading1"},
+                {"model": "heading2", "view": "h2", "title": "Heading 2", "class": "ck-heading_heading2"},
+                {"model": "heading3", "view": "h3", "title": "Heading 3", "class": "ck-heading_heading3"},
+                {"model": "heading4", "view": "h4", "title": "Heading 4", "class": "ck-heading_heading4"}
+            ]
+        },
+
+        # Links: one manual toggle = nofollow + new window
+        "link": {
+            "addTargetToExternalLinks": False,
+            "defaultProtocol": "https://",
+            "decorators": {
+                "nofollowBlank": {
+                    "mode": "manual",
+                    "label": "No-Follow + New window",
+                    "attributes": {
+                        "target": "_blank",
+                        "rel": "nofollow noopener noreferrer",
+                        "data-nfb": "1" 
+                    }
                 }
             }
-        }
+        },
+
+        # Paste sanitization (dark-mode friendly)
+        "htmlSupport": {
+            "disallow": [
+                {"name": "span", "styles": {"color": True}},
+                {"name": "span", "styles": {"background-color": True}},
+                {"name": "a",    "styles": {"color": True, "background-color": True}},
+                {"name": "a",    "styles": {"text-decoration": True}},
+                {"name": "span", "styles": {"text-decoration": True}},
+                {"name": "a",    "styles": {"border-bottom": True}},
+                {"name": "span", "styles": {"border-bottom": True}},
+            ],
+            "allow": [
+                {"name": "a", "attributes": {"href": True, "target": True, "rel": True,
+                                            "class": True, "data-nfb": True, "data-nu": True}}
+            ]
+        },
     },
-    'list': {
-        'properties': {
-            'styles': 'true',
-            'startIndex': 'true',
-            'reversed': 'true',
-        }
+
+    # Lists
+    "list": {
+        "properties": {"styles": "true", "startIndex": "true", "reversed": "true"}
     }
 }
+
+
 
 
 

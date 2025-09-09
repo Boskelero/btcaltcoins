@@ -2,50 +2,84 @@
 {% load static %}
 
 <div class="{{ col_class|default:'col-sm-3' }}">
-    <div class="h-100 border-0">
-        <a href="{% url 'articles:article_page' slug=article.slug %}"
-           class="text-decoration-none d-block text-wrap image-container">
+  <article class="card card-article h-100 border-0 bg-transparent">
+    <a href="{% url 'articles:article_page' slug=article.slug %}"
+       class="text-decoration-none d-block image-container">
+      {% if article.cover_image %}
+        <img class="img-fluid zoom-image"
+             src="{{ article.cover_image.url }}"
+             alt="{{ article.title }}"
+             style="width:100%; height:170px; object-fit:cover;" loading="lazy">
+      {% else %}
+        <img class="img-fluid zoom-image"
+             src="{% static 'images/logo/if-no-image-this-is-base.png' %}"
+             alt="{{ article.title }}"
+             style="width:100%; height:170px; object-fit:cover;" loading="lazy">
+      {% endif %}
+    </a>
 
-            {% if article.cover_image %}
-                <img class="img-fluid zoom-image" src="{{ article.cover_image.url }}"
-                     alt="{{ article.title }}" style="width:100%; height:170px;" loading="lazy">
-            {% else %}
-                <img class="img-fluid zoom-image"
-                     src="{% static 'images/logo/if-no-image-this-is-base.png' %}"
-                     alt="{{ article.title }}" style="width:100%; height:170px;" loading="lazy">
-            {% endif %}
+    <div class="card-body d-flex flex-column p-0 pt-2">
+      <div class="mb-1 small">
+        {% with article.categories.first as cat %}
+          {% if cat %}
+            <span class="text-danger fw-bold me-2">{{ cat }}</span>
+          {% endif %}
+        {% endwith %}
+        {% with article.categories.all|slice:"1:2" as second_cat_list %}
+          {% if second_cat_list %}
+            <span class="text-success fw-bold me-2">{{ second_cat_list.0 }}</span>
+          {% endif %}
+        {% endwith %}
+      </div>
+
+      <h6 class="fw-bold mb-2 flex-grow-1">
+        <a href="{% url 'articles:article_page' slug=article.slug %}" class="stretched-link text-decoration-none">
+          {{ article.title }}
         </a>
+      </h6>
 
-        <div class="card-body">
-
-            
-            <div class="mb-1 small">
-                {% with article.categories.first as cat %}
-                    {% if cat %}
-                        <span class="text-danger fw-bold me-2">{{ cat }}</span>
-                    {% endif %}
-                {% endwith %}
-
-                {% with article.categories.all|slice:"1:2" as second_cat_list %}
-                    {% if second_cat_list %}
-                        <span class="text-success fw-bold me-2">{{ second_cat_list.0 }}</span>
-                    {% endif %}
-                {% endwith %}
-
-            </div>
-
-           {% comment %}  {% endcomment %} 
-
-            <h6 class="fw-bold">
-                <a href="{% url 'articles:article_page' slug=article.slug %}">
-                    {{ article.title }}
-                </a>
-            </h6>
-
-            <p class="small text-muted mt-2 mb-0">
-                <span>By {{ article.author.name }} | </span>
-                <span class="convert-time-hours" data-time="{{ article.publish_at|date:'c' }}"></span>
-            </p>
-        </div>
+      <!-- pinned to bottom via mt-auto -->
+      <p class="meta small text-muted mt-auto mb-0 pt-2">
+        By {{ article.author.name }} |
+        <span class="convert-time-ago" data-time="{{ article.publish_at|date:'c' }}"></span>
+      </p>
     </div>
+  </article>
 </div>
+
+<style>
+    /* make the body a vertical flex box; push .meta to bottom */
+.card-article .card-body { display:flex; flex-direction:column; }
+.card-article .meta { margin-top:auto; }
+
+/* optional: keep titles tidy (2 line clamp) */
+.card-article h6 {
+  display:-webkit-box;
+  -webkit-line-clamp:2;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+}
+
+</style>
+<script>
+(function () {
+  const nodes = document.querySelectorAll('.convert-time-ago, .convert-time-hours');
+  nodes.forEach(el => {
+    const d = new Date(el.dataset.time);
+    if (isNaN(d)) return;
+
+    const now = new Date();
+    const diffSec = (now - d) / 1000;
+
+    let out;
+    if (diffSec < 60) out = 'Just now';
+    else if (diffSec < 3600) out = `${Math.floor(diffSec/60)} Minute${Math.floor(diffSec/60)===1?'':'s'} ago`;
+    else if (diffSec < 86400) out = `${Math.floor(diffSec/3600)} Hour${Math.floor(diffSec/3600)===1?'':'s'} ago`;
+    else if (diffSec < 30*86400) out = `${Math.floor(diffSec/86400)} Day${Math.floor(diffSec/86400)===1?'':'s'} ago`;
+    else out = new Intl.DateTimeFormat(undefined,{month:'short', day:'numeric', year:'numeric'}).format(d);
+
+    el.textContent = out;
+    el.title = new Intl.DateTimeFormat(undefined, {dateStyle:'full', timeStyle:'short'}).format(d);
+  });
+})();
+</script>

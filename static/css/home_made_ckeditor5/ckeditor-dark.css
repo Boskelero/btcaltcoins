@@ -1,27 +1,41 @@
-/* CKEditor 5 dark-mode overrides when your site is in dark theme */
+/* ================================
+   CKEditor 5 Dark Theme Overrides
+   Scope to your dark-mode flag.
+   (Change [data-bs-theme="dark"] to whatever you use)
+   ================================ */
+
 [data-bs-theme="dark"] .ck {
+  /* Core palette */
   --ck-color-base-background: #151717;
   --ck-color-base-foreground: #e6e7e8;
   --ck-color-text: #e6e7e8;
 
   --ck-color-base-border: #2a2f34;
-  --ck-color-base-focus: #3b82f6;
+  --ck-color-base-focus: #3b82f6;   /* focus ring / caret color */
 
   --ck-color-toolbar-background: #191c1f;
   --ck-color-toolbar-border: #2a2f34;
-
-  --ck-color-button-default-background: #191c1f;
-  --ck-color-button-default-hover-background: #1f2327;
-  --ck-color-button-default-active-background: #23282d;
 
   --ck-color-dropdown-panel-background: #191c1f;
   --ck-color-dropdown-panel-border: #2a2f34;
 
   --ck-color-input-background: #0f1113;
   --ck-color-input-text: #e6e7e8;
+  --ck-color-input-border: #2a2f34;
+
+  /* Buttons & switches */
+  --ck-color-button-default-background: #191c1f;
+  --ck-color-button-default-hover-background: #1f2327;
+  --ck-color-button-default-active-background: #23282d;
+
+  /* Switchbutton specific (the “Open in new window” / “No-Follow” toggles) */
+  --ck-switch-off-bg: #2a2f34;      /* track */
+  --ck-switch-on-bg:  #3b82f6;      /* track */
+  --ck-switch-knob:   #0f1113;      /* knob */
+  --ck-switch-label:  #919395;      /* label text */
 }
 
-/* Toolbar/chrome */
+/* Toolbar */
 [data-bs-theme="dark"] .ck.ck-toolbar,
 [data-bs-theme="dark"] .ck.ck-editor__top,
 [data-bs-theme="dark"] .ck .ck-toolbar {
@@ -30,28 +44,57 @@
 }
 
 /* Editable */
-[data-bs-theme="dark"] .ck.ck-editor__main > .ck-editor__editable,
-[data-bs-theme="dark"] .ck .ck-content {
+[data-bs-theme="dark"] .ck .ck-content,
+[data-bs-theme="dark"] .ck.ck-editor__main > .ck-editor__editable {
   background: var(--bs-body-bg) !important;
   color: var(--bs-body-color) !important;
   border-color: var(--ck-color-base-border) !important;
 }
 
-/* Menus/dropdowns/balloons */
+/* Balloons / dropdowns (the link panel) */
 [data-bs-theme="dark"] .ck.ck-balloon-panel,
 [data-bs-theme="dark"] .ck.ck-dropdown__panel {
   background: var(--ck-color-dropdown-panel-background) !important;
   border-color: var(--ck-color-dropdown-panel-border) !important;
   color: var(--ck-color-text) !important;
+  box-shadow: 0 8px 24px rgba(0,0,0,.45);
 }
 
-/* Inputs in popups */
+/* Labels + inputs inside the balloon */
+[data-bs-theme="dark"] .ck .ck-label,
 [data-bs-theme="dark"] .ck .ck-input,
 [data-bs-theme="dark"] .ck .ck-input-text,
 [data-bs-theme="dark"] .ck .ck-labeled-field-view .ck-input {
   background: var(--ck-color-input-background) !important;
   color: var(--ck-color-input-text) !important;
+  border-color: var(--ck-color-input-border) !important;
+}
+
+/* Focus states (inputs & buttons) */
+[data-bs-theme="dark"] .ck .ck-input:focus,
+[data-bs-theme="dark"] .ck .ck-input-text:focus,
+[data-bs-theme="dark"] .ck .ck-button:focus-visible {
+  outline: 2px solid var(--ck-color-base-focus) !important;
+  outline-offset: 1px;
+}
+
+/* Switchbuttons (toggle rows) */
+[data-bs-theme="dark"] .ck .ck-switchbutton { color: var(--ck-switch-label) !important; }
+[data-bs-theme="dark"] .ck .ck-switchbutton .ck-button__toggle {
+  background: var(--ck-switch-off-bg) !important;
   border-color: var(--ck-color-base-border) !important;
+}
+[data-bs-theme="dark"] .ck .ck-switchbutton .ck-button__toggle__inner {
+  background: var(--ck-switch-knob) !important;
+}
+[data-bs-theme="dark"] .ck .ck-switchbutton.ck-on .ck-button__toggle {
+  background: var(--ck-switch-on-bg) !important;
+}
+
+/* Disabled look (when CKEditor disables a toggle before URL is valid) */
+[data-bs-theme="dark"] .ck .ck-button.ck-disabled,
+[data-bs-theme="dark"] .ck .ck-switchbutton.ck-disabled {
+  opacity: .55 !important;
 }
 
 /* Content bits */
@@ -69,33 +112,12 @@
 [data-bs-theme="dark"] .ck-content td {
   border-color: #2a2f34 !important;
 }
-[data-bs-theme="dark"] .ck .ck-button,
-[data-bs-theme="dark"] .ck .ck-icon {
-  color: var(--ck-color-base-foreground) !important;
-}
+
+/* Link color in the editor body */
 [data-bs-theme="dark"] .ck-content a { color: #89b4ff; }
 
+/* Keep pasted inline colors from breaking themes */
+.article-body, .ck-content { color: inherit; }
+.article-body [style*="color:"], .ck-content [style*="color:"] { color: inherit !important; }
+.article-body [style*="background-color:"], .ck-content [style*="background-color:"] { background-color: transparent !important; }
 
-
-/* :root .ck-content { 
-  color: var(--bs-body-color); 
-  background: var(--bs-body-bg); 
-} */
-
-/* dark */
-/* [data-bs-theme="dark"] .ck.ck-editor__editable,
-[data-bs-theme="dark"] .ck-content {
-  background: #111 !important;
-  color: #f8f9fa !important;
-  caret-color: #f8f9fa !important;
-}
-
-[data-bs-theme="dark"] .ck.ck-toolbar {
-  background: #1b1b1b !important;
-  border-color: #2a2a2a !important;
-}
-
-[data-bs-theme="dark"] .ck.ck-toolbar .ck-button .ck-button__label,
-[data-bs-theme="dark"] .ck.ck-toolbar .ck-icon {
-  color: #e2e2e2 !important;
-}  */
