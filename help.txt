@@ -15,34 +15,9 @@ d-block d-lg-none
 
 
 
-<!-- Div wrapper main content and sidebar -->
-<div class="container my-5">
-  <div class="row gx-4">
-
-    <!-- Main Content Column -->
-    <div class="col-12 col-lg-8">
-      Main Content....
-    </div>
-
-    <!-- Sidebar Column -->
-    <div class="col-12 col-lg-4">
-      <div class="sticky-top">
-        {% include 'banners/banner300x250.html' %}
-        <div class="mt-4">
-          {% include 'components/email-subscribers.html' %}
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
-
-
-
 docker build -t cryptonic .
 docker tag cryptonic europe-west1-docker.pkg.dev/cryptonic-468016/cryptonic-docker/cryptonic:latest
 docker push europe-west1-docker.pkg.dev/cryptonic-468016/cryptonic-docker/cryptonic:latest
-
 
 
 Please content with the following structure:
@@ -55,3 +30,37 @@ Please content with the following structure:
 "Content: (around 600 words, formatted in HTML with <h3>, <p>, <a> etc.
 
 
+How to push to Github,
+Always do your coding on the dev branch.
+---- ---- ---- ---- ---- ---- ---- ---- 
+
+1. Work Locally on dev
+git switch dev
+# make changes, commit them
+git add .
+git commit -m "Describe your changes"
+git push origin dev
+
+---- ---- ---- ---- ---- ---- ---- ---- 
+
+2. Prepare for Deployment
+Fetch the latest changes from GitHub:
+git fetch origin
+
+---- ---- ---- ---- ---- ---- ---- ---- 
+
+3. Update main with dev
+Switch to the main branch and merge:
+git switch main
+git merge dev
+git push origin main
+
+---- ---- ---- ---- ---- ---- ---- ---- 
+
+4. (Optional) Keep dev Updated
+After deploying, update dev to match main:
+git switch dev
+git merge main
+git push origin dev
+
+---- ---- ---- ---- ---- ---- ---- ---- 
