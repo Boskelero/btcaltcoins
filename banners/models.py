@@ -47,8 +47,8 @@ class Banner(models.Model):
 
     # Scheduling
     active    = models.BooleanField(default=True)
-    starts_at = models.DateTimeField(blank=True, null=True)
-    ends_at   = models.DateTimeField(blank=True, null=True)
+    starts_at = models.DateTimeField(null=True)
+    ends_at   = models.DateTimeField(null=True)
     duration_days = models.PositiveIntegerField(
         blank=True, null=True,
         help_text=(

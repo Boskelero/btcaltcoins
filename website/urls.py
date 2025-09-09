@@ -19,32 +19,32 @@ sitemaps = {
 # URL Patterns
 # ──────────────────────────────────────────────────────────────
 urlpatterns = [
-    # Admin
     path("admin/", admin.site.urls),
 
-    # Auth
     path("account/", include("django.contrib.auth.urls")),
 
-    # Product apps
-    path("", include(("articles.urls", "articles"), namespace="articles")),
-    path('authors/', include(('authors.urls', 'author'), namespace='author')),
-    path("b/", include(("banners.urls", "banners"), namespace="banners")),
-    path("help-desk/", include(("help_desk.urls", "help_desk"), namespace="help_desk")),
-    path("image-generator/", include(("image_generator.urls", "image_generator"), namespace="image_generator")),
-    path("staff-portal/", include(("staff_portal.urls", "staff_portal"), namespace="staff_portal")),
+    # Product apps (all have app_name)
+    path("", include("articles.urls", namespace="articles")),
+    path("authors/", include("authors.urls", namespace="author")),
+    path("b/", include("banners.urls", namespace="banners")),
+    path("help-desk/", include("help_desk.urls", namespace="help_desk")),
+    path("image-generator/", include("image_generator.urls", namespace="image_generator")),
+    path("staff-portal/", include("staff_portal.urls", namespace="staff_portal")),
+    path("tokenomics/", include("tokenomics.urls", namespace="tokenomics")),
 
-    path("tokenomics/", include(("tokenomics.urls", "tokenomics"), namespace="tokenomics")),
     # Tools / integrations
-    path("api/", include(("api.urls", "api"))),
-    path("chatgpt/", include(("chatgpt.urls", "chatgpt"), namespace="chatgpt")),
-    path("prompts/", include(("prompts.urls", "prompts"), namespace="prompts")),
-    path("telegram/", include(("telegram_bot.urls", "telegram_bot"), namespace="telegram_bot")),
-    path("twitter/", include(("twitter_bot.urls", "twitter_bot"), namespace="twitter_bot")),
+    # If these also have app_name, namespace them the same way:
+    path("api/", include("api.urls", namespace="api")),
+    path("chatgpt/", include("chatgpt.urls", namespace="chatgpt")),
+    path("prompts/", include("prompts.urls", namespace="prompts")),
+    path("telegram/", include("telegram_bot.urls", namespace="telegram_bot")),
+    path("twitter/", include("twitter_bot.urls", namespace="twitter_bot")),
+
     path("ckeditor5/", include("django_ckeditor_5.urls")),
 
-    # Sitemaps
     path("sitemap.xml", sitemap, {"sitemaps": sitemaps}, name="django.contrib.sitemaps.views.sitemap"),
 ]
+
 
 # ──────────────────────────────────────────────────────────────
 # Dev-only helpers

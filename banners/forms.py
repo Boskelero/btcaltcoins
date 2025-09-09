@@ -1,6 +1,11 @@
+from datetime import datetime, timedelta, timezone as py_tz
+
 from django import forms
-from datetime import timedelta
+from django.db.models import Q
+from django.utils import timezone
+
 from .models import Banner
+
 
 class BannerCreateForm(forms.ModelForm):
     class Meta:
@@ -30,7 +35,7 @@ class BannerCreateForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        # Add Bootstrap classes
+        # bootstrap classes
         for _, field in self.fields.items():
             w = field.widget
             if isinstance(w, forms.CheckboxInput):
@@ -42,36 +47,78 @@ class BannerCreateForm(forms.ModelForm):
 
     def clean(self):
         data = super().clean()
-        ctype = data.get("creative_type")
 
+        # --- creative validations
+        ctype = data.get("creative_type")
         if ctype == Banner.CreativeType.HTML:
             raise forms.ValidationError("Use Super Admin to create HTML/JS banners.")
-
         if ctype == Banner.CreativeType.IMAGE and not (data.get("image_desktop") or data.get("image_mobile")):
             raise forms.ValidationError("Upload at least one image (desktop or mobile).")
-
         if ctype == Banner.CreativeType.VIDEO and not (data.get("video_desktop") or data.get("video_mobile")):
             raise forms.ValidationError("Upload at least one video (desktop or mobile).")
 
-        # Form-level convenience: if user left Ends empty but provided Starts + Duration,
-        # compute a value so the user sees it right after save.
-        starts_at = data.get("starts_at")
-        ends_at   = data.get("ends_at")
-        days      = data.get("duration_days")
+        # --- make datetimes TZ-aware
+        def aware(dt):
+            if not dt:
+                return None
+            tz = timezone.get_current_timezone()
+            return timezone.make_aware(dt, tz) if timezone.is_naive(dt) else dt
 
-        if starts_at and days and not ends_at:
-            try:
-                data["ends_at"] = starts_at + timedelta(days=int(days))
-            except Exception:
-                pass
+        s = aware(data.get("starts_at"))
+        e = aware(data.get("ends_at"))
+        data["starts_at"], data["ends_at"] = s, e
+
+        # --- convenience: ends_at from duration
+        days = data.get("duration_days")
+        if s and days and not e:
+            e = s + timedelta(days=int(days))
+            data["ends_at"] = e
+
+        # must be strictly increasing
+        if s and e and not (s < e):
+            self.add_error("ends_at", "Ends at must be after Starts at.")
+            return data
+
+        # --- overlap guard per position
+        pos = data.get("position")
+        if not pos:
+            return data  # let model field validation handle missing position
+
+        # Allow totally unscheduled **and inactive** drafts without blocking
+        if not s and not e and not data.get("active"):
+            return data
+
+        # Treat None as open interval
+        start_for_calc = s or datetime.min.replace(tzinfo=py_tz.utc)
+        end_for_calc   = e or datetime.max.replace(tzinfo=py_tz.utc)
+
+        qs = Banner.objects.filter(position=pos)
+        if self.instance and self.instance.pk:
+            qs = qs.exclude(pk=self.instance.pk)
+
+        # overlap if (A.start < B.end) & (B.start < A.end)
+        overlaps = qs.filter(
+            Q(starts_at__isnull=True) | Q(starts_at__lt=end_for_calc)
+        ).filter(
+            Q(ends_at__isnull=True) | Q(ends_at__gt=start_for_calc)
+        )
+
+        if overlaps.exists():
+            names = list(overlaps.values_list("name", flat=True)[:3])
+            more = overlaps.count() - len(names)
+            msg = "Schedule overlaps another banner in this position: " + ", ".join(names)
+            if more > 0:
+                msg += f" (plus {more} more)"
+            # attach to the time fields so the user sees where to fix it
+            self.add_error("starts_at", msg)
+            self.add_error("ends_at", msg)
+            raise forms.ValidationError(msg)
 
         return data
 
     def save(self, commit=True):
         """
-        Ensure ends_at is computed BEFORE model.save(), regardless of model fallback.
-        This covers cases where cleaned_data['ends_at'] was None but instance.ends_at
-        still kept its previous value, or where the model condition didn't run.
+        Ensure ends_at is computed before model.save() when starts_at+duration provided.
         """
         obj = super().save(commit=False)
 

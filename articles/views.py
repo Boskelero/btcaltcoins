@@ -4,8 +4,10 @@ from django.core.paginator import Paginator
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
-from django.db.models import Q
-
+from django.db.models import Q, Count
+from django.contrib import messages
+from django.core.paginator import Paginator
+from django.shortcuts import redirect, render, get_object_or_404
 # ─── Third-Party Packages ──────────────────────────────────────────────
 from taggit.models import Tag
 
@@ -14,6 +16,7 @@ from .forms import EmailSubscriptionForm
 from articles.models import Article, Category
 
 email_subscribe_form = EmailSubscriptionForm()
+HTMX_HEADER = "HX-Request"
 
 def set_theme(request, theme):
     if theme in ["light", "dark"]:
@@ -87,33 +90,76 @@ def preview_article(request, slug):
     return render(request, 'pages/article-page.html', context)
 
 def view_category(request, categoryValue):
+    """
+    Supports URLs like:
+    - /category/altcoins/
+    - /category/web3+altcoins/
+    Shows articles from ANY of the selected categories.
+    """
     try:
-        category = Category.objects.get(slug=categoryValue.lower())
-        all_articles = Article.objects.filter(categories=category, published=True).order_by('-publish_at')
+        # Split by "+"
+        raw_slugs = [s.strip().lower() for s in categoryValue.split("+") if s.strip()]
+        if not raw_slugs:
+            messages.error(request, "Invalid category selection.")
+            return redirect("articles:categories")
+
+        # Get categories from DB
+        categories = list(Category.objects.filter(slug__in=raw_slugs))
+        if len(categories) != len(raw_slugs):
+            missing = set(raw_slugs) - {c.slug for c in categories}
+            messages.error(request, f"Unknown category: {', '.join(missing)}")
+            return redirect("articles:categories")
+
+        # Query for articles that have ANY of these categories
+        all_articles = (
+            Article.objects.filter(published=True, categories__in=categories)
+            .distinct()
+            .order_by("-publish_at")
+        )
 
         if not all_articles.exists():
-            return redirect('categories')
+            messages.info(request, "No articles found for the selected categories.")
+            return redirect("articles:categories")
 
+        # Paginate
         first_articles = all_articles[:4]
         remaining_articles = all_articles[4:]
-
         paginator = Paginator(remaining_articles, 5)
         page_obj = paginator.get_page(request.GET.get("page", 1))
 
+        # Title for badge/meta
+        combined_title = " & ".join([c.name for c in categories])
+
         context = {
-            'category': category,
-            'first_articles': first_articles,
-            'page_obj': page_obj,
-            'articles_count': all_articles.count(),
-            'email_subscribe_form': email_subscribe_form,
+            "categories_selected": categories,
+            "combined_title": combined_title,
+            "first_articles": first_articles,
+            "page_obj": page_obj,
+            "articles_count": all_articles.count(),
+            "email_subscribe_form": email_subscribe_form,
+            "is_multi_category": len(categories) > 1,
+            "category": categories[0] if len(categories) == 1 else None,
         }
 
-        template = 'cotton/article_list.html' if "HX-Request" in request.headers else 'pages/category.html'
+        template = (
+            "cotton/article_list.html"
+            if request.headers.get("HX-Request")
+            else "pages/category.html"
+        )
         return render(request, template, context)
 
     except Exception as e:
         messages.error(request, f"An error occurred: {e}")
-        return redirect('home_page')  # Make sure 'home_page' exists in your urls.py
+        return redirect("articles:home_page")
+
+
+
+
+
+
+
+
+
 
 def view_categories(request):
     categories = Category.objects.all()
@@ -213,40 +259,47 @@ def view_tag(request, tag_value):
 
     except Exception as exc:
         messages.error(request, f"An error occurred: {exc}")
-        return redirect("home_page")  # make sure 'home_page' is in urls.py
+        return redirect("articles:home_page")  # make sure 'home_page' is in urls.py
 
 
 def view_featured(request):
     try:
-        all_articles = Article.objects.filter(is_featured=True, published=True).order_by('-publish_at')
-
+        all_articles = (
+            Article.objects.filter(is_featured=True, published=True)
+            .order_by("-publish_at")
+        )
         if not all_articles.exists():
             messages.warning(request, "No featured articles available.")
-            return redirect('home_page')  # Or anywhere appropriate
+            return redirect("articles:home_page")
 
         first_articles = all_articles[:4]
         remaining_articles = all_articles[4:]
-
         paginator = Paginator(remaining_articles, 5)
         page_obj = paginator.get_page(request.GET.get("page", 1))
 
         context = {
-            'category': "Featured", 
-            'first_articles': first_articles,
-            'page_obj': page_obj,
-            'articles_count': all_articles.count(),
-            'email_subscribe_form': email_subscribe_form,
+            "combined_title": "Featured",   # <- use this for the label/title
+            "category": None,               # <- NOT a string, avoid .name crash
+            "is_multi_category": False,
+
+            "first_articles": first_articles,
+            "page_obj": page_obj,
+            "articles_count": all_articles.count(),
+            "email_subscribe_form": email_subscribe_form,
         }
 
-        template = 'cotton/article_list.html' if "HX-Request" in request.headers else 'pages/category.html'
+        template = "cotton/article_list.html" if request.headers.get("HX-Request") else "pages/category.html"
         return render(request, template, context)
 
     except Exception as e:
         messages.error(request, f"An error occurred: {e}")
-        return redirect('home_page')
+        return redirect("articles:home_page")
+
 
 
 # To make the tags to lower case slugs This gets called in Settings base.py
 def slugify_lower(s: str) -> str:
     from django.utils.text import slugify
     return slugify(s).lower()
+
+
