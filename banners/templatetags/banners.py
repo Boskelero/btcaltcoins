@@ -8,6 +8,8 @@ from banners.models import Banner as B
 
 register = template.Library()
 
+from banners.bot import is_bot 
+
 @register.simple_tag(takes_context=True)
 def render_banner(
     context,
@@ -18,6 +20,16 @@ def render_banner(
     height=None,
     mobile_height=None,
 ):
+
+
+    # then your early-return block:
+    request = context.get("request")
+    if request and getattr(request, "is_bot", False):
+        return ""
+    if request and is_bot(request):
+        return ""
+
+    
     """
     Render the single, currently-live banner for a given position.
     A banner is live if:

@@ -3,9 +3,12 @@ Allow: /
 Disallow: /admin/
 Disallow: /static/
 Disallow: /images/
-Disallow: /members/
 Disallow: /privacy-policy/
 Disallow: /editorial-policy/
 Disallow: /terms-and-conditions/
 Disallow: /tokenomics/?page
+Disallow: /media/banners/
 Sitemap: https://www.cryptonic.co/sitemap.xml/
+
+User-agent: ia_archiver
+Disallow: /
