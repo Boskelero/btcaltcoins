@@ -10,7 +10,7 @@ urlpatterns = [
     path("search/", views.search_articles, name="search_articles"),
     path("categories/", views.view_categories, name="categories"),
 
-    # single category (kept as-is)
+    # Multi category (kept as-is)
     path("category/<path:categoryValue>/", views.view_category, name="category"),
 
     path("article/<slug>/", views.article_page, name="article_page"),
