@@ -2,7 +2,6 @@
 import os
 import re
 import uuid
-from pathlib import Path
 from django.utils import timezone
 
 # ── Third-party Packages ─────────────────────────────────────────
@@ -12,17 +11,11 @@ from taggit.managers import TaggableManager
 # ── Django Core ─────────────────────────────────────────────────
 from django.db import models
 from django.contrib.auth import get_user_model
-from django.urls import reverse
 from django.utils.html import strip_tags
 from django.utils.text import slugify
 from authors.models import Author
 
-User = get_user_model()  # ✅ Now used consistently below
-
-
-# class Item(models.Model):
-#     name = models.CharField(max_length=200)
-#     created = models.DateTimeField(auto_now_add=True)
+User = get_user_model() 
 
 
 class Category(models.Model):
@@ -76,10 +69,8 @@ class Article(models.Model):
     published = models.BooleanField(default=False)
     tags = TaggableManager(blank=True)
     visit_count = models.PositiveIntegerField(default=0)
-    # ✅ Feature Fields
     is_featured = models.BooleanField(default=False)
     google_doc_id = models.CharField(max_length=100, blank=True, null=True, unique=True)
-    # ✅ Pinning Fields
     is_pinned = models.BooleanField(default=False)
     pinned_until = models.DateTimeField(null=True, blank=True)
     preview_token = models.UUIDField(default=uuid.uuid4, editable=False, unique=True, null=True, blank=True)
@@ -88,7 +79,6 @@ class Article(models.Model):
 
     @property
     def status(self) -> str:
-
         if self.published:
             return "published"
         if self.publish_at and self.publish_at > timezone.now():
@@ -107,12 +97,12 @@ class Article(models.Model):
             self.cover_image.delete(save=False)
         super().delete(*args, **kwargs)
 
-    # Using this on Intro Section on Article number 2
+    # Using this on SocialMedia.py
     @property
     def preview_35(self):
         return self.get_preview(35)
 
-    # Using this at More News Section
+    # Using this at More News Section and on Pinned article on Intro
     def get_preview(self, word_limit=25):
         if not self.content:
             return ""
@@ -131,8 +121,6 @@ class Article(models.Model):
         super().save(*args, **kwargs)
 
 
-
-
 class ArticleCategory(models.Model):
     article = models.ForeignKey(Article, on_delete=models.CASCADE)
     category = models.ForeignKey(Category, on_delete=models.CASCADE)
@@ -147,7 +135,5 @@ class ArticleCategory(models.Model):
 
 class Subscriber(models.Model):
     email_address = models.EmailField("Email Address", max_length=254, unique=True)
-
-
 
 

@@ -39,82 +39,96 @@ def set_theme(request, theme):
 # ───────────────────────────────────────────────────────────────────────
 # Home page
 # ───────────────────────────────────────────────────────────────────────
+from django.core.paginator import Paginator
+from django.db.models import Q
+from django.utils import timezone
+
 def home_page(request):
     now = timezone.now()
 
+    # Feature & pinned (single items)
     first_article = (
         Article.objects.filter(published=True, is_featured=True)
+        .select_related("author")
         .order_by("-publish_at")
         .first()
     )
 
     pinned_article = (
-        Article.objects.filter(
-            published=True, is_pinned=True, pinned_until__gt=now
-        )
+        Article.objects.filter(published=True, is_pinned=True, pinned_until__gt=now)
         .exclude(id=first_article.id if first_article else None)
+        .select_related("author")
         .order_by("-publish_at")
         .first()
     )
 
-    exclude_ids = [a.id for a in [first_article, pinned_article] if a]
+    # Build the latest row (first excludes first/pinned)
+    exclude_ids = [a.id for a in (first_article, pinned_article) if a]
+
     other_articles = (
         Article.objects.filter(published=True, is_featured=True)
         .exclude(id__in=exclude_ids)
+        .select_related("author")
+        .prefetch_related("categories")
         .order_by("-publish_at")
     )
+
     latest_news = (
-        [pinned_article] + list(other_articles[:3])
-        if pinned_article
-        else list(other_articles[:4])
+        [pinned_article] + list(other_articles[:3]) if pinned_article else list(other_articles[:4])
     )
 
+    # Main feed excludes everything already shown
+    shown_ids = {a.id for a in ([first_article] + latest_news) if a}
     news_articles = (
         Article.objects.filter(published=True)
-        .exclude(id__in=[a.id for a in [first_article] + latest_news if a])
+        .exclude(id__in=shown_ids)
+        .select_related("author")
+        .prefetch_related("categories")
         .order_by("-publish_at")
     )
     paginator = Paginator(news_articles, 4)
     page_obj = paginator.get_page(request.GET.get("page", 1))
 
+    # Press releases (prefer slug if you have it)
     press_releases = (
-        Article.objects.filter(
-            published=True, categories__name__iexact="Press release"
-        )
-        .order_by("-publish_at")[:5]
+        Article.objects.filter(published=True, categories__slug__iexact="press-release")
+        .select_related("author")
+        .prefetch_related("categories")
+        .order_by("-publish_at")
+        .distinct()[:5]
     )
 
-    altcoins = (
-        Article.objects.filter(
-            published=True, categories__name__iexact="Altcoins"
-        )
-        .order_by("-publish_at")[:6]
+    # Web3 or Altcoins (either; de-dupe)
+    altcoins_web3 = (
+        Article.objects.filter(published=True, categories__slug__in=["altcoins", "web3"])
+        .select_related("author")
+        .prefetch_related("categories")
+        .order_by("-publish_at")
+        .distinct()[:6]
     )
 
+    # Finance or Business (either; de-dupe)
     finance_or_business = (
-        Article.objects.filter(
-            Q(published=True, categories__name__iexact="Finance")
-            | Q(published=True, categories__name__iexact="Business")
-        )
-        .order_by("-publish_at")[:6]
+        Article.objects.filter(published=True, categories__slug__in=["finance", "business"])
+        .select_related("author")
+        .prefetch_related("categories")
+        .order_by("-publish_at")
+        .distinct()[:7]
     )
 
     context = {
         "first_article": first_article,
         "latest_news": latest_news,
         "press_releases": press_releases,
-        "altcoins": altcoins,
+        "altcoins_web3": altcoins_web3,
         "finance_articles": finance_or_business,
         "news_articles": news_articles,
         "page_obj": page_obj,
+        # make sure this exists in your view/module
         "email_subscribe_form": email_subscribe_form,
     }
 
-    template = (
-        "cotton/article_list.html"
-        if request.headers.get(HTMX_HEADER)
-        else "pages/home-page.html"
-    )
+    template = "cotton/article_list.html" if request.headers.get(HTMX_HEADER) else "pages/home-page.html"
     return render(request, template, context)
 
 

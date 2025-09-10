@@ -1,39 +1,74 @@
-// Fixing all the publish date to be converted to Hours and Days. ( Example: 10 days ago by)
-function timeAgo() {
-    const timeElements = document.querySelectorAll('.convert-time-hours');
 
-    timeElements.forEach(element => {
-        const utcTimeString = element.getAttribute('data-time');
-        const utcTime = new Date(utcTimeString);
-        const now = new Date();
+(function () {
+  const locale = document.documentElement.lang || navigator.language || 'en-US';
+  const DEFAULT_ABS_AFTER_DAYS = 30;
 
-        const timeDifference = Math.floor((now - utcTime) / 1000);
-        let timeAgoText;
+  const absFmt = new Intl.DateTimeFormat(locale, {
+    weekday: 'long', month: 'short', day: '2-digit', year: 'numeric',
+    hour: '2-digit', minute: '2-digit', hour12: false
+  });
+  const tipFmt = new Intl.DateTimeFormat(locale, {
+    dateStyle: 'full', timeStyle: 'short', hour12: false
+  });
 
-        if (timeDifference < 60) {
-            timeAgoText = `${timeDifference} Seconds ago`;
-        } else if (timeDifference < 3600) {
-            const minutes = Math.floor(timeDifference / 60);
-            timeAgoText = `${minutes} ${minutes === 1 ? 'Minute' : 'Minutes'} ago`;
-        } else if (timeDifference < 86400) {
-            const hours = Math.floor(timeDifference / 3600);
-            timeAgoText = `${hours} ${hours === 1 ? 'Hour' : 'Hours'} ago`;
-        } else {
-            const days = Math.floor(timeDifference / 86400);
-            timeAgoText = `${days} ${days === 1 ? 'Day' : 'Days'} ago`;
-        }
+  function parseISO(iso) {
+    if (!iso) return NaN;
+    iso = String(iso).trim();
+    let d = new Date(iso);
+    if (!isNaN(d)) return d;
+    // Safari fix: +03:00 -> +0300
+    if (/\+\d{2}:\d{2}$/.test(iso)) d = new Date(iso.replace(/(\+\d{2}):(\d{2})$/, '$1$2'));
+    return d;
+  }
 
-        element.textContent = timeAgoText;
+  function renderTimes(root = document) {
+    root.querySelectorAll('.convert-time-hours, .convert-time-ago, .js-publish-time').forEach(el => {
+      const d = parseISO(el.getAttribute('data-time'));
+      if (isNaN(d)) return;
+
+      const diffMs = Date.now() - d.getTime();
+      const sec = Math.floor(diffMs / 1000);
+      const min = Math.floor(sec / 60);
+      const hrs = Math.floor(min / 60);
+      const days = Math.floor(hrs / 24);
+
+      const absAfterDays = Number(el.getAttribute('data-abs-after-days') ?? DEFAULT_ABS_AFTER_DAYS);
+      const prefix = el.getAttribute('data-prefix') ?? (el.classList.contains('js-publish-time') ? 'Published: ' : '');
+
+      let text;
+      if (el.classList.contains('js-publish-time') || days >= absAfterDays) {
+        text = prefix + absFmt.format(d);
+      } else if (sec < 60) {
+        text = 'Just now';
+      } else if (min < 60) {
+        text = `${min} Minute${min === 1 ? '' : 's'} ago`;
+      } else if (hrs < 24) {
+        text = `${hrs} Hour${hrs === 1 ? '' : 's'} ago`;
+      } else {
+        text = `${days} Day${days === 1 ? '' : 's'} ago`;
+      }
+
+      el.textContent = text;
+      el.title = tipFmt.format(d);
     });
-}
+  }
 
-// Run timeAgo() when the page loads
-document.addEventListener('DOMContentLoaded', timeAgo);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => renderTimes());
+  } else {
+    renderTimes();
+  }
+  document.addEventListener('htmx:afterSwap', e => renderTimes(e.target));
+  document.addEventListener('htmx:afterSettle', e => renderTimes(e.target));
+  window.renderTimes = renderTimes;
+})();
 
-// If the user clicks on Load more button to see new articles we recall this JS function
-// Listen for HTMX content updates and re-run timeAgo()
-document.addEventListener('htmx:afterSettle', function () {
-    timeAgo();  // Re-run function when new content is added
-});
 
-timeAgo();
+
+// 3) Quick cheat-sheet
+// Add class name
+// Relative then absolute (default 30d): .convert-time-hours
+
+// Always Thursday, Apr 10, 2025, 20:50 absolute: .js-publish-time (+ optional data-prefix="Published: ")
+
+// Always relative: .convert-time-hours + data-abs-after-days="10"

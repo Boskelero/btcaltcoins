@@ -2,6 +2,7 @@
 {% load static %}
 
 {% block generic_html_tags %}
+<link rel="stylesheet" href="{% static 'css/pages/article_page.css' %}">
 
 <!-- 
     ROBOTS
@@ -87,7 +88,7 @@
 {# ────────────────────────────────────────────────────────────── #}
 {# 2 ▸ Main grid #}
 {# ────────────────────────────────────────────────────────────── #}
-<div class="container mt-4">
+<div class="container mt-2 mt-md-4">
     <div class="row gx-4">
 
         {# ── A ▸ Article column (8/12 on lg) ──────────────────────── #}
@@ -95,7 +96,7 @@
 
             {# Category badge row #}
             {% if article.categories.all %}
-            <div class="d-flex flex-wrap gap-2 mb-3">
+            <div class="d-flex flex-wrap gap-2 my-3">
                 {% for category in article.categories.all|slice:":3" %}
                 <a href="{% url 'articles:category' categoryValue=category.slug %}"
                     class="badge bg-warning text-dark text-decoration-none opacity-75">
@@ -105,36 +106,35 @@
             </div>
             {% endif %}
 
-            {# Title #}
-            <h1 class="fw-bold mb-3">{{ article.title }}</h1>
-
             {# Author + date #}
-            <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center
-                  small text-muted mb-3">
-
-                <div class="d-flex align-items-center gap-2 mb-2 mb-md-0">
-                    {% if article.author.profile_image %}
-                    <img src="{{ article.author.profile_image.url }}" alt="{{ article.author.name }}"
-                        class="rounded-circle" style="width:35px;height:35px;object-fit:cover;" loading="lazy">
-                    {% endif %}
+            <div
+                class="my-3 d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center small text-muted mb-3">
+                <div class="d-flex gap-2 mb-2 mb-md-0">
                     <span>By&nbsp;
                         <a href="{% url 'author:author-page' slug=article.author.slug %}"
                             class="fw-semibold text-info opacity-75">{{ article.author }} |</a>
                     </span>
-                    <span id="publish-time" data-time="{{ article.publish_at|date:'c' }}"></span>
-                </div>
+                    Published:<span class="convert-time-ago" data-time="{{ article.publish_at|date:'c' }}"></span>
 
+                </div>
             </div>
 
+            {# Title #}
+            <h1 class="fw-bold my-3">{{ article.title }}</h1>
+
             {# Cover image #}
+
             {% if article.cover_image %}
-            <div class="mb-3 text-center">
+            <div class="my-3 text-center">
                 <img src="{{ article.cover_image.url }}" alt="{{ article.title }}" class="img-fluid rounded shadow"
                     style="max-height:500px;" loading="lazy">
             </div>
             {% else %}
-            <img class="img-fluid rounded shadow" src="{% static 'images/logo/if-no-image-this-is-base.png' %}"
-                alt="cryptonic" style="max-height:500px;" loading="lazy">
+            <div class="my-2 text-center">
+                <img class="img-fluid rounded shadow" src="{% static 'images/logo/if-no-image-this-is-base.png' %}"
+                    alt="cryptonic" style="max-height:500px;" loading="lazy">
+            </div>
+
             {% endif %}
 
 
@@ -148,7 +148,73 @@
             {% endif %}
 
             {# Content #}
-            <div class="ck-content p-2">{{ article.content|safe }}</div>
+            {# Share rail + content #}
+            <div class="row g-3 align-items-start">
+                {# Desktop/Large only: left rail #}
+                <aside class="col-auto d-none d-lg-block">
+                    <div class="share-rail sticky-lg-top" style="top:96px;">
+                        {% with share_url=request.build_absolute_uri %}
+                        <a class="share-btn" aria-label="Share on X"
+                            href="https://twitter.com/intent/tweet?url={{ share_url|urlencode }}&text={{ article.title|urlencode }}"
+                            target="_blank" rel="noopener noreferrer">
+                            <img class="theme-img dark" src="{% static 'images/icons/x.svg' %}" width="20" height="20"
+                                alt="X">
+                            <img class="theme-img light" src="{% static 'images/icons/x-white.svg' %}" width="20"
+                                height="20" alt="X">
+                        </a>
+
+                        <a class="share-btn" aria-label="Share on Telegram"
+                            href="https://t.me/share/url?url={{ share_url|urlencode }}&text={{ article.title|urlencode }}"
+                            target="_blank" rel="noopener noreferrer">
+                            <img class="theme-img dark" src="{% static 'images/icons/tg.svg' %}" width="20" height="20"
+                                alt="Telegram">
+                            <img class="theme-img light" src="{% static 'images/icons/tg-white.svg' %}" width="20"
+                                height="20" alt="Telegram">
+                        </a>
+                        <button class="share-btn js-copy" type="button" title="Copy link" aria-label="Copy article link"
+                            data-copy="{{ share_url }}">
+                            <i class="bi bi-link-45deg icon-main" aria-hidden="true"></i>
+                            <i class="bi bi-clipboard-check icon-done" aria-hidden="true"></i>
+                            <span class="visually-hidden">Copy link</span>
+                        </button>
+                        <span id="copyStatus" class="visually-hidden" aria-live="polite"></span>
+                        {% endwith %}
+                    </div>
+                </aside>
+
+                {# Content + Mobile share row #}
+                <main class="col-12 col-lg">
+                    <div class="d-flex d-lg-none share-rail mb-2">
+                        {% with share_url=request.build_absolute_uri %}
+                        <a class="share-btn" aria-label="Share on X"
+                            href="https://twitter.com/intent/tweet?url={{ share_url|urlencode }}&text={{ article.title|urlencode }}"
+                            target="_blank" rel="noopener">
+                            <img class="theme-img dark" src="{% static 'images/icons/x.svg' %}" width="20" height="20"
+                                alt="X">
+                            <img class="theme-img light" src="{% static 'images/icons/x-white.svg' %}" width="20"
+                                height="20" alt="X">
+                        </a>
+                        <a class="share-btn" aria-label="Share on Telegram"
+                            href="https://t.me/share/url?url={{ share_url|urlencode }}&text={{ article.title|urlencode }}"
+                            target="_blank" rel="noopener">
+                            <img class="theme-img dark" src="{% static 'images/icons/tg.svg' %}" width="20" height="20"
+                                alt="Telegram">
+                            <img class="theme-img light" src="{% static 'images/icons/tg-white.svg' %}" width="20"
+                                height="20" alt="Telegram">
+                        </a>
+                        <button class="share-btn js-copy" type="button" title="Copy link" aria-label="Copy article link"
+                            data-copy="{{ share_url }}">
+                            <img class="theme-img dark" src="{% static 'images/icons/link.svg' %}" width="20"
+                                height="20" alt="">
+                            <img class="theme-img light" src="{% static 'images/icons/link-white.svg' %}" width="20"
+                                height="20" alt="">
+                        </button>
+                        {% endwith %}
+                    </div>
+                    <div class="ck-content p-2">{{ article.content|safe }}</div>
+                </main>
+            </div>
+
 
             <div>
                 {% if article.tags.all %}
@@ -181,7 +247,7 @@
         </div>
 
         {# ── B ▸ Sidebar column (4/12 on lg) ─────────────────────── #}
-        <div class="col-12 col-lg-4">
+        <div class="col-12 col-lg-4 my-3">
             <div class="sticky-top" style="top:120px;">
                 <h6 class="fw-bold text-uppercase mt-4 mt-lg-0">Features</h6>
                 <hr class="border-secondary mb-3">
@@ -207,7 +273,7 @@
                 {% endfor %}
 
                 <div class="my-4">
-                    
+
                 </div>
 
                 <div class="mt-4 sticky-top" style="top:120px;">
@@ -242,142 +308,10 @@
 
         </div>
     </div>
-
 </div>
 
-{# ────────────────────────────────────────────────────────────── #}
-{# 3 ▸ Scripts & Styles (unchanged) #}
-{# ────────────────────────────────────────────────────────────── #}
 
-<script>
-    // local-time converter
-    function convertUTCToLocalTime() {
-        const el = document.getElementById("publish-time");
-        const d = new Date(el.dataset.time);
-        el.textContent = "Published: " + d.toLocaleString("en-US",
-            { weekday: "long", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", hour12: false });
-    }
-    document.addEventListener("DOMContentLoaded", convertUTCToLocalTime);
-
-    // jQuery code to add styles to the blockquotes in articles
-    $(document).ready(function () {
-        $('blockquote').addClass('styled');
-    });
-
-</script> 
-<style>
-/* headings */
-.ck-content h2 { font-size: 2rem;  padding-top: 15px; }
-.ck-content h3 { font-size: 1.18rem; padding-top: 15px; }
-.ck-content h4 { font-size: 1.5rem;  padding-top: 15px; }
-
-/* Links inside editor + reader */
-.article-body a,
-.ck-content a {
-  color: inherit !important;
-  background: transparent !important;
-
-  text-decoration-line: underline !important;
-  text-decoration-color: orange !important;
-  text-underline-offset: 2px;
-  text-decoration-thickness: 1px;
-  text-decoration-skip-ink: auto;
-
-  word-break: break-word;
-  overflow-wrap: anywhere;
-}
-
-/* nested spans from Google Docs should not override underline/color */
-.article-body a *, .ck-content a * {
-  color: inherit !important;
-  background: transparent !important;
-  text-decoration: inherit !important;
-  text-decoration-color: inherit !important;
-}
-
-/* visited + hover */
-.article-body a:visited, .ck-content a:visited {
-  color: inherit !important;
-  text-decoration-color: orange !important;
-}
-.article-body a:hover, .ck-content a:hover {
-  color: orange !important;
-}
-
-/* content area */
-.ck-content {
-  line-height: 1.75;
-  font-size: 1.05rem;
-  width:90%;
-  position: relative;
-  overflow: visible; 
-}
-
-/* images */
-.ck-content img,
-.ck-content span img {           /* keep both for safety */
-  max-width: 100%;
-  height: auto;
-  display: block;
-}
-
-/* image align helpers */
-.image-style-align-left   { float: left;  margin-right: 10px; }
-.image-style-align-center { display: block; margin-left: auto; margin-right: auto; }
-.image-style-align-right  { float: right; margin-left: 10px; }
-
-/* Blockquote */
-.article-body blockquote,
-.ck-content blockquote {
-  --bq-accent: rgb(3, 188, 37);    /* right accent + quote color */
-
-  position: relative;
-  display: block;
-  width: 95%;
-  margin: 10px auto;
-  padding: 20px 20px 20px 44px;
-
-
-  border-right: 2px solid var(--bq-accent);
-  border-radius: 8px;
-
-  opacity: 0.8;                     /* keep if you like the faded look */
-  box-shadow: 0 1px 0 rgba(0,0,0,.06);
-}
-
-/* Quote mark */
-.article-body blockquote::before,
-.ck-content blockquote::before {
-  content: "❝";
-  position: absolute;
-  left: 12px;
-  top: 8px;
-  font-size: 35px;
-  line-height: 1;
-  color: var(--bq-accent);
-  pointer-events: none;
-  user-select: none;
-}
-
-/* tidy inner spacing */
-.article-body blockquote > :first-child,
-.ck-content blockquote > :first-child { margin-top: 0; }
-.article-body blockquote > :last-child,
-.ck-content blockquote > :last-child  { margin-bottom: 0; }
-
-/* utility */
-.text-warning { color: #e8713b !important; }
-
-
-
-@media (max-width: 576px){
-    .ck-content{
-        width:100%;
-    }
-}
-
-</style>
-
+<script src="{% static 'js/pages/article_page.js' %}"></script>
 
 
 {% endblock %}

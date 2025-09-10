@@ -2,6 +2,9 @@
 <!-- Introduction -->
 <section class="p-2 my-4 container">
     <div class="row g-4 p-2">
+
+
+
         <!-- Main News Grid -->
         <div class="col-12 col-lg-9">
             <div class="row g-4">
@@ -46,7 +49,7 @@
                                 {{first_article.title}}
                             </a>
                         </h3>
-                        <p class="small text-muted mt-2 mb-0">By <strong>{{first_article.author.name}}</strong> |
+                        <p class="small text-muted mt-2 mb-0">By {{first_article.author.name}} |
                             <span class="convert-time-hours" data-time="{{ first_article.publish_at|date:'c' }}">
                             </span>
                         </p>
@@ -55,7 +58,10 @@
 
                 {% endif %}
 
-                {# comment #}
+
+
+
+                
                 {% for news in latest_news %}
                 <div class="
                         {% if forloop.first %}
@@ -80,16 +86,24 @@
                         </a>
 
                         <div class="card-body">
+
                             <div class="mb-1 small">
-                                <span class="text-danger fw-bold me-2">{{ news.categories.first }}</span>
-                                <span class="text-success fw-bold me-2">Crypto Market News</span>
+                                {% with cats=news.categories.all|slice:":2" %}
+                                {% for cat in cats %}
+                                <a href="{% url 'articles:category' categoryValue=cat.slug %}"
+                                    class="{% if forloop.first %}text-danger{% else %}text-success{% endif %} fw-bold me-2">
+                                    {{ cat.name }}
+                                </a>
+                                {% endfor %}
+                                {% endwith %}
                             </div>
+
                             <h6 class="fw-bold">
                                 <a href="{% url 'articles:article_page' slug=news.slug %}">{{ news.title }}</a>
                             </h6>
 
                             {% if forloop.first %}
-                            <p class="text-muted mb-0">{{ news.preview_35 }}</p>
+                            <p class="text-muted mb-0">{{ news.get_preview }}</p>
                             {% endif %}
 
                             <p class="small text-muted mt-2 mb-0">
@@ -101,42 +115,35 @@
                 </div>
                 {% endfor %}
 
-   
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
             </div>
 
         </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
         <!-- Sidebar: Latest News -->
         <div class="col-12 col-lg-3">
             <div class="mb-5 sticky-top" style="top:120px;">
                 <!-- Title -->
                 <h5 class="fw-bold mb-4 d-flex align-items-center">
-                    <span class="me-2">Latest news</span>
-                    <span class="text-primary">›</span>
+                    <a href="/category/press-release/">
+                        <span class="me-2">Latest news</span>
+                        <span class="text-primary">›</span>
+                    </a>
                 </h5>
 
                 <!-- Timeline List -->
@@ -166,7 +173,6 @@
             </div>
         </div>
     </div>
-
 
     <style>
         .timeline-dot {

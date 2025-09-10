@@ -1,95 +1,173 @@
 <div class="container my-2">
-    <!-- Title bar -->
-    <div class="my-2">
-        <div class="row align-items-center mt-2">
-            <div class="col-auto d-flex align-items-center">
-                <h3 style="
+  <!-- Title bar -->
+  <div class="my-2">
+    <div class="row align-items-center mt-2">
+      <div class="col-auto d-flex align-items-center">
+        <h3 style="
                         font-weight: bold;
                         margin: 0;
                         font-size: 1.2rem;">
-                    Business & Finance
-                </h3>
-            </div>
-            <div class="col mt-1">
-                <hr style="border-top: 1px solid #555; margin: 0;">
-            </div>
-            <div class="col-auto">
-                <a href="/category/business-finance"
-                style="
+          Business & Finance
+        </h3>
+      </div>
+      <div class="col mt-1">
+        <hr style="border-top: 1px solid #555; margin: 0;">
+      </div>
+      <div class="col-auto">
+        <a href="/category/business-finance" style="
                     text-decoration: none;
                     font-weight: bold;
                     font-size: 1rem;
                     margin:0;">
-                    View All
-                </a>
-            </div>
-        </div>
+          View All
+        </a>
+      </div>
     </div>
+  </div>
 
-   <!-- Cards Grid -->
-    <div class="my-2">
-        <div class="container mt-4">
-            <div class="row g-3 d-flex">
-                {% for article in finance_articles %}
-                    {% if forloop.counter == 1 %}
-                        <!-- First Large Card -->
-                        <div class="col-12 col-lg-4 order-1 d-flex">
-                            <div class="card border-0 w-100">
-                                <div class="ratio ratio-16x9 image-container">
-                                    <a href="{% url 'articles:article_page' slug=article.slug %}" class="text-decoration-none">
-                                        <img src="{{ article.cover_image.url }}" class="zoom-image card-img-top object-fit-cover" alt="{{ article.title }}" loading="lazy">
-                                    </a>
-                                </div>
-                                <div class="card-body">
-                                    <small class="text-uppercase text-primary">{{ article.category_string }}</small>
-                                    <a href="{% url 'articles:article_page' slug=article.slug %}" class="text-decoration-none">
-                                        <h5 class="card-title fw-bold">{{ article.title }}</h5>
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
-                    {% elif forloop.counter == 2 %}
-                        <!-- Second Large Card -->
-                        <div class="col-12 col-lg-4 order-3 order-lg-2 d-flex">
-                            <div class="card border-0 w-100">
-                                <div class="ratio ratio-16x9 image-container">
-                                    <a href="{% url 'articles:article_page' slug=article.slug %}" class="text-decoration-none">
-                                        <img src="{{ article.cover_image.url }}" class="zoom-image card-img-top object-fit-cover" alt="{{ article.title }}" loading="lazy">
-                                    </a>
-                                </div>
-                                <div class="card-body">
-                                    <small class="text-uppercase text-success">{{ article.category_string }}</small>
-                                    <a href="{% url 'articles:article_page' slug=article.slug %}" class="text-decoration-none">
-                                        <h5 class="card-title fw-bold">{{ article.title }}</h5>
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
+  <!-- Cards Grid -->
+  {% load static cats %}
 
-                        <!-- Begin Column 3 Wrapper -->
-                        <div class="col-12 col-lg-4 order-2 order-lg-3">
-                            <div class="d-flex flex-column gap-3">
-                    {% elif forloop.counter <= 6 %}
-                        <!-- Stacked Small Cards -->
-                        <a href="{% url 'articles:article_page' slug=article.slug %}" class="text-decoration-none">
-                            <div class="image-container card border-0 d-flex flex-row align-items-center">
-                                <img src="{{ article.cover_image.url }}" class="zoom-image rounded-start img-fluid w-25 flex-shrink-0" alt="{{ article.title }}" loading="lazy">
-                                <div class="card-body p-2">
-                                    <small class="text-uppercase text-success">{{ article.category_string }}</small>
-                                    <h6 class="card-title fw-bold mb-0">{{ article.title }}</h6>
-                                </div>
-                            </div>
-                        </a>
-                    {% endif %}
-                {% endfor %}
+  <div class="my-2">
+    <div class="container mt-4">
+      <div class="row g-3 d-flex">
 
-                {% if finance_articles|length > 2 %}
-                        </div> <!-- End Column 3 Wrapper -->
-                    </div>
+        {# ── First large card ── #}
+        {% with a=finance_articles|first %}
+        {% if a %}
+        {% first_matching_cat a.categories.all 'finance' 'business' as fb_label %}
+        <div class="col-12 col-lg-4 order-1 d-flex">
+          <article class="card border-0 w-100 h-100">
+            <div class="ratio ratio-16x9 image-container">
+              <a href="{% url 'articles:article_page' slug=a.slug %}" class="text-decoration-none">
+                {% if a.cover_image %}
+                <img src="{{ a.cover_image.url }}" class="zoom-image card-img-top object-fit-cover" alt="{{ a.title }}"
+                  loading="lazy">
+                {% else %}
+                <img src="{% static 'images/logo/if-no-image-this-is-base.png' %}"
+                  class="zoom-image card-img-top object-fit-cover" alt="{{ a.title }}" loading="lazy">
                 {% endif %}
+              </a>
             </div>
+
+            <div class="card-body d-flex flex-column p-0">
+              <a href="{% url 'articles:article_page' slug=a.slug %}" class="mt-2 text-decoration-none">
+                <h5 class="card-title fw-bold mt-1">{{ a.title }}</h5>
+              </a>
+
+              <!-- meta pinned to bottom -->
+              <div class="d-flex align-items-center gap-2 small text-muted mt-auto pt-2">
+                <span>By {{ a.author.name }}</span>
+                <span>|</span>
+                <span class="convert-time-hours" data-time="{{ a.publish_at|date:'c' }}"></span>
+                {% if fb_label %}
+                <span>|</span>
+                <span class="text-uppercase {% cat_chip_class a.categories.all %}">{{ fb_label }}</span>
+                {% endif %}
+              </div>
+            </div>
+          </article>
         </div>
+        {% endif %}
+        {% endwith %}
+
+        {# ── Second large card ── #}
+        {% with b=finance_articles|slice:"1:2"|first %}
+        {% if b %}
+        {% first_matching_cat b.categories.all 'finance' 'business' as fb_label %}
+        <div class="col-12 col-lg-4 order-3 order-lg-2 d-flex">
+          <article class="card border-0 w-100 h-100">
+            <div class="ratio ratio-16x9 image-container">
+              <a href="{% url 'articles:article_page' slug=b.slug %}" class="text-decoration-none">
+                {% if b.cover_image %}
+                <img src="{{ b.cover_image.url }}" class="zoom-image card-img-top object-fit-cover" alt="{{ b.title }}"
+                  loading="lazy">
+                {% else %}
+                <img src="{% static 'images/logo/if-no-image-this-is-base.png' %}"
+                  class="zoom-image card-img-top object-fit-cover" alt="{{ b.title }}" loading="lazy">
+                {% endif %}
+              </a>
+            </div>
+
+            <div class="card-body d-flex flex-column p-0">
+              <a href="{% url 'articles:article_page' slug=b.slug %}" class="text-decoration-none mt-2">
+                <h5 class="card-title fw-bold mt-1">{{ b.title }}</h5>
+              </a>
+
+              <!-- meta pinned to bottom -->
+              <div class=" d-flex align-items-center gap-2 small text-muted mt-auto pt-2">
+                <span>By {{ b.author.name }}</span>
+                <span>|</span>
+                <span class="convert-time-hours" data-time="{{ b.publish_at|date:'c' }}"></span>
+                {% if fb_label %}
+                <span>|</span>
+                <span class="text-uppercase {% cat_chip_class b.categories.all %}">{{ fb_label }}</span>
+                {% endif %}
+              </div>
+            </div>
+          </article>
+        </div>
+        {% endif %}
+        {% endwith %}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        {# ── Column with stacked small cards (items 3–6) ── #}
+        {% with rest=finance_articles|slice:"2:7" %}
+        {% if rest %}
+        <div class="col-12 col-lg-4 order-2 order-lg-3">
+          <div class="d-flex flex-column gap-3">
+            {% for article in rest %}
+            {% first_matching_cat article.categories.all 'finance' 'business' as fb_label %}
+            <a href="{% url 'articles:article_page' slug=article.slug %}" class="text-decoration-none">
+              <div class="image-container card border-0 d-flex flex-row align-items-center">
+
+                <div class="card-body p-2">
+                  {% if fb_label %}
+                  <small
+                    class="text-uppercase {% cat_chip_class article.categories.all %} d-block mb-1">{{fb_label}}</small>
+                  {% endif %}
+                  <h6 class="card-title fw-bold mb-0">{{ article.title }}</h6>
+                </div>
+                {% if article.cover_image %}
+                <img src="{{ article.cover_image.url }}"
+                  class="zoom-image rounded-start img-fluid w-25 flex-shrink-0 object-fit-cover"
+                  alt="{{ article.title }}" loading="lazy">
+                {% else %}
+                <img src="{% static 'images/logo/if-no-image-this-is-base.png' %}"
+                  class="zoom-image rounded-start img-fluid w-25 flex-shrink-0 object-fit-cover"
+                  alt="{{ article.title }}" loading="lazy">
+                {% endif %}
+              </div>
+            </a>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+        {% endwith %}
+
+      </div>
     </div>
+  </div>
+
+  <style>
+    .object-fit-cover {
+      object-fit: cover;
+    }
+  </style>
+
 
 
 </div>

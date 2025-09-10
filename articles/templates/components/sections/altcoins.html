@@ -11,7 +11,7 @@
           font-size: 1.2rem;">Web3 & Altcoins
       </h3>
     </div>
-    <!-- Horizontal Line (Flexible to Fill Space) -->
+
     <div class="col mt-1">
       <hr style="
         border-top: 1px solid #555; /* Line color */
@@ -20,8 +20,7 @@
 
     <!-- "View All" Link on the Right -->
     <div class="col-auto">
-      <a href="{% url 'articles:category' categoryValue='web3+altcoins' %}" 
-        style="
+      <a href="{% url 'articles:category' categoryValue='web3+altcoins' %}" style="
           text-decoration: none;
           font-weight: bold;
           font-size: 1rem;
@@ -35,7 +34,7 @@
     <!-- Sidebar Latest News for Ethereum, XRP, Solana -->
     <div class="col-lg-3 mt-4 mt-lg-0 d-flex flex-column justify-content-between order-2 order-lg-1">
       <div class="bg-black text-white p-4 rounded-4 mb-3 sticky-top" style="top:120px;">
-       
+
         <!-- <h5 class="fw-bold mb-4 d-flex align-items-center">
           <span class="me-2">Latest news</span>
           <span class="text-primary">›</span>
@@ -115,12 +114,15 @@
       </div>
     </div>
 
-    <!-- Main Grid -->
+    <!-- Main Grid with 6 articles -->
     <div class="col-lg-9 order-1 order-lg-2">
       <div class="row g-4 justify-content-start">
         <!-- Card Item -->
-        {% for article in altcoins %}
-        <c-article-card-square :article="{{ article }}" />
+        {% load static cats %}
+
+        {% for article in altcoins_web3 %}
+        {% first_matching_cat article.categories.all 'web3' 'altcoins' as label %}
+        {% include "components/cards/article_card_square.html" with article=article label=label %}
         {% endfor %}
       </div>
     </div>
