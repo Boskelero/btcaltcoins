@@ -1,11 +1,9 @@
 from .base import *
 from pathlib import Path
 
-DEBUG = False  # or True while testing
+DEBUG = False
+ALLOWED_HOSTS = ["yosefLotter.pythonanywhere.com"]
 
-ALLOWED_HOSTS = ["yosefLotter.pythonanywhere.com"]  # <-- your PA domain
-
-# Use SQLite on PA for simplicity
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
@@ -13,14 +11,12 @@ DATABASES = {
     }
 }
 
-# Static & media
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
-MEDIA_URL = "/media/"
+MEDIA_URL  = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
-# CKEditor 5: use local filesystem for uploads on PA
+# Force CKEditor 5 to use local filesystem on PA
+CKEDITOR_5_FILE_STORAGE   = "django.core.files.storage.FileSystemStorage"
 CKEDITOR_5_UPLOAD_STORAGE = "django.core.files.storage.FileSystemStorage"
-# (Optional) If you had a custom config dict before, keep it:
-# CKEDITOR_5_CONFIGS = {...}
