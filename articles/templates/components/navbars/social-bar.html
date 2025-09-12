@@ -1,13 +1,6 @@
 {% load static %}
-<!-- Social Links container -->
+<!-- Social Links container Using on Subscribe to our Crypto Monthly newsletter -->
 <div class="d-flex flex-wrap gap-2">
-  <!-- <a href="#">
-    <img class="rounded social-icon" src="{% static 'images/icons/x-icon.png' %}" alt="X" width="20" height="20">
-  </a>
-  <a href="#" class="">
-    <img class="rounded social-icon" src="{% static 'images/icons/telegram-icon.png' %}" alt="X" width="20" height="20">
-  </a> -->
-
 
   <a href="" target="_blank" rel="nofollow" class=" social-icon rounded">
     <img src="{% static 'images/icons/x.svg' %}" alt="Author X / Twitter" width="24" height="24" loading="lazy">
@@ -17,5 +10,9 @@
     <img src="{% static 'images/icons/tg.svg' %}" alt="Author Telegram" width="24" height="24" loading="lazy">
   </a>
 
-
 </div>
+<style>
+  :root[data-bs-theme="light"] .social-icon img {
+    filter: invert(12%) sepia(6%) saturate(13%) hue-rotate(327deg) brightness(50%) contrast(50%);
+  }
+</style>

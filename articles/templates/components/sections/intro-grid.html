@@ -3,8 +3,6 @@
 <section class="p-2 my-4 container">
     <div class="row g-4 p-2">
 
-
-
         <!-- Main News Grid -->
         <div class="col-12 col-lg-9">
             <div class="row g-4">
@@ -58,9 +56,6 @@
 
                 {% endif %}
 
-
-
-
                 
                 {% for news in latest_news %}
                 <div class="
@@ -91,7 +86,7 @@
                                 {% with cats=news.categories.all|slice:":2" %}
                                 {% for cat in cats %}
                                 <a href="{% url 'articles:category' categoryValue=cat.slug %}"
-                                    class="{% if forloop.first %}text-danger{% else %}text-success{% endif %} fw-bold me-2">
+                                    class="{% if forloop.first %}first-label-color-orange{% else %}text-success{% endif %} fw-bold me-2">
                                     {{ cat.name }}
                                 </a>
                                 {% endfor %}
@@ -118,22 +113,6 @@
             </div>
 
         </div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
         <!-- Sidebar: Latest News -->
         <div class="col-12 col-lg-3">
@@ -173,17 +152,4 @@
             </div>
         </div>
     </div>
-
-    <style>
-        .timeline-dot {
-            position: absolute;
-            left: -13px;
-            top: 7px;
-            width: 10px;
-            height: 10px;
-            background: #0d6efd;
-            border-radius: 50%;
-            box-shadow: 0 0 6px #0d6efd88;
-        }
-    </style>
 </section>

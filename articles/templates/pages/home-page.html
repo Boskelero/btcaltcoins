@@ -24,29 +24,23 @@
     <meta name="twitter:image" content="{% static 'images/logo/Cryptonic-news-logo.svg' %}">
     <meta name="twitter:creator" content="@Cryptonic.co">
     <!-- End Cryptonic SEO | Twitter plugin. -->
-
 {% endblock %}
-
 {% block content_wrapper %}
 
 
-<!-- Intro Section -->
-{% include 'components/sections/intro-grid.html' with first_article=first_article latest_news=latest_news press_releases=press_releases %}
+  <!-- Intro Section -->
+  {% include 'components/sections/intro-grid.html' with first_article=first_article latest_news=latest_news press_releases=press_releases %}
+  <!-- web3 & Altcoins -->
+  {% include "components/sections/altcoins.html" with altcoins_web3=altcoins_web3 %}
+  <!-- Feature -->
+  {% comment %}
+  {% include "components/sections/feature.html" %}
+  {% endcomment %}
+  <!-- Bitcoin & Finance -->
+  {% include "components/sections/finance.html" with finance_articles=finance_articles %}
+  <!-- More news -->
+  {% include "components/sections/more-news.html" with news_articles=news_articles %}
 
-<!-- web3 & Altcoins -->
-{% include "components/sections/altcoins.html" with altcoins=altcoins %}
-
-<!-- Feature -->
-{% comment %}
-{% include "components/sections/feature.html" %}
-{% endcomment %}
-
-<!-- Bitcoin & Finance -->
-{% include "components/sections/finance.html" with finance_articles=finance_articles %}
-
-<!-- More news -->
-{% include "components/sections/more-news.html" with news_articles=news_articles %}
-
-
+</div>
 
 {% endblock %}

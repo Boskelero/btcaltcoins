@@ -1,68 +1,41 @@
 {% extends 'base.html' %}
 {% load static %}
 
+{# ───────── Meta / SEO ───────── #}
 {% block generic_html_tags %}
-<link rel="stylesheet" href="{% static 'css/pages/article_page.css' %}">
+  {% if preview or not article.google_index %}
+    <meta name="robots" content="noindex, nofollow">
+  {% else %}
+    <meta name="robots" content="index, follow">
+  {% endif %}
 
-<!-- 
-    ROBOTS
-  • Preview/scheduled article  →  noindex, nofollow
-  • Live article               →  index, follow 
--->
+  <title>{{ article.meta_title }}</title>
+  <meta name="description" content="{{ article.meta_description }}">
+  <link rel="canonical" href="https://www.cryptonic.co/article/{{ article.slug }}">
+  {% if article.keywords %}<meta name="keywords" content="{{ article.keywords }}">{% endif %}
 
-{% if preview %}
-<meta name="robots" content="noindex, nofollow">
-{% else %}
-<meta name="robots" content="index, follow">
-{% endif %}
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="{{ article.meta_title }}">
+  <meta property="og:description" content="{{ article.meta_description }}">
+  <meta property="og:url" content="https://www.cryptonic.co/article/{{ article.slug }}">
+  {% if article.cover_image %}<meta property="og:image" content="{{ article.cover_image.url }}">{% endif %}
 
-
-<!-- This commend remove on production...
-
-{% if not article.google_index %}
-<meta name="robots" content="noindex, nofollow">
-{% endif %} 
-
--->
-
-<!-- BASIC SEO -->
-
-<title>{{ article.meta_title }}</title>
-<meta name="description" content="{{ article.meta_description }}">
-<link rel="canonical" href="https://www.cryptonic.co/article/{{ article.slug }}">
-{% if article.keywords %}
-<meta name="keywords" content="{{ article.keywords }}">
-{% endif %}
-
-<!-- OPEN GRAPH / FACEBOOK -->
-
-<meta property="og:type" content="article">
-<meta property="og:title" content="{{ article.meta_title }}">
-<meta property="og:description" content="{{ article.meta_description }}">
-<meta property="og:url" content="https://www.cryptonic.co/article/{{ article.slug }}">
-{% if article.cover_image %}
-<meta property="og:image" content="{{ article.cover_image.url }}">
-{% endif %}
-
-<!-- TWITTER CARDS -->
-
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:site" content="@cryptonic_co">
-<meta name="twitter:title" content="{{ article.meta_title }}">
-<meta name="twitter:description" content="{{ article.meta_description }}">
-{% if article.cover_image %}
-<meta name="twitter:image" content="{{ article.cover_image.url }}">
-{% endif %}
-<meta name="twitter:creator" content="@cryptonic_co">
-
-
-{% if article.author.name %}
-<meta name="author" content="{{ article.author.name }}">
-{% endif %}
-
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@cryptonic_co">
+  <meta name="twitter:title" content="{{ article.meta_title }}">
+  <meta name="twitter:description" content="{{ article.meta_description }}">
+  {% if article.cover_image %}<meta name="twitter:image" content="{{ article.cover_image.url }}">{% endif %}
+  <meta name="twitter:creator" content="@cryptonic_co">
+  {% if article.author.name %}<meta name="author" content="{{ article.author.name }}">{% endif %}
 {% endblock %}
 
+{# ───────── Page CSS (after global) ───────── #}
+{% block extra_css %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'css/pages/article_page.css' %}">
+{% endblock %}
 
+{# ───────── Page Content ───────── #}
 {% block content_wrapper %}
 
 {# ────────────────────────────────────────────────────────────── #}
@@ -123,7 +96,6 @@
             <h1 class="fw-bold my-3">{{ article.title }}</h1>
 
             {# Cover image #}
-
             {% if article.cover_image %}
             <div class="my-3 text-center">
                 <img src="{{ article.cover_image.url }}" alt="{{ article.title }}" class="img-fluid rounded shadow"
@@ -134,9 +106,7 @@
                 <img class="img-fluid rounded shadow" src="{% static 'images/logo/if-no-image-this-is-base.png' %}"
                     alt="cryptonic" style="max-height:500px;" loading="lazy">
             </div>
-
             {% endif %}
-
 
             {# Optional image source #}
             {% if article.image_source_name and article.image_url_source %}
@@ -147,10 +117,9 @@
             </p>
             {% endif %}
 
-            {# Content #}
-            {# Share rail + content #}
+            {# Ckeditor Content #}
             <div class="row g-3 align-items-start">
-                {# Desktop/Large only: left rail #}
+                {# Desktop Share rail #}
                 <aside class="col-auto d-none d-lg-block">
                     <div class="share-rail sticky-lg-top" style="top:96px;">
                         {% with share_url=request.build_absolute_uri %}
@@ -177,13 +146,14 @@
                             <i class="bi bi-clipboard-check icon-done" aria-hidden="true"></i>
                             <span class="visually-hidden">Copy link</span>
                         </button>
-                        <span id="copyStatus" class="visually-hidden" aria-live="polite"></span>
+                        <span  class="visually-hidden" aria-live="polite"></span>
                         {% endwith %}
                     </div>
                 </aside>
 
-                {# Content + Mobile share row #}
+                {# Content + Mobile Share rail #}
                 <main class="col-12 col-lg">
+                    <small class="text-muted small d-block d-lg-none">Share on social</small>
                     <div class="d-flex d-lg-none share-rail mb-2">
                         {% with share_url=request.build_absolute_uri %}
                         <a class="share-btn" aria-label="Share on X"
@@ -204,18 +174,18 @@
                         </a>
                         <button class="share-btn js-copy" type="button" title="Copy link" aria-label="Copy article link"
                             data-copy="{{ share_url }}">
-                            <img class="theme-img dark" src="{% static 'images/icons/link.svg' %}" width="20"
-                                height="20" alt="">
-                            <img class="theme-img light" src="{% static 'images/icons/link-white.svg' %}" width="20"
-                                height="20" alt="">
+                            <i class="bi bi-link-45deg icon-main" aria-hidden="true"></i>
+                            <i class="bi bi-clipboard-check icon-done" aria-hidden="true"></i>
+                            <span class="visually-hidden">Copy link</span>
                         </button>
+                        <span class="visually-hidden" aria-live="polite"></span>
                         {% endwith %}
                     </div>
-                    <div class="ck-content p-2">{{ article.content|safe }}</div>
+                    <div id="article-body" class="ck-content p-2">{{ article.content|safe }}</div>
                 </main>
             </div>
-
-
+            
+            {# Article tags #}
             <div>
                 {% if article.tags.all %}
                 <div class="d-flex mt-3" style="font-style:italic; color:#E8713B; opacity:0.7;">
@@ -227,7 +197,6 @@
                 </div>
                 {% endif %}
             </div>
-
 
             {# Disclaimer #}
             {% if article.disclaimer %}
@@ -289,7 +258,7 @@
 
         </div>
 
-    </div> {# row #}
+    </div> 
 
     {# ── C ▸ “More to read” section (full-width) ──────────────── #}
     <div class="my-4">
@@ -302,7 +271,7 @@
         </div>
 
         <div class="row g-4">
-            {% for a in altcoins %}
+            {% for a in altcoins_web3 %}
             {% include "components/cards/simple-article-card-square.html" with article=a col_class="col-6 col-lg-3" %}
             {% endfor %}
 
@@ -310,8 +279,24 @@
     </div>
 </div>
 
+<!-- Image Lightbox -->
+<div id="img-lightbox" class="img-lightbox hidden" role="dialog" aria-modal="true" aria-label="Image preview">
+  <button type="button" class="img-lightbox-close" aria-label="Close">×</button>
+  <img id="img-lightbox-img" alt="">
+</div>
 
-<script src="{% static 'js/pages/article_page.js' %}"></script>
 
+{% endblock %}
 
+{# ───────── Page JS ───────── #}
+
+{% block extra_js %}
+  <!-- Load CKEditor first -->
+  <script src="https://cdn.ckeditor.com/ckeditor5/41.4.2/classic/ckeditor.js"></script>
+
+  <!-- CKEditor figure replacement logic -->
+  {% include 'components/ckeditor_js/replace-figure-tag.html' %}
+
+  <!-- Page-specific JS -->
+  <script src="{% static 'js/pages/article_page.js' %}"></script>
 {% endblock %}

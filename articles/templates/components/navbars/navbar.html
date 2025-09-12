@@ -1,47 +1,55 @@
-
 {% load static %}
-
 {% include 'components/navbars/top-strip.html' %}
-
 <nav class="navbar navbar-expand-lg sticky-top m-0 shadow-sm navbar-cryptonic" style="z-index:1055;">
   <div class="container px-3">
-
     <!-- logo + burger -->
-    <div class="my-2 py-2 d-flex align-items-center w-100" style="max-width: 550px;">
+    <div id="logo_burger" class="my-2 py-2 d-flex align-items-center w-100">
+      <style>
+        #logo_burger {
+          max-width: 550px;
+        }
+        /* Mobile adjustments */
+        @media (max-width: 830.98px) {
+          #logo_burger {
+            max-width: 950px;
+          }
+        }
+      </style>
       <a href="/" class="me-auto">
-        <img src="{% static 'images/logo/Cryptonic-logo-300x40.svg' %}" alt="Cryptonic"
-             class="img-fluid" style="max-height:40px;">
+        <img src="{% static 'images/logo/Cryptonic-logo-300x40.svg' %}" alt="Cryptonic" class="img-fluid"
+          style="max-height:40px;">
       </a>
-      <button class="navbar-toggler ms-auto mt-1" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-label="Toggle navigation">
+      <button class="navbar-toggler ms-auto mt-1" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar"
+        aria-label="Toggle navigation">
         <span class="navbar-toggler-icon"></span>
       </button>
     </div>
-
     <!-- links + right block -->
     <div class="collapse navbar-collapse justify-content-between" id="mainNavbar">
-
       <ul class="navbar-nav mx-auto">
-        <li class="nav-item"><a class="nav-link fw-bold text-uppercase" href="{% url 'articles:category' categoryValue='news' %}">News</a></li>
-        <li class="nav-item"><a class="nav-link fw-bold text-uppercase" href="{% url 'articles:view_featured' %}">Feature</a></li>
-        <li class="nav-item"><a class="nav-link fw-bold text-uppercase" href="{% url 'articles:category' categoryValue='finance+business' %}">Markets</a></li>
-        <li class="nav-item"><a class="nav-link fw-bold text-uppercase" href="{% url 'tokenomics:dashboard' %}">Tokenomics</a></li>
-        <li class="nav-item"><a class="nav-link fw-bold text-uppercase" href="{% url 'articles:category' categoryValue='guide' %}">Education</a></li>
+        <li class="nav-item"><a class="nav-link fw-bold text-uppercase"
+            href="{% url 'articles:category' categoryValue='news' %}">News</a></li>
+        <li class="nav-item"><a class="nav-link fw-bold text-uppercase"
+            href="{% url 'articles:view_featured' %}">Feature</a></li>
+        <li class="nav-item"><a class="nav-link fw-bold text-uppercase"
+            href="{% url 'articles:category' categoryValue='finance+business' %}">Markets</a></li>
+        <li class="nav-item"><a class="nav-link fw-bold text-uppercase"
+            href="{% url 'tokenomics:dashboard' %}">Tokenomics</a></li>
+        <li class="nav-item"><a class="nav-link fw-bold text-uppercase"
+            href="{% url 'articles:category' categoryValue='guide' %}">Education</a></li>
         <li class="nav-item"><a class="nav-link fw-bold text-uppercase" href="#">Reviews</a></li>
       </ul>
-
       <!-- right-hand block -->
       <div class="d-flex align-items-center gap-3">
-
         <!-- desktop search (hidden first) -->
         <form id="desktopSearch" action="{% url 'articles:search_articles' %}" method="get"
-              class="search-bar d-none mb-2" style="width:400px;">
+          class="search-bar d-none mb-2" style="width:400px;">
           <input type="text" name="query" class="form-control rounded-start px-3 flex-grow-1"
-                 placeholder="What are you searching for?" style="height:45px;">
+            placeholder="What are you searching for?" style="height:45px;">
           <button class="btn px-4 rounded-end brand-btn" type="submit">
             <i class="bi bi-search"></i>
           </button>
         </form>
-
         <!-- desktop extras -->
         <div id="desktopExtras" class="d-none d-lg-flex gap-3 align-items-center">
           <button id="searchToggle" class="btn btn-sm p-0 icon-btn" type="button" aria-label="Open search">
@@ -53,99 +61,142 @@
         <div class="d-block d-lg-none w-100 px-2">
           <form action="{% url 'articles:search_articles' %}" method="get" class="search-bar d-flex mt-2 w-100">
             <input type="text" name="query" class="form-control rounded-start px-3 flex-grow-1"
-                   placeholder="Search articles…" style="height:45px;">
+              placeholder="Search articles…" style="height:45px;">
             <button class="btn px-4 rounded-end brand-btn" type="submit">
               <i class="bi bi-search"></i>
             </button>
           </form>
         </div>
-
       </div>
     </div>
   </div>
 </nav>
 
 <style>
+  /* Brand */
+  :root {
+    --brand: #29ce3f;
+  }
 
-/* Brand */
-:root { --brand:#29ce3f; }  /* purple */
+  /* purple */
 
-/* LIGHT */
-html[data-bs-theme="light"]{
-  --nav-bg:#f7f7f8;
-  --nav-border:#e7e7ea;
-  --nav-link:#212529;
-  --nav-link-hover:var(--brand);
-  --search-bg:#f1f3f5;
-  --search-text:#212529;
-  --toggler-stroke:rgba(0,0,0,.55);
-  --toggler-border:rgba(0,0,0,.15);
-}
-
-
-/* DARK */
-html[data-bs-theme="dark"]{
-  --nav-bg:#1e1e1e;
-  --nav-border:#2a2a2a;
-  --nav-link:#ffffff;
-  --nav-link-hover:#29ce3f;  
-  --search-bg:#111213;
-  --search-text:#f2f2f2;
-  --toggler-stroke:rgba(255,255,255,.8);
-  --toggler-border:rgba(255,255,255,.3);
-}
-
-/* Apply */
-.navbar-cryptonic{ background:var(--nav-bg)!important; border-bottom:1px solid var(--nav-border); }
-.navbar-cryptonic .nav-link{ color:var(--nav-link)!important; transition:color .2s; }
-.navbar-cryptonic .nav-link:hover{ color:var(--nav-link-hover)!important; }
-
-/* Search bar */
-.search-bar{ max-width:550px; background:var(--search-bg); border-radius:.5rem; overflow:hidden; }
-.search-bar input{ background:var(--search-bg); color:var(--search-text); border:0; }
-.search-bar input::placeholder{ color:color-mix(in srgb, var(--search-text) 55%, transparent); }
-.search-bar input:focus{ box-shadow:none; outline:0; }
-
-/* Search submit button (no green hover) */
-.brand-btn{ background:var(--brand); color:#fff; border:0; }
-.brand-btn:hover{ background: color-mix(in srgb, var(--brand) 88%, #000 12%); }
-
-/* Icon button (search toggle) inherits theme color */
-.icon-btn{ color:var(--nav-link); }
-.icon-btn:hover{ color:var(--nav-link-hover); }
-
-/* Toggler */
-.navbar-cryptonic .navbar-toggler{ border-color:var(--toggler-border); }
-.navbar-cryptonic .navbar-toggler-icon{
-  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='%23000000' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
-}
-html[data-bs-theme="dark"] .navbar-cryptonic .navbar-toggler-icon{
-  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='%23ffffff' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
-}
+  /* LIGHT */
+  html[data-bs-theme="light"] {
+    --nav-bg: #f7f7f8;
+    --nav-border: #e7e7ea;
+    --nav-link: #212529;
+    --nav-link-hover: var(--brand);
+    --search-bg: #f1f3f5;
+    --search-text: #212529;
+    --toggler-stroke: rgba(0, 0, 0, .55);
+    --toggler-border: rgba(0, 0, 0, .15);
+  }
 
 
+  /* DARK */
+  html[data-bs-theme="dark"] {
+    --nav-bg: #1e1e1e;
+    --nav-border: #2a2a2a;
+    --nav-link: #ffffff;
+    --nav-link-hover: #29ce3f;
+    --search-bg: #111213;
+    --search-text: #f2f2f2;
+    --toggler-stroke: rgba(255, 255, 255, .8);
+    --toggler-border: rgba(255, 255, 255, .3);
+  }
+
+  /* Apply */
+  .navbar-cryptonic {
+    background: var(--nav-bg) !important;
+    border-bottom: 1px solid var(--nav-border);
+  }
+
+  .navbar-cryptonic .nav-link {
+    color: var(--nav-link) !important;
+    transition: color .2s;
+  }
+
+  .navbar-cryptonic .nav-link:hover {
+    color: var(--nav-link-hover) !important;
+  }
+
+  /* Search bar */
+  .search-bar {
+    max-width: 550px;
+    background: var(--search-bg);
+    border-radius: .5rem;
+    overflow: hidden;
+  }
+
+  .search-bar input {
+    background: var(--search-bg);
+    color: var(--search-text);
+    border: 0;
+  }
+
+  .search-bar input::placeholder {
+    color: color-mix(in srgb, var(--search-text) 55%, transparent);
+  }
+
+  .search-bar input:focus {
+    box-shadow: none;
+    outline: 0;
+  }
+
+  /* Search submit button (no green hover) */
+  .brand-btn {
+    background: var(--brand);
+    color: #fff;
+    border: 0;
+  }
+
+  .brand-btn:hover {
+    background: color-mix(in srgb, var(--brand) 88%, #000 12%);
+  }
+
+  /* Icon button (search toggle) inherits theme color */
+  .icon-btn {
+    color: var(--nav-link);
+  }
+
+  .icon-btn:hover {
+    color: var(--nav-link-hover);
+  }
+
+  /* Toggler */
+  .navbar-cryptonic .navbar-toggler {
+    border-color: var(--toggler-border);
+  }
+
+  .navbar-cryptonic .navbar-toggler-icon {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='%23000000' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+  }
+
+  html[data-bs-theme="dark"] .navbar-cryptonic .navbar-toggler-icon {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='%23ffffff' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+  }
 </style>
 
 <script>
-document.addEventListener("DOMContentLoaded", () => {
-  const updateToggler = () => {
-    const stroke = getComputedStyle(document.documentElement)
-      .getPropertyValue("--toggler-stroke").trim();
+  document.addEventListener("DOMContentLoaded", () => {
+    const updateToggler = () => {
+      const stroke = getComputedStyle(document.documentElement)
+        .getPropertyValue("--toggler-stroke").trim();
 
-    const svgUrl =
-      "url(\"data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' " +
-      "viewBox='0 0 30 30'%3e%3cpath stroke='" + encodeURIComponent(stroke) +
-      "' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' " +
-      "d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e\")";
+      const svgUrl =
+        "url(\"data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' " +
+        "viewBox='0 0 30 30'%3e%3cpath stroke='" + encodeURIComponent(stroke) +
+        "' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' " +
+        "d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e\")";
 
-    document.querySelectorAll(".navbar-cryptonic .navbar-toggler-icon")
-      .forEach(el => { el.style.backgroundImage = svgUrl; });
-  };
+      document.querySelectorAll(".navbar-cryptonic .navbar-toggler-icon")
+        .forEach(el => { el.style.backgroundImage = svgUrl; });
+    };
 
-  updateToggler();
+    updateToggler();
 
-  // If you change themes client-side, call updateToggler() after the switch.
-});
+    // If you change themes client-side, call updateToggler() after the switch.
+  });
 </script>
 <script>
   document.addEventListener("DOMContentLoaded", () => {

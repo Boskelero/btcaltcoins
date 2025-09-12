@@ -17,7 +17,7 @@
       <div class="mb-1 small">
         {% with article.categories.first as cat %}
         {% if cat %}
-        <span class="text-danger fw-bold me-2">{{ cat }}</span>
+        <span class="first-label-color-orange fw-bold me-2">{{ cat }}</span>
         {% endif %}
         {% endwith %}
         {% with article.categories.all|slice:"1:2" as second_cat_list %}
@@ -28,7 +28,7 @@
       </div>
 
       <h6 class="fw-bold mb-2 flex-grow-1">
-        <a href="{% url 'articles:article_page' slug=article.slug %}" class="stretched-link text-decoration-none">
+        <a href="{% url 'articles:article_page' slug=article.slug %}" class="text-decoration-none">
           {{ article.title }}
         </a>
       </h6>
@@ -43,7 +43,6 @@
 </div>
 
 <style>
-
   .card-article .card-body {
     display: flex;
     flex-direction: column;
@@ -51,15 +50,6 @@
 
   .card-article .meta {
     margin-top: auto;
-  }
-
-  .card-article h6,
-  .title-clamp {
-    line-clamp: 2;               
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
   }
 
 </style>

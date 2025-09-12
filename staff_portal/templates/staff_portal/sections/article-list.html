@@ -29,12 +29,13 @@
     </div>
 
     <!-- sort -->
-    <div class="col-lg-2">
-      <select class="form-select" name="sort">
-        <option value="newest" {% if current_sort == 'newest' %}selected{% endif %}>Newest first</option>
-        <option value="oldest" {% if current_sort == 'oldest' %}selected{% endif %}>Oldest first</option>
-      </select>
-    </div>
+  <div class="col-lg-2">
+    <select class="form-select" name="sort">
+      <option value="newest" {% if current_sort == 'newest' %}selected{% endif %}>Newest first</option>
+      <option value="oldest" {% if current_sort == 'oldest' %}selected{% endif %}>Oldest first</option>
+      <option value="most_viewed" {% if current_sort == 'most_viewed' %}selected{% endif %}>Most viewed</option>
+    </select>
+  </div>
 
     <!-- status -->
     <div class="col-lg-2">
@@ -78,6 +79,7 @@
           <th>Author</th>
           <th>Status</th>
           <th>Publish At</th>
+          <th>Viewed</th>
           <th>Pinned</th>
           <th>Until</th>
           <th>AI</th>
@@ -99,6 +101,7 @@
             {% endif %}
           </td>
           <td class="text-muted">{% if a.publish_at %}{{ a.publish_at|date:"M d, Y H:i" }}{% else %}—{% endif %}</td>
+          <td class="text-muted">{{ a.visit_count }} </td>
           <td>{% if a.is_pinned %}✅{% else %}—{% endif %}</td>
           <td class="text-muted">{% if a.pinned_until %}{{ a.pinned_until|date:"M d, Y H:i" }}{% else %}—{% endif %}</td>
           <td>{% if a.ai_generated %}<span class="badge bg-success">yes</span>{% else %}—{% endif %}</td>

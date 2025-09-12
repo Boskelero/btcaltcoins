@@ -177,18 +177,16 @@ def user_card(request: HttpRequest, pk: int) -> HttpResponse:
 
 
 
+# ───────────────────────────────────────────────────────────────
+# Staff portal > Articles table (filters + pagination)
+# ───────────────────────────────────────────────────────────────
 @staff_member_required(login_url="login")
 @permission_required("articles.view_article", raise_exception=True)
 @require_GET
 def articles_list(request: HttpRequest) -> HttpResponse:
-    """
-    Staff portal > Articles table (filters + pagination).
-    Returns the full 'articles box' when HTMX is used so #articles-box can be swapped in one shot.
-    """
-    # Filters
     q         = (request.GET.get("q") or "").strip()
-    sort      = (request.GET.get("sort") or "newest").strip()             
-    status    = (request.GET.get("status") or "").strip()                 
+    sort      = (request.GET.get("sort") or "newest").strip()
+    status    = (request.GET.get("status") or "").strip()
     author_id = (request.GET.get("author") or "").strip()
     cat_id    = (request.GET.get("category") or "").strip()
     page_no   = request.GET.get("page", 1)
@@ -200,34 +198,35 @@ def articles_list(request: HttpRequest) -> HttpResponse:
         .prefetch_related("categories")
     )
 
-    # Search
+    # Search filter
     if q:
         qs = qs.filter(Q(title__icontains=q) | Q(author__name__icontains=q))
 
-    # Status
+    # Status filter
     if status == "published":
         qs = qs.filter(published=True)
     elif status == "scheduled":
         qs = qs.filter(published=False, publish_at__isnull=False)
 
-    # Author
+    # Author filter
     if author_id:
         qs = qs.filter(author_id=author_id)
 
-    # Category
+    # Category filter
     if cat_id:
         qs = qs.filter(categories__id=cat_id)
 
-    # Sort
+    # Sorting logic
     if sort == "oldest":
         qs = qs.order_by("publish_at", "created_at")
-    else:  # newest
+    elif sort == "most_viewed":
+        qs = qs.order_by("-visit_count", "-publish_at")
+    else:  # default newest
         qs = qs.order_by("-publish_at", "-created_at")
 
     paginator = Paginator(qs, 10)
-    page_obj  = paginator.get_page(page_no)
+    page_obj = paginator.get_page(page_no)
 
-    # Filter choice data
     authors = Author.objects.order_by("name").annotate(articles_count=Count("article"))
     categories = Category.objects.order_by("name")
 
@@ -235,24 +234,17 @@ def articles_list(request: HttpRequest) -> HttpResponse:
         "articles": page_obj.object_list,
         "page_obj": page_obj,
         "paginator": paginator,
-
-        # current filter state (for form)
         "current_q": q,
         "current_sort": sort,
         "current_status": status,
         "current_author": author_id,
         "current_category": cat_id,
-
         "authors": authors,
         "categories": categories,
-
-        # let caller control URL pushing
         "push_url": push_url,
     }
 
-    # If HTMX, return the same wrapper fragment that includes the form + table + pager.
     if request.headers.get(HTMX_HEADER):
         return render(request, "staff_portal/sections/article-list.html", ctx)
 
-    # Full page (if you have a page shell)
     return render(request, "staff_portal/articles_page.html", ctx)
