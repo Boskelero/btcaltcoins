@@ -1,12 +1,13 @@
 # website/settings/pa.py
 from .base import *
 from pathlib import Path
+from google.oauth2 import service_account
+import os
 
-DEBUG = False  # or True while you test on PA
-
+DEBUG = False
 ALLOWED_HOSTS = ["yosefLotter.pythonanywhere.com"]
 
-# --- DB: SQLite on PA for simplicity ---
+# ── DB: SQLite on PA ───────────────────────────────────────────────
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
@@ -14,31 +15,44 @@ DATABASES = {
     }
 }
 
-# --- Static & Media ---
+# ── Static (on disk) ──────────────────────────────────────────────
 STATIC_URL  = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+STATICFILES_DIRS = [BASE_DIR / "static"]  # if you have /static/ in repo
 
-MEDIA_URL   = "/media/"
-MEDIA_ROOT  = BASE_DIR / "media"
+# Remove legacy storage settings to avoid conflicts with STORAGES
+for _name in ("DEFAULT_FILE_STORAGE", "STATICFILES_STORAGE"):
+    try:
+        del globals()[_name]
+    except KeyError:
+        pass
 
-# --- IMPORTANT: remove legacy storage settings from base/dev/prod ---
-# Django 4.2+: cannot use DEFAULT_FILE_STORAGE/STATICFILES_STORAGE together with STORAGES
-try:
-    del DEFAULT_FILE_STORAGE
-except NameError:
-    pass
+# ── Media: Google Cloud Storage ───────────────────────────────────
+# Put your service-account JSON at: /home/<user>/cryptonic/credentials/gcp-key.json
+GS_CREDENTIALS = service_account.Credentials.from_service_account_file(
+    BASE_DIR / "credentials" / "gcp-key.json"
+)
 
-try:
-    del STATICFILES_STORAGE
-except NameError:
-    pass
+GS_MEDIA_BUCKET_NAME = os.environ.get("GS_MEDIA_BUCKET_NAME", "cryptonic-media-dev")
 
-# --- Use filesystem storages on PA ---
+# Use GCS for default storage (media) and filesystem for staticfiles
 STORAGES = {
-    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
-    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+    "default": {
+        "BACKEND": "storages.backends.gcloud.GoogleCloudStorage",
+        "OPTIONS": {
+            "bucket_name": GS_MEDIA_BUCKET_NAME,
+            "credentials": GS_CREDENTIALS,
+            # optional: "location": "media",  # folder prefix in the bucket
+        },
+    },
+    "staticfiles": {
+        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+    },
 }
 
-# --- CKEditor 5 uploads: force filesystem as well ---
-CKEDITOR_5_FILE_STORAGE   = "django.core.files.storage.FileSystemStorage"
-CKEDITOR_5_UPLOAD_STORAGE = "django.core.files.storage.FileSystemStorage"
+# Public URL for media files served from GCS (works with public bucket)
+MEDIA_URL = f"https://storage.googleapis.com/{GS_MEDIA_BUCKET_NAME}/"
+
+# CKEditor 5 should upload to the default storage (GCS)
+CKEDITOR_5_UPLOAD_STORAGE = "django.core.files.storage.DefaultStorage"
+CKEDITOR_5_FILE_STORAGE   = "django.core.files.storage.DefaultStorage"
