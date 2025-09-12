@@ -15,6 +15,7 @@ DATABASES = {
 }
 
 STATIC_ROOT = BASE_DIR / "staticfiles"
+STATICFILES_STORAGE = 'articles.storage.StaticStorage'
 
 # If needed:
 # CSRF_TRUSTED_ORIGINS = ["https://yosefLotter.pythonanywhere.com"]
