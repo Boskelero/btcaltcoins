@@ -7,11 +7,9 @@ from django.utils import timezone
 from django.utils.html import format_html
 
 from articles.models import (
-    Author,
     Category,
     Article,
     ArticleCategory,
-    Subscriber,
     Disclaimer,
 )
 
@@ -135,9 +133,3 @@ class ArticleAdmin(admin.ModelAdmin):
 class DisclaimerAdmin(admin.ModelAdmin):
     list_display = ["label", "description"]
 
-# ────────────────────────────────────────────────────────────────
-#  Admin for Subscriber
-# ────────────────────────────────────────────────────────────────
-@admin.register(Subscriber)
-class SubscriberAdmin(admin.ModelAdmin):
-    list_display = ["email_address"]

@@ -1,0 +1,16 @@
+<!-- email_marketing/unsubscribe_confirm.html -->
+{% extends "base.html" %}
+{% block content_wrapper %}
+<section class="container py-5" style="max-width:720px;">
+  <div class="card border-0 shadow-sm">
+    <div class="card-body text-center py-5">
+      <h2 class="mb-3">Confirm unsubscribe</h2>
+      <p class="text-muted">Email: {{ subscriber.email_address }}</p>
+      <form method="post">
+        {% csrf_token %}
+        <button class="btn btn-outline-danger" type="submit">Unsubscribe</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

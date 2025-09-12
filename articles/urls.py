@@ -15,7 +15,6 @@ urlpatterns = [
 
     path("article/<slug>/", views.article_page, name="article_page"),
     path("article/<slug:slug>/preview/", views.preview_article, name="preview_article"),
-    path("subscribe/", views.subscribe_email, name="subscribe_email"),
     path("newsletter/", views.subscribe_to_newsletter, name="newsletter-page"),
     path("set-theme/<str:theme>/", views.set_theme, name="set_theme"),
     path("tag/<slug:tag_value>/", views.view_tag, name="tag"),

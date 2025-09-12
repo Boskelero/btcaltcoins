@@ -11,18 +11,18 @@
 
         <div class="form-messages"></div>
         <div class="input-group email_subscriber_form_container mb-3 mt-3">
-            <form hx-post="{% url 'articles:subscribe_email' %}" class="d-flex flex-wrap flex-lg-nowrap w-100"
+            <form hx-post="{% url 'email_marketing:subscribe' %}" class="d-flex flex-wrap flex-lg-nowrap w-100"
                 hx-trigger="submit" hx-target=".form-messages" hx-swap="innerHTML">
                 {% csrf_token %}
+                <input type="hidden" name="category" value="newsletter"> {# or "client", "customer", etc. #}
                 <div class="flex-grow-1 mb-2 mb-lg-0">
                     {{ email_subscribe_form.email_address }}
                 </div>
                 <div>
-                    <button type="submit" class="btn btn-outline-success ms-2 mt-sm-2 mt-lg-0">
-                        <i class="bi bi-envelope me-1"></i> Submit
-                    </button>
+                    <button type="submit" class="btn btn-outline-success ms-2">Submit</button>
                 </div>
             </form>
+
         </div>
         <label style="font-size: 0.8rem; opacity: 0.8;">
             By clicking the 'Submit' button, you agree to our

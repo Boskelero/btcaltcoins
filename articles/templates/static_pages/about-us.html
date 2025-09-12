@@ -3,7 +3,8 @@
 {% block generic_html_tags %}
 <meta name="robots" content="index,follow">
 <title>Cryptonic | About Us</title>
-<meta name="description" content="Learn more about Cryptonic — your trusted source for crypto news, analysis, and insights.">
+<meta name="description"
+  content="Learn more about Cryptonic — your trusted source for crypto news, analysis, and insights.">
 <link rel="canonical" href="https://www.cryptonic.co/about/" />
 
 <!-- OG -->
@@ -12,39 +13,82 @@
 <meta property="og:image" content="{% static 'images/logo/Cryptonic-logo-300x40.svg' %}">
 
 <style>
-  :root{
-    --neon:#39ff14;
-    --panel-radius:12px;
+  :root {
+    --neon: #39ff14;
+    --panel-radius: 12px;
   }
 
-  .text-neon-green{ color:var(--neon); }
-  .section-title{ border-left:4px solid var(--neon); padding-left:10px; }
-  .hero-neon{ background:linear-gradient(180deg, rgba(57,255,20,.06), transparent); }
-
-  .card-neon{
-    border-radius:var(--panel-radius);
-    transition:all .25s ease;
-  }
-  .card-neon:hover{ transform:translateY(-3px); }
-
-  [data-bs-theme="light"] .card-neon{
-    background:#fff;
-    border:1px solid rgba(57,255,20,.25);
-    box-shadow:0 0 10px rgba(57,255,20,.10);
-  }
-  [data-bs-theme="light"] .card-neon:hover{
-    border-color:var(--neon);
-    box-shadow:0 0 18px rgba(57,255,20,.25);
+  .text-neon-green {
+    color: var(--neon);
   }
 
-  [data-bs-theme="dark"] .card-neon{
-    background:#0e0e0e;
-    border:1px solid rgba(57,255,20,.30);
-    box-shadow:0 0 10px rgba(57,255,20,.15);
+  .section-title {
+    border-left: 4px solid var(--neon);
+    padding-left: 10px;
   }
-  [data-bs-theme="dark"] .card-neon:hover{
-    border-color:var(--neon);
-    box-shadow:0 0 20px rgba(57,255,20,.40);
+
+  .hero-neon {
+    background: linear-gradient(180deg, rgba(57, 255, 20, .06), transparent);
+  }
+
+  .card-neon {
+    border-radius: var(--panel-radius);
+    transition: all .25s ease;
+  }
+
+  .card-neon:hover {
+    transform: translateY(-3px);
+  }
+
+  [data-bs-theme="light"] .card-neon {
+    background: #fff;
+    border: 1px solid rgba(57, 255, 20, .25);
+    box-shadow: 0 0 10px rgba(57, 255, 20, .10);
+  }
+
+  [data-bs-theme="light"] .card-neon:hover {
+    border-color: var(--neon);
+    box-shadow: 0 0 18px rgba(57, 255, 20, .25);
+  }
+
+  [data-bs-theme="dark"] .card-neon {
+    background: #0e0e0e;
+    border: 1px solid rgba(57, 255, 20, .30);
+    box-shadow: 0 0 10px rgba(57, 255, 20, .15);
+  }
+
+  [data-bs-theme="dark"] .card-neon:hover {
+    border-color: var(--neon);
+    box-shadow: 0 0 20px rgba(57, 255, 20, .40);
+  }
+
+  section.page-block {
+    padding: 3rem 0;
+  }
+
+  @media (min-width: 992px) {
+    section.page-block {
+      padding: 3.5rem 0;
+    }
+  }
+
+  .btn-neon-outline {
+    border: 2px solid #39ff14;
+    color: #39ff14;
+    background: transparent;
+    border-radius: 999px;
+    padding: 0.6rem 1.4rem;
+    font-weight: 600;
+    transition: all 0.25s ease;
+  }
+
+  .btn-neon-outline:hover,
+  .btn-neon-outline:focus {
+    background: #39ff14;
+    color: #0e0e0e;
+    box-shadow: 0 0 16px rgba(57, 255, 20, 0.4);
+    transform: translateY(-2px);
+    text-decoration: none;
   }
 </style>
 {% endblock %}
@@ -64,30 +108,48 @@
       <div class="col-lg-8">
         <h1 class="display-6 mb-2">About <span class="text-neon-green">Cryptonic</span></h1>
         <p class="text-body-secondary mb-0">
-          Your trusted source for cryptocurrency news, market analysis, and blockchain insights. 
+          Your trusted source for cryptocurrency news, market analysis, and blockchain insights.
           We cover the industry with accuracy, transparency, and a focus on providing real value to our readers.
         </p>
+      </div>
+      <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+        <p class="text-muted small mb-1">Contact:</p>
+        <p class="small text-muted mb-0">
+          Email:
+          <a href="mailto:contact@cryptonic.co" class="text-decoration-none">
+            contact@cryptonic.co
+          </a>
+        </p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT SECTION -->
+<section id="contact" class="page-block">
+  <div class="container">
+    <div class="row align-items-center g-4 justify-content-center">
+      <div class="col-lg-7 text-center text-lg-end">
+        <h2 class="h4 mb-2">Get in Touch</h2>
+        <p class="text-body-secondary mb-4">
+          Have questions, feedback, or a story idea? We would love to hear from you.
+        </p>
+        <a href="mailto:contact@cryptonic.co" class="btn btn-neon-outline">Contact Us</a>
+      </div>
+      <div class="col-lg-5 d-flex justify-content-center">
+        <div class="w-100" style="max-width:320px;">
+          {% include 'components/spinning-globe.html' %}
+        </div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- Our Mission -->
-<section id="mission" class="pt-4">
-  <div class="container">
-    <h2 class="h4 mb-3 section-title">Our Mission</h2>
-    <div class="p-3 card-neon">
-      <p class="mb-0">
-        At Cryptonic, our mission is to empower readers with timely, accurate, and unbiased information 
-        about the cryptocurrency and blockchain industry. We believe that informed decisions come from 
-        credible, well-researched content — and that’s exactly what we aim to deliver every day.
-      </p>
-    </div>
-  </div>
-</section>
+<hr class="mx-auto w-75">
 
 <!-- What We Cover -->
-<section id="coverage" class="pt-4">
+<section id="coverage" class="m-5">
   <div class="container">
     <h2 class="h4 mb-3 section-title">What We Cover</h2>
     <div class="row g-3">
@@ -95,7 +157,7 @@
         <div class="p-3 card-neon h-100">
           <h3 class="h6 text-neon-green">Crypto News</h3>
           <p class="small text-body-secondary mb-0">
-            Breaking news and updates from across the digital asset space — Bitcoin, Ethereum, altcoins, and DeFi.
+            Breaking news and updates from across the digital asset space; Bitcoin, Ethereum, altcoins, and DeFi.
           </p>
         </div>
       </div>
@@ -119,8 +181,22 @@
   </div>
 </section>
 
+<!-- Our Mission -->
+<section id="mission" class="m-5">
+  <div class="container">
+    <h2 class="h4 mb-3 section-title">Our Mission</h2>
+    <div class="p-3 card-neon">
+      <p class="mb-0">
+        At Cryptonic, our mission is to empower readers with timely, accurate, and unbiased information
+        about the cryptocurrency and blockchain industry. We believe that informed decisions come from
+        credible, well-researched content; and that’s exactly what we aim to deliver every day.
+      </p>
+    </div>
+  </div>
+</section>
+
 <!-- Our Values -->
-<section id="values" class="pt-4">
+<section id="values" class="m-5">
   <div class="container">
     <h2 class="h4 mb-3 section-title">Our Values</h2>
     <div class="row g-3">
@@ -146,15 +222,6 @@
   </div>
 </section>
 
-<!-- Contact CTA -->
-<section id="contact" class="pt-5 pb-5 ">
-  <div class="container text-center">
-    <h2 class="h4 mb-3">Get in Touch</h2>
-    <p class="text-body-secondary mb-4">
-      Have questions, feedback, or a story idea? We’d love to hear from you.
-    </p>
-    <a href="mailto:contact@cryptonic.co" class="btn btn-neon-outline">Contact Us</a>
-  </div>
-</section>
+
 
 {% endblock %}

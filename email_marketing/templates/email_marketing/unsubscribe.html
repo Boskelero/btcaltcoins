@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load static %}
+{% block generic_html_tags %}
+  <meta name="robots" content="noindex,nofollow" />
+{% endblock %}
+
+{% block content_wrapper %}
+<section class="container py-5 font-monospace" style="max-width:720px;">
+    <div class="card border-0 shadow-sm">
+        <div class="card-body text-center py-5">
+            {% if status == "success" %}
+            <div class="display-6 mb-3">Unsubscribed</div>
+            <p class="text-muted">
+                {{ message }}
+            </p>
+            {% elif status == "info" %}
+            <div class="display-6 mb-3">Already Unsubscribed</div>
+            <p class="text-muted">
+                {{ message }}
+            </p>
+            {% else %}
+            <p class="text-muted">{{ message }}</p>
+            {% endif %}
+            <p class="small text-muted text-center mt-3">
+                Email: {{ subscriber.email_address }}
+            </p>
+            <div class="mt-4">
+                <a class="btn btn-outline-success" href="/">Go to homepage</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -7,9 +7,8 @@
   <meta charset="UTF-8">
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
   <!-- Private area: do not index -->
-  <meta name="robots" content="noindex, nofollow">
+  <meta name="robots" content="noindex,nofollow,noarchive">
 
   <title>{% block title %}Account | Cryptonic{% endblock %}</title>
 
@@ -101,6 +100,7 @@
             Generator</a>
           <a href="{% url 'banners:dashboard' %}" class="text-white text-decoration-none ms-2">Banners</a>
           <a href="{% url 'help_desk:dashboard' %}" class="text-white text-decoration-none ms-2">Help desk</a>
+          <a href="{% url 'email_marketing:dashboard' %}" class="text-white text-decoration-none ms-2">Email</a>
           {% endif %}
           <a href="{% url 'author:dashboard' %}" class="text-white text-decoration-none ms-2">Author</a>
           {% else %}

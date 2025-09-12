@@ -35,6 +35,7 @@ INSTALLED_APPS = [
     'authors',
     'banners',
     'chatgpt',
+    'email_marketing',
     'help_desk',
     'image_generator',
     'prompts',
@@ -64,6 +65,7 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "banners.middleware.BotFlagMiddleware",
     "banners.middleware.RobotsHeaderMiddleware",
+    "website.middleware.NoIndexForPrivatePathsMiddleware",
 ]
 
 ROOT_URLCONF = 'website.urls'
@@ -289,3 +291,9 @@ TWITTER_API_KEY_SECRET = env('TWITTER_API_KEY_SECRET', default='')
 TWITTER_ACCESS_TOKEN = env('TWITTER_ACCESS_TOKEN', default='')
 TWITTER_ACCESS_TOKEN_SECRET = env('TWITTER_ACCESS_TOKEN_SECRET', default='')
 TWITTER_BEARER_TOKEN = env('TWITTER_BEARER_TOKEN', default='')
+
+# Security headers
+SECURE_BROWSER_XSS_FILTER = True          # Add X-XSS-Protection header
+SECURE_CONTENT_TYPE_NOSNIFF = True        # Prevent content type sniffing
+X_FRAME_OPTIONS = "DENY"                  # Prevent clickjacking
+

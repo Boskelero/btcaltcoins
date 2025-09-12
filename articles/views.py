@@ -16,12 +16,12 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from taggit.models import Tag
 
 # ─── Local App Imports ─────────────────────────────────────────────────
-from .forms import EmailSubscriptionForm
+from email_marketing.forms import SimpleEmailForm
 from articles.models import Article, Category
 
 # ─── Module Globals ────────────────────────────────────────────────────
 logger = logging.getLogger(__name__)
-email_subscribe_form = EmailSubscriptionForm()
+email_subscribe_form = SimpleEmailForm()
 HTMX_HEADER = "HX-Request"
 
 
@@ -308,47 +308,43 @@ def static_page(request, template_name):
 # ───────────────────────────────────────────────────────────────────────
 # Newsletter landing
 # ───────────────────────────────────────────────────────────────────────
+from email_marketing.forms import SimpleEmailForm
 def subscribe_to_newsletter(request):
-    # Get latest 4 Altcoins articles
     altcoins = (
-        Article.objects.filter(
-            published=True,
-            categories__slug__iexact="altcoins"  # safer than name matching
-        )
+        Article.objects.filter(published=True, categories__slug__iexact="altcoins")
         .select_related("author")
         .prefetch_related("categories")
         .order_by("-publish_at")[:4]
     )
 
     context = {
-        "email_subscribe_form": email_subscribe_form,
+        "email_subscribe_form": SimpleEmailForm(),  # ← from email_marketing
         "altcoins": altcoins,
     }
     return render(request, "pages/newsletter.html", context)
-
 # ───────────────────────────────────────────────────────────────────────
 # Email subscribe (escape errors to avoid XSS)
 # ───────────────────────────────────────────────────────────────────────
-def subscribe_email(request):
-    if request.method != "POST":
-        return HttpResponseNotAllowed(["POST"])
-    if request.method == "POST":
-        form = EmailSubscriptionForm(request.POST)
-        if form.is_valid():
-            form.save()
-            return HttpResponse(
-                '''
-                <div id="form-messages" style="color:orange;">Thanks for becoming a member😘</div>
-                <script>document.querySelector('.email_subscriber_form_container').remove();</script>
-                '''
-            )
-        else:
-            error_messages = "".join(
-                f'<div class="text-warning">{escape(error)}</div>'
-                for field in form.errors
-                for error in form.errors[field]
-            )
-            return HttpResponse(f'<div id="form-messages">{error_messages}</div>')
+# def subscribe_email(request):
+#     if request.method != "POST":
+#         return HttpResponseNotAllowed(["POST"])
+#     if request.method == "POST":
+#         form = SimpleEmailForm(request.POST)
+#         if form.is_valid():
+#             form.save()
+#             return HttpResponse(
+#                 '''
+#                 <div id="form-messages" style="color:orange;">Thanks for becoming a member😘</div>
+#                 <script>document.querySelector('.email_subscriber_form_container').remove();</script>
+#                 '''
+#             )
+#         else:
+#             error_messages = "".join(
+#                 f'<div class="text-warning">{escape(error)}</div>'
+#                 for field in form.errors
+#                 for error in form.errors[field]
+#             )
+#             return HttpResponse(f'<div id="form-messages">{error_messages}</div>')
     
 
 # ───────────────────────────────────────────────────────────────────────
@@ -369,6 +365,7 @@ def search_articles(request):
     context = {
         "query": query,
         "page_obj": page_obj,
+        "total_results": results.count(),  # 👈 Add this line
         "email_subscribe_form": email_subscribe_form,
     }
 

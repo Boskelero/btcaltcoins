@@ -57,3 +57,11 @@ STATIC_URL = f"https://storage.googleapis.com/{GS_STATIC_BUCKET_NAME}/"
 
 # not used for serving when using GCS, but Django wants it set
 STATIC_ROOT = BASE_DIR / "staticfiles"
+
+SECURE_HSTS_SECONDS = 31536000      # 1 year; enforce HTTPS
+SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+SECURE_HSTS_PRELOAD = True
+
+SECURE_SSL_REDIRECT = True          # Redirect all HTTP → HTTPS
+SESSION_COOKIE_SECURE = True
+CSRF_COOKIE_SECURE = True

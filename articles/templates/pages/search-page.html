@@ -39,6 +39,7 @@
         <!-- HTMX Load More Container -->
         {% if query %}
         <h4>Results for "{{ query }}"</h4>
+        <small class="text-muted">({{ total_results }} found)</small>
         <div id="article-list-container">
           {% include 'cotton/article_list.html' %}
         </div>
@@ -54,12 +55,9 @@
               {% render_banner "sidebar" %}
             </aside>
           </div>
-
-
           <div class="mt-4">
-            {% include 'components/email-subscribers.html' %}
+            {% include 'email_marketing/public/email-subscribers.html' %}
           </div>
-
         </div>
       </div>
     </div>

@@ -1,14 +1,37 @@
-User-agent: *
-Allow: /
-Disallow: /admin/
-Disallow: /static/
-Disallow: /images/
-Disallow: /privacy-policy/
-Disallow: /editorial-policy/
-Disallow: /terms-and-conditions/
-Disallow: /tokenomics/?page
-Disallow: /media/banners/
-Sitemap: https://www.cryptonic.co/sitemap.xml/
+# robots.txt for https://www.cryptonic.co
+Sitemap: https://www.cryptonic.co/sitemap.xml
 
+User-agent: *
+# Public content is allowed by default
+Allow: /
+
+# --- Private / staff sections ---
+Disallow: /admin/
+Disallow: /staff-portal/
+Disallow: /chatgpt/
+Disallow: /help-desk/
+Disallow: /prompts/
+Disallow: /telegram/
+Disallow: /twitter/
+Disallow: /email-marketing/
+Disallow: /image-generator/
+Disallow: /ckeditor5/
+Disallow: /__reload__/
+
+# Unsubscribe links (defense-in-depth)
+Disallow: /email-marketing/unsubscribe/
+
+# Media that shouldn't be indexed directly
+Disallow: /media/banners/
+
+# Optional: deindex paginated tokenomics query pages
+# (Google/Bing support * and $, classic parsers ignore them)
+Disallow: /tokenomics/*?page=
+
+# --- Make sure assets are crawlable so pages can render ---
+Allow: /static/
+Allow: /images/
+
+# Wayback Machine
 User-agent: ia_archiver
 Disallow: /

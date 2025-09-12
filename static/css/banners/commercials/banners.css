@@ -83,7 +83,8 @@ body.has-top-banner .navbar.sticky-top {
     top: calc(min(var(--top-banner-h-mobile), 82px) + var(--safe-top));
   }
   .banner-feature{
-    padding:10px;
+    padding-left:10px;
+    padding-right:10px;
   }
   .sticky-top-shell    { height: min(var(--top-banner-h-mobile), 82px); }
   .sticky-bottom-shell { height: min(var(--bottom-banner-h-mobile), 82px); }

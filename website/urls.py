@@ -23,23 +23,21 @@ urlpatterns = [
 
     path("account/", include("django.contrib.auth.urls")),
 
-    # Product apps (all have app_name)
     path("", include("articles.urls", namespace="articles")),
     path("authors/", include("authors.urls", namespace="author")),
     path("b/", include("banners.urls", namespace="banners")),
-    path("help-desk/", include("help_desk.urls", namespace="help_desk")),
-    path("image-generator/", include("image_generator.urls", namespace="image_generator")),
-    path("staff-portal/", include("staff_portal.urls", namespace="staff_portal")),
     path("tokenomics/", include("tokenomics.urls", namespace="tokenomics")),
+    
 
-    # Tools / integrations
-    # If these also have app_name, namespace them the same way:
     path("api/", include("api.urls", namespace="api")),
     path("chatgpt/", include("chatgpt.urls", namespace="chatgpt")),
+    path("help-desk/", include("help_desk.urls", namespace="help_desk")),
     path("prompts/", include("prompts.urls", namespace="prompts")),
     path("telegram/", include("telegram_bot.urls", namespace="telegram_bot")),
     path("twitter/", include("twitter_bot.urls", namespace="twitter_bot")),
-
+    path("email-marketing/", include("email_marketing.urls", namespace="email_marketing")),
+    path("image-generator/", include("image_generator.urls", namespace="image_generator")),
+    path("staff-portal/", include("staff_portal.urls", namespace="staff_portal")),
     path("ckeditor5/", include("django_ckeditor_5.urls")),
 
     path("sitemap.xml", sitemap, {"sitemaps": sitemaps}, name="django.contrib.sitemaps.views.sitemap"),

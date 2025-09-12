@@ -1,0 +1,32 @@
+{% extends "staff_portal/base-template.html" %}
+{% load static %}
+
+{% block title %}Email Marketing Dashboard{% endblock %}
+
+{% block content_wrapper %}
+<section class="container rounded-2 p-3 my-3 home-made-shadow" style="max-width:1150px;">
+
+  <!-- Feature panel (HTMX) -->
+  <div id="email-marketing-feature-panel"
+       hx-get="{% url 'email_marketing:feature_panel' %}"
+       hx-trigger="load"
+       hx-swap="innerHTML">
+  </div>
+
+  <!-- Subscribers list (HTMX) -->
+  <div id="subscribers-box"
+       hx-get="{% url 'email_marketing:subscribers' %}"
+       hx-trigger="load"
+       hx-swap="outerHTML">
+  </div>
+
+</section>
+
+<script>
+  function toggleEmailFeaturePanel(id) {
+    const content = document.getElementById(id);
+    const isVisible = content && content.style.display === "block";
+    if (content) content.style.display = isVisible ? "none" : "block";
+  }
+</script>
+{% endblock %}

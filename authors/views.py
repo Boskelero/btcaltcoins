@@ -34,7 +34,7 @@ from django.utils.text import Truncator, slugify
 from django.views.decorators.http import require_http_methods, require_POST
 
 # ── Local apps
-from articles.forms import EmailSubscriptionForm
+from email_marketing.forms import SimpleEmailForm
 from articles.models import Article, Disclaimer
 from authors.models import Author
 from .forms import ArticleAuthorForm, AuthorEditForm
@@ -43,7 +43,7 @@ from image_generator.core.generator import generate_image
 from chatgpt.forms import ArticleDraftForm
 
 HTMX_HEADER = "HX-Request"
-email_subscribe_form = EmailSubscriptionForm()
+email_subscribe_form = SimpleEmailForm()
 
 # ───────── Helpers ─────────
 def get_user_author(user) -> Optional[Author]:
