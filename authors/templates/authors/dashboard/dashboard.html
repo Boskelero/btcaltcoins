@@ -1,10 +1,7 @@
 {% extends "staff_portal/base-template.html" %}
 {% load static %}
 {% block title %}Author {{author.name}} Dashboard{% endblock %}
-{% block generic_html_tags %}
-{{ form_media|safe }}
-<link rel="stylesheet" href="{% static 'css/home_made_ckeditor5/ckeditor-dark.css' %}">
-{% endblock %}
+
 
 {% block content_wrapper %}
 <section class="py-4">

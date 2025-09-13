@@ -153,14 +153,21 @@ class ImageStyleListPartial(LoginRequiredMixin, StaffRequiredMixin, ListView):
     queryset = ImageStyle.objects.order_by("order", "name")
 
 
+
+
+
+# image_generator/views.py
+from django.utils.decorators import method_decorator
+from django.views.decorators.csrf import csrf_protect
+
 class ImageStyleCreatePartial(LoginRequiredMixin, StaffRequiredMixin, CreateView):
     model = ImageStyle
     form_class = ImageStyleForm
     template_name = "image_generator/partials/forms/style_form.html"
 
-    @csrf_protect
-    def dispatch(self, *args, **kwargs):
-        return super().dispatch(*args, **kwargs)
+    @method_decorator(csrf_protect)
+    def dispatch(self, request, *args, **kwargs):
+        return super().dispatch(request, *args, **kwargs)
 
     def form_valid(self, form):
         if not form.instance.created_by_id:
@@ -174,13 +181,15 @@ class ImageStyleUpdatePartial(LoginRequiredMixin, StaffRequiredMixin, UpdateView
     form_class = ImageStyleForm
     template_name = "image_generator/partials/forms/style_form.html"
 
-    @csrf_protect
-    def dispatch(self, *args, **kwargs):
-        return super().dispatch(*args, **kwargs)
+    @method_decorator(csrf_protect)
+    def dispatch(self, request, *args, **kwargs):
+        return super().dispatch(request, *args, **kwargs)
 
     def form_valid(self, form):
         form.save()
         return _render_with_message(self.request, f"Style '{form.instance.name}' updated.", "info")
+
+
 
 
 @staff_member_required(login_url="login")

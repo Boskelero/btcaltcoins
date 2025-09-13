@@ -25,7 +25,7 @@ def wants_fragment(request) -> bool:
     """Return True only for in-page HTMX swaps, not boosted navigations."""
     return request.headers.get(HTMX_REQUEST) and not request.headers.get(HTMX_BOOSTED)
 
-
+from authors.forms import ArticleForm
 # ───────── Staff Dashboard ─────────
 @staff_member_required(login_url="login")
 @require_GET
@@ -39,6 +39,7 @@ def dashboard(request):
         "articles_total": Article.objects.count(),
         "articles_published": Article.objects.filter(published=True).count(),
         "articles_scheduled": Article.objects.filter(published=False, publish_at__gt=now).count(),
+        "form_media": ArticleForm().media,
     }
     return render(request, "staff_portal/staff-portal-dashboard.html", ctx)
 

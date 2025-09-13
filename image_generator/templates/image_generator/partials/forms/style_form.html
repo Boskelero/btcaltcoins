@@ -2,7 +2,14 @@
 <form method="post"
       hx-post="{{ request.path }}"
       hx-target="#styles-list-panel"
-      hx-swap="innerHTML">
+      hx-swap="innerHTML"
+      hx-on::after-request="
+        if (event.detail.successful) {
+          // clear the form panel after a successful save
+          const panel = document.getElementById('style-form-panel');
+          if (panel) panel.innerHTML = '<em class=&quot;text-muted&quot;>Saved. You can add another style.</em>';
+        }
+      ">
   {% csrf_token %}
 
   <div class="mb-3">
@@ -15,8 +22,8 @@
     {{ form.guide }}
     <div class="form-text">
       Write a concise style guide. Example: “High-contrast cyberpunk, neon purple, clean lighting.”
-      Only one style can be the default at a time. The system does not auto-switch defaults—first unset the current default, then set a new one.
-      “Active” only controls visibility in the dropdown and does not affect generation unless the style is selected or set as the default.
+      Only one style can be the default at a time.
+      “Active” controls visibility in the dropdown; it does not affect generation unless selected or set as default.
     </div>
   </div>
 
@@ -43,11 +50,12 @@
     {{ form.notes }}
   </div>
 
-  <div class="d-flex justify-content-between">
-    <button type="button" class="btn btn-outline-secondary"
-            onclick="document.getElementById('style-form-panel').innerHTML = ''">
+  <div class="d-flex gap-2">
+    <button class="btn btn-primary btn-sm" type="submit">Save</button>
+    <button class="btn btn-outline-secondary btn-sm" type="button"
+            hx-get="{% url 'image_generator:styles_panel' %}"
+            hx-target="#styles-list-panel" hx-swap="innerHTML">
       Cancel
     </button>
-    <button type="submit" class="btn btn-success">Save Style</button>
   </div>
 </form>

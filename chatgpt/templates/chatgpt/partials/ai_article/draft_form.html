@@ -15,6 +15,9 @@
       method="post"
       enctype="multipart/form-data"
       class="d-flex flex-column gap-4"
+      hx-on::beforeRequest="document.getElementById('save-btn').disabled = true"
+      hx-on::afterRequest="document.getElementById('save-btn').disabled = false"
+      hx-on::responseError="document.getElementById('save-btn').disabled = false"
     >
       {% csrf_token %}
 
@@ -135,10 +138,13 @@
         </div>
       </div>
 
-      <button type="submit" class="btn btn-primary btn-lg w-100">Save Article</button>
+      <button id="save-btn" type="submit" class="btn btn-primary btn-lg w-100">
+        Save Article
+      </button>
 
-      <div id="save-indicator" class="htmx-indicator text-center mt-3" style="display:none;">
-        <div class="spinner-border" role="status" aria-label="Loading"></div>
+      <!-- Spinner UNDER the button -->
+      <div id="save-indicator" class="htmx-indicator text-center mt-3">
+        <div class="spinner-border" role="status" aria-label="Saving…"></div>
         <div class="small text-muted mt-2">Saving article…</div>
       </div>
     </form>
