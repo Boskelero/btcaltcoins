@@ -1,74 +1,60 @@
 {% load static %}
 
+
+{% if user.is_authenticated %}
+<div id="top-strip" class="bg-black text-white w-100">
+  <!-- ROW: Auth / Profile quick links -->
+  <div class="d-flex justify-content-between align-items-center px-3 py-2 small">
+    <nav class="flex-grow-1" aria-label="User shortcuts">
+      {# Desktop #}
+      <div class="d-none d-lg-flex align-items-center gap-3 small">
+        {% if user.is_superuser %}
+          <span class="badge bg-danger">Superadmin</span>
+        {% elif user.is_staff %}
+          <span class="badge bg-warning text-dark">Staff</span>
+        {% elif user.author_profile %}
+          <span class="badge bg-primary">Author</span>
+        {% endif %}
+
+        <span class="ms-1 text-info">{{ user.get_full_name|default:user.username }}</span>
+
+        {% if user.is_superuser or user.is_staff %}
+          <a href="{% url 'staff_portal:dashboard' %}" class="text-white text-decoration-none ms-2">Staff portal</a>
+        {% endif %}
+        {% if user.author_profile %}
+          <a href="{% url 'author:dashboard' %}" class="text-white text-decoration-none ms-2">Dashboard</a>
+        {% endif %}
+        <a href="{% url 'logout' %}?next={{ request.path }}" class="text-white text-decoration-none ms-2">Logout</a>
+      </div>
+
+      {# Mobile #}
+      <div class="d-flex d-lg-none align-items-center gap-2">
+        {% if user.is_superuser %}
+          <span class="badge bg-danger">Superadmin</span>
+        {% elif user.is_staff %}
+          <span class="badge bg-warning text-dark">Staff</span>
+        {% elif user.author_profile %}
+          <span class="badge bg-primary">Author</span>
+        {% endif %}
+
+        <span class="ms-1 text-info">{{ user.get_full_name|default:user.username }}</span>
+
+        {% if user.is_superuser or user.is_staff %}
+          <a href="{% url 'staff_portal:dashboard' %}" class="text-white text-decoration-none ms-2">Staff</a>
+        {% endif %}
+        {% if user.author_profile %}
+          <a href="{% url 'author:dashboard' %}" class="text-white text-decoration-none ms-2">Dashboard</a>
+        {% endif %}
+        <a href="{% url 'logout' %}?next={{ request.path }}" class="text-white text-decoration-none ms-2">Logout</a>
+      </div>
+    </nav>
+  </div>
+</div>
+{% endif %}
+
 <!-- FULL-WIDTH BLACK STRIP -->
 <div id="top-strip" class="bg-black text-white w-100">
   <div class="">
-    <!-- ROW 1: Auth / Profile quick links -->
-    <div class="d-flex justify-content-between align-items-center px-3 py-2 small">
-
-      <nav class="flex-grow-1">
-        {# Desktop #}
-        <div class="d-none d-lg-flex align-items-center gap-3 small">
-          {% if user.is_authenticated %}
-          {% if user.is_superuser %}
-          <span class="badge bg-danger">Superadmin</span>
-          {% elif user.is_staff %}
-          <span class="badge bg-warning text-dark">Staff</span>
-          {% elif user.author_profile %}
-          <span class="badge bg-primary">Author</span>
-          {% endif %}
-
-          <span class="ms-1 text-info">
-            {{ user.get_full_name|default:user.username }}
-          </span>
-
-          {% if user.is_superuser or user.is_staff %}
-          <a href="{% url 'staff_portal:dashboard' %}" class="text-white text-decoration-none ms-2">Staff portal</a>
-          {% endif %}
-          {% if user.author_profile %}
-          <a href="{% url 'author:dashboard' %}" class="text-white text-decoration-none ms-2">Author</a>
-          {% endif %}
-          <a href="{% url 'logout' %}?next={{ request.path }}" class="text-white text-decoration-none ms-2">Logout</a>
-
-          {% else %}
-          <a href="{% url 'login' %}?next={{ request.path }}" class="text-danger text-decoration-none">Login</a>
-          {% endif %}
-        </div>
-
-        {# Mobile #}
-        <div class="d-flex d-lg-none align-items-center gap-2">
-          {% if user.is_authenticated %}
-          {% if user.is_superuser %}
-          <span class="badge bg-danger">Superadmin</span>
-          {% elif user.is_staff %}
-          <span class="badge bg-warning text-dark">Staff</span>
-          {% elif user.author_profile %}
-          <span class="badge bg-primary">Author</span>
-          {% endif %}
-
-          <span class="ms-1 text-info">{{ user.get_full_name|default:user.username }}</span>
-
-          {% if user.is_superuser or user.is_staff %}
-          <a href="{% url 'staff_portal:dashboard' %}" class="text-white text-decoration-none ms-2">Staff</a>
-          {% endif %}
-          {% if user.author_profile %}
-          <a href="{% url 'author:dashboard' %}" class="text-white text-decoration-none ms-2">Author</a>
-          {% endif %}
-          <a href="{% url 'logout' %}?next={{ request.path }}" class="text-white text-decoration-none ms-2">Logout</a>
-          {% else %}
-          <a href="{% url 'login' %}?next={{ request.path }}" class="text-danger text-decoration-none ms-2">Login</a>
-          {% endif %}
-        </div>
-      </nav>
-
-      <!-- Theme toggle (right) -->
-      <button id="themeToggleBtn" class="btn p-0 border-0 bg-transparent" style="font-size:1.1rem;">
-        <i id="themeIcon"
-          class="bi {% if request.session.theme == 'dark' %}bi-moon-fill text-warning{% else %}bi-brightness-high text-light{% endif %}"
-          style="opacity:.8;"></i>
-      </button>
-    </div>
-
     <!-- ROW 2: Public links / socials -->
     <div class="d-flex justify-content-between align-items-center px-3 py-2 small">
       <nav class="flex-grow-1">
@@ -88,6 +74,12 @@
           <a href="#"><img src="{% static 'images/icons/rss.svg' %}" alt="RSS" width="20" height="20"></a>
         </div>
       </nav>
+      <!-- Theme toggle (right) -->
+      <button id="themeToggleBtn" class="btn p-0 border-0 bg-transparent" style="font-size:1.1rem;">
+        <i id="themeIcon"
+          class="bi {% if request.session.theme == 'dark' %}bi-moon-fill text-warning{% else %}bi-brightness-high text-light{% endif %}"
+          style="opacity:.8;"></i>
+      </button>
     </div>
   </div>
 </div>

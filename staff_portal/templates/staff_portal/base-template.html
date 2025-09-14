@@ -57,74 +57,8 @@
           crossorigin="anonymous" defer></script>
 
 
-    <!-- ▸ TOP STRIP (private header) -->
-  <div class="bg-black text-white">
-    <div class="d-flex justify-content-between align-items-center px-3 py-2 small">
-
-      <!-- A • links -->
-      <nav class="flex-grow-1">
-        <!-- desktop links -->
-        <div class="d-none d-lg-flex align-items-center gap-3 small ">
-          <a href="{% url 'articles:home_page' %}" class="text-white text-decoration-none">To&nbsp;publication</a>
-          <a href="{% url 'logout' %}?next={{ request.path }}" class="text-decoration-none ms-2 text-white">Logout</a>
-
-          {% if user.is_authenticated %}
-          {% if user.is_superuser %}
-          <a href="/admin/" class="text-white text-decoration-none ms-2 "><span class="badge bg-secondary">Super dashboard</span> </a>
-
-          {% elif user.author_profile %}
-          <span class="badge bg-primary">Author: {{ user.author_profile.name|default:user.username }}</span>
-          {% else %}
-          <span class="badge bg-secondary">Logged in: {{ user.username }}</span>
-          {% endif %}
-          {% if user.is_staff %}
-          <a href="{% url 'staff_portal:dashboard' %}" class="text-white text-decoration-none ms-2">Staff Portal</a>
-          <a href="{% url 'twitter:dashboard' %}" class="text-white text-decoration-none ms-2">Twitter</a>
-          <a href="{% url 'telegram:dashboard' %}" class="text-white text-decoration-none ms-2">Telegram</a>
-          <a href="{% url 'chatgpt:dashboard' %}" class="text-white text-decoration-none ms-2">Chatgpt</a>
-          <a href="{% url 'prompts:dashboard' %}" class="text-white text-decoration-none ms-2">Prompts</a>
-          <a href="{% url 'image_generator:dashboard' %}" class="text-white text-decoration-none ms-2">Image
-            Generator</a>
-          <a href="{% url 'banners:dashboard' %}" class="text-white text-decoration-none ms-2">Banners</a>
-          <a href="{% url 'help_desk:dashboard' %}" class="text-white text-decoration-none ms-2">Help desk</a>
-          <a href="{% url 'email_marketing:dashboard' %}" class="text-white text-decoration-none ms-2">Email</a>
-          {% endif %}
-          <a href="{% url 'author:dashboard' %}" class="text-white text-decoration-none ms-2">Author</a>
-          {% else %}
-          <a href="{% url 'login' %}?next={{ request.path }}" class="text-danger text-decoration-none">
-            Error
-          </a>
-          {% endif %}
-        </div>
-        <!-- mobile icons -->
-        <div class="d-flex d-lg-none align-items-center gap-2">
-          {% if user.is_authenticated %}
-          {% if user.is_superuser or user.is_staff %}
-          <a href="{% url 'staff_portal:dashboard' %}" class="text-white text-decoration-none ms-2">Staff portal</a>
-          {% if user.author_profile %}
-          <a href="{% url 'author:dashboard' %}" class="text-white text-decoration-none ms-2">Author</a>
-          {% endif %}
-          <a href="{% url 'logout' %}?next={{ request.path }}" class=" text-whitetext-decoration-none ms-2">Logout</a>
-          {% elif user.author_profile %}
-          <a href="{% url 'author:dashboard' %}" class="text-white text-decoration-none ms-2">Dashboard</a>
-          <a href="{% url 'logout' %}?next={{ request.path }}" class="text-decoration-none ms-2">Logout</a>
-          {% else %}
-          <a href="{% url 'logout' %}?next={{ request.path }}" class="text-decoration-none ms-2">Logout</a>
-          {% endif %}
-          {% else %}
-          <a href="{% url 'login' %}?next={{ request.path }}" class="text-danger text-decoration-none ms-2">Login</a>
-          {% endif %}
-        </div>
-      </nav>
-
-      <!-- B • theme toggle -->
-      <button id="themeToggleBtn" class="btn p-0 border-0 bg-transparent" style="font-size:1.1rem;">
-        <i id="themeIcon"
-          class="bi {% if request.session.theme == 'dark' %}bi-moon-fill text-warning{% else %}bi-brightness-high text-light{% endif %}"
-          style="opacity:.8;"></i>
-      </button>
-    </div>
-  </div>
+    <!-- ▸ TOP STRIP (staff members) -->
+  {% include 'staff_portal/staff_navbar_strip.html' %}
 
 
 
