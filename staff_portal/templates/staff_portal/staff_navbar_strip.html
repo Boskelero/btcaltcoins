@@ -79,6 +79,7 @@
 
             <!-- Mobile -->
             <div class="d-flex d-lg-none align-items-center gap-3">
+                {% if user.is_authenticated %}
                 {% if user.is_superuser %}
                 <a href="/admin/"
                     class="text-decoration-none {% if '/admin/' in request.path %}text-info{% else %}text-white{% endif %}">
@@ -90,8 +91,8 @@
                 <span class="badge bg-primary">Author</span>
                 {% endif %}
 
-                <span class="ms-1 text-info">{{ user.get_full_name|default:user.username }}</span>
-                {% if user.is_authenticated %}
+                <span class="badge bg-primary">{{ user.get_full_name|default:user.username }}</span>
+
                 {% if user.is_superuser or user.is_staff %}
                 <a href="{% url 'staff_portal:dashboard' %}" class="text-white text-decoration-none">Staff</a>
                 {% if user.author_profile %}
@@ -100,12 +101,14 @@
                 {% elif user.author_profile %}
                 <a href="{% url 'author:dashboard' %}" class="text-white text-decoration-none">Dashboard</a>
                 {% endif %}
+
                 <a href="{% url 'logout' %}?next={{ request.path }}" class="text-white text-decoration-none">Logout</a>
                 {% else %}
                 <a href="{% url 'login' %}?next={% url 'author:dashboard' %}" class="text-danger text-decoration-none">
                     Login
                 </a>
                 {% endif %}
+
             </div>
         </nav>
 
