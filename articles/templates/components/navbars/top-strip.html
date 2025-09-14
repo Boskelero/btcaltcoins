@@ -1,5 +1,65 @@
 {% load static %}
 <div id="top-strip" class="bg-black text-white">
+
+  <!-- staff and authors • links -->
+  <div class="d-flex justify-content-between align-items-center px-3 py-2 small">
+    {% if user.is_authenticated %}
+    <nav class="flex-grow-1">
+      <div class="d-none d-lg-flex align-items-center gap-3 small">
+        {% if user.is_authenticated %}
+        {% if user.is_superuser or user.is_staff %}
+        {% if user.is_superuser %}
+        <span class="badge bg-danger">Superadmin</span>
+        {% else %}
+        <span class="badge bg-warning text-dark">Staff</span>
+        {% endif %}
+        <span class="ms-1 text-info">{{ user.get_full_name|default:user.username }}</span>
+        <a href="{% url 'staff_portal:dashboard' %}" class="text-white text-decoration-none ms-2">Staff portal</a>
+        {% if user.author_profile %}
+        <a href="{% url 'author:dashboard' %}" class="text-white text-decoration-none ms-2">Author</a>
+        {% endif %}
+        <a href="{% url 'logout' %}?next={{ request.path }}" class="text-white text-decoration-none ms-2">Logout</a>
+
+        {% elif user.author_profile %}
+        <span class="badge bg-primary">Author</span>
+        <span class="ms-1">{{ user.author_profile.name|default:user.username }}</span>
+        <a href="{% url 'author:dashboard' %}" class="text-white text-decoration-none ms-2">Dashboard</a>
+        <a href="{% url 'logout' %}?next={{ request.path }}" class="text-white text-decoration-none ms-2">Logout</a>
+
+        {% else %}
+        <span>{{ user.get_full_name|default:user.username }}</span>
+        <a href="{% url 'logout' %}?next={{ request.path }}" class="text-white text-decoration-none ms-2">Logout</a>
+        {% endif %}
+        {% else %}
+        <a href="{% url 'login' %}?next={{ request.path }}" class="text-danger text-decoration-none">Login</a>
+        {% endif %}
+      </div>
+
+      <!-- mobile -->
+      <div class="d-flex d-lg-none align-items-center gap-2">
+        <a href="#"><img src="{% static 'images/icons/x.svg' %}" alt="X" width="20"></a>
+        <a href="#"><img src="{% static 'images/icons/tg.svg' %}" alt="TG" width="20"></a>
+        <a href="#"><img src="{% static 'images/icons/rss.svg' %}" alt="RSS" width="20"></a>
+        {% if user.is_authenticated %}
+        {% if user.is_superuser or user.is_staff %}
+        <a href="{% url 'staff_portal:dashboard' %}" class="text-white text-decoration-none ms-2">Staff portal</a>
+        {% if user.author_profile %}
+        <a href="{% url 'author:dashboard' %}" class="text-white text-decoration-none ms-2">Author</a>
+        {% endif %}
+        {% elif user.author_profile %}
+        <a href="{% url 'author:dashboard' %}" class="text-white text-decoration-none ms-2">Dashboard</a>
+        {% endif %}
+        <a href="{% url 'logout' %}?next={{ request.path }}" class="text-white text-decoration-none ms-2">Logout</a>
+        {% else %}
+        <a href="{% url 'login' %}?next={{ request.path }}" class="text-danger text-decoration-none ms-2">Login</a>
+        {% endif %}
+      </div>
+    </nav>
+    {% endif %}
+
+  </div>
+
+
   <div class="d-flex justify-content-between align-items-center px-3 py-2 small">
 
     <!-- A • links -->
@@ -11,34 +71,6 @@
         <a href="{% url 'articles:about-us' %}" class="text-white text-decoration-none">About&nbsp;us</a>
         <a href="{% url 'articles:newsletter-page' %}" class="text-white text-decoration-none">Newsletter</a>
         <a href="{% url 'articles:advertise' %}" class="text-warning text-decoration-none">Advertise</a>
-
-        {% if user.is_authenticated %}
-          {% if user.is_superuser or user.is_staff %}
-            {% if user.is_superuser %}
-              <span class="badge bg-danger">Superadmin</span>
-            {% else %}
-              <span class="badge bg-warning text-dark">Staff</span>
-            {% endif %}
-            <span class="ms-1">{{ user.get_full_name|default:user.username }}</span>
-            <a href="{% url 'staff_portal:dashboard' %}" class="text-white text-decoration-none ms-2">Staff portal</a>
-            {% if user.author_profile %}
-              <a href="{% url 'author:dashboard' %}" class="text-white text-decoration-none ms-2">Author Dashboard</a>
-            {% endif %}
-            <a href="{% url 'logout' %}?next={{ request.path }}" class="text-white text-decoration-none ms-2">Logout</a>
-
-          {% elif user.author_profile %}
-            <span class="badge bg-primary">Author</span>
-            <span class="ms-1">{{ user.author_profile.name|default:user.username }}</span>
-            <a href="{% url 'author:dashboard' %}" class="text-white text-decoration-none ms-2">Dashboard</a>
-            <a href="{% url 'logout' %}?next={{ request.path }}" class="text-white text-decoration-none ms-2">Logout</a>
-
-          {% else %}
-            <span>{{ user.get_full_name|default:user.username }}</span>
-            <a href="{% url 'logout' %}?next={{ request.path }}" class="text-white text-decoration-none ms-2">Logout</a>
-          {% endif %}
-        {% else %}
-          <a href="{% url 'login' %}?next={{ request.path }}" class="text-danger text-decoration-none">Login</a>
-        {% endif %}
       </div>
 
       <!-- mobile -->
@@ -47,17 +79,17 @@
         <a href="#"><img src="{% static 'images/icons/tg.svg' %}" alt="TG" width="20"></a>
         <a href="#"><img src="{% static 'images/icons/rss.svg' %}" alt="RSS" width="20"></a>
         {% if user.is_authenticated %}
-          {% if user.is_superuser or user.is_staff %}
-            <a href="{% url 'staff_portal:dashboard' %}" class="text-white text-decoration-none ms-2">Staff portal</a>
-            {% if user.author_profile %}
-              <a href="{% url 'author:dashboard' %}" class="text-white text-decoration-none ms-2">Author</a>
-            {% endif %}
-          {% elif user.author_profile %}
-            <a href="{% url 'author:dashboard' %}" class="text-white text-decoration-none ms-2">Dashboard</a>
-          {% endif %}
-          <a href="{% url 'logout' %}?next={{ request.path }}" class="text-white text-decoration-none ms-2">Logout</a>
+        {% if user.is_superuser or user.is_staff %}
+        <a href="{% url 'staff_portal:dashboard' %}" class="text-white text-decoration-none ms-2">Staff portal</a>
+        {% if user.author_profile %}
+        <a href="{% url 'author:dashboard' %}" class="text-white text-decoration-none ms-2">Author</a>
+        {% endif %}
+        {% elif user.author_profile %}
+        <a href="{% url 'author:dashboard' %}" class="text-white text-decoration-none ms-2">Dashboard</a>
+        {% endif %}
+        <a href="{% url 'logout' %}?next={{ request.path }}" class="text-white text-decoration-none ms-2">Logout</a>
         {% else %}
-          <a href="{% url 'login' %}?next={{ request.path }}" class="text-danger text-decoration-none ms-2">Login</a>
+        <a href="{% url 'login' %}?next={{ request.path }}" class="text-danger text-decoration-none ms-2">Login</a>
         {% endif %}
       </div>
     </nav>
@@ -65,8 +97,8 @@
     <!-- Theme toggle -->
     <button id="themeToggleBtn" class="btn p-0 border-0 bg-transparent" style="font-size:1.1rem;">
       <i id="themeIcon"
-         class="bi {% if request.session.theme == 'dark' %}bi-moon-fill text-warning{% else %}bi-brightness-high text-light{% endif %}"
-         style="opacity:.8;"></i>
+        class="bi {% if request.session.theme == 'dark' %}bi-moon-fill text-warning{% else %}bi-brightness-high text-light{% endif %}"
+        style="opacity:.8;"></i>
     </button>
 
     <script>

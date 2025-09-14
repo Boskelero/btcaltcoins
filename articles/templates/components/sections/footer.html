@@ -52,6 +52,11 @@
                                     <li><a href="/" class="text-secondary text-decoration-none">About&nbsp;Us</a></li>
                                     <li><a href="mailto:contact@cryptonic.co"
                                             class="text-secondary text-decoration-none">Contact</a></li>
+                                    <li>
+                                        <a href="{% url 'login' %}?next={{ request.path }}" class="text-danger text-decoration-none">Login
+
+                                        </a>
+                                    </li>
                                 </ul>
                             </div>
                         </div>
@@ -123,6 +128,8 @@
                             <li><a href="/" class="text-secondary text-decoration-none">About&nbsp;Us</a></li>
                             <li><a href="mailto:contact@cryptonic"
                                     class="text-secondary text-decoration-none">Contact</a></li>
+                            <li><a href="{% url 'login' %}?next={{ request.path }}" class="text-danger text-decoration-none ms-2">Login</a></li>
+                                    
                         </ul>
                     </div>
 
