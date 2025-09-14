@@ -62,24 +62,6 @@
 
 
 
-  <!-- Theme toggle logic -->
-  <script>
-    document.addEventListener("DOMContentLoaded", () => {
-      const btn = document.getElementById("themeToggleBtn");
-      const icon = document.getElementById("themeIcon");
-      btn?.addEventListener("click", () => {
-        const dark = icon.classList.contains("bi-moon-fill");
-        icon.classList.toggle("bi-moon-fill", !dark);
-        icon.classList.toggle("bi-brightness-high", dark);
-        icon.classList.toggle("text-warning", !dark);
-        icon.classList.toggle("text-light", dark);
-        const mode = dark ? "light" : "dark";
-        document.documentElement.setAttribute("data-bs-theme", mode);
-        window.location.href = `/set-theme/${mode}/`;
-      });
-    });
-  </script>
-
   <main class="flex-grow-1" id="page-root" hx-history-elt>
     {% block content_wrapper %}{% endblock %}
   </main>
