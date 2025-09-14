@@ -1,29 +1,38 @@
 <!-- Using this Article page and on Category page News letter. The article is on Mobile 2 in a Row and on Dekstop its 4 in a Row -->
 {% load static %}
-
-<div class="{{ col_class|default:'col-sm-3' }}">
+<div class="{{ col_class|default:'col-6 col-md-3' }}">
   <article class="card card-article h-100 border-0 bg-transparent">
-    <a href="{% url 'articles:article_page' slug=article.slug %}" class="text-decoration-none d-block image-container">
+    <a href="{% url 'articles:article_page' slug=article.slug %}" class="text-decoration-none d-block image-container-simple-card">
       {% if article.cover_image %}
-      <img class="img-fluid zoom-image" src="{{ article.cover_image.url }}" alt="{{ article.title }}"
-        style="width:100%; height:170px; object-fit:cover;" loading="lazy">
+        <img
+          class="img-fluid zoom-image"
+          src="{{ article.cover_image.url }}"
+          alt="{{ article.title }}"
+          loading="lazy"
+          decoding="async"
+          width="800" height="450"  {# hint aspect ratio; adjust to your typical source #}
+          sizes="(min-width:1200px) 25vw, (min-width:768px) 33vw, 50vw"
+        >
       {% else %}
-      <img class="img-fluid zoom-image" src="{% static 'images/logo/if-no-image-this-is-base.png' %}"
-        alt="{{ article.title }}" style="width:100%; height:170px; object-fit:cover;" loading="lazy">
+        <img
+          class="img-fluid zoom-image"
+          src="{% static 'images/logo/if-no-image-this-is-base.png' %}"
+          alt="{{ article.title }}"
+          loading="lazy"
+          decoding="async"
+          width="800" height="450"
+          sizes="(min-width:1200px) 25vw, (min-width:768px) 33vw, 50vw"
+        >
       {% endif %}
     </a>
 
     <div class="card-body d-flex flex-column p-0 pt-2">
       <div class="mb-1 small">
         {% with article.categories.first as cat %}
-        {% if cat %}
-        <span class="first-label-color-orange fw-bold me-2">{{ cat }}</span>
-        {% endif %}
+          {% if cat %}<span class="first-label-color-orange fw-bold me-2">{{ cat }}</span>{% endif %}
         {% endwith %}
         {% with article.categories.all|slice:"1:2" as second_cat_list %}
-        {% if second_cat_list %}
-        <span class="text-success fw-bold me-2">{{ second_cat_list.0 }}</span>
-        {% endif %}
+          {% if second_cat_list %}<span class="text-success fw-bold me-2">{{ second_cat_list.0 }}</span>{% endif %}
         {% endwith %}
       </div>
 
@@ -33,7 +42,6 @@
         </a>
       </h6>
 
-      <!-- pinned to bottom via mt-auto -->
       <p class="meta small text-muted mt-auto mb-0 pt-2">
         By&nbsp;{{ article.author.name }} |
         <span class="convert-time-hours" data-time="{{ article.publish_at|date:'c' }}"></span>
@@ -41,15 +49,10 @@
     </div>
   </article>
 </div>
-
 <style>
-  .card-article .card-body {
-    display: flex;
-    flex-direction: column;
-  }
+  /* Keep article body pinned footer */
+.card-article .card-body { display:flex; flex-direction:column; }
+.card-article .meta { margin-top:auto; }
 
-  .card-article .meta {
-    margin-top: auto;
-  }
 
 </style>

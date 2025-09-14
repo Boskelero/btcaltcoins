@@ -98,10 +98,6 @@
         </div>
         <!-- mobile icons -->
         <div class="d-flex d-lg-none align-items-center gap-2">
-          <a href="#"><img src="{% static 'images/icons/x.svg'  %}" alt="X" width="20"></a>
-          <a href="#"><img src="{% static 'images/icons/tg.svg' %}" alt="TG" width="20"></a>
-          <a href="#"><img src="{% static 'images/icons/rss.svg'%}" alt="RSS" width="20"></a>
-
           {% if user.is_authenticated %}
           {% if user.is_superuser or user.is_staff %}
           <a href="{% url 'staff_portal:dashboard' %}" class="text-white text-decoration-none ms-2">Staff portal</a>

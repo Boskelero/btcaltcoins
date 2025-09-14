@@ -1,18 +1,34 @@
 {% load static %}
 <!-- # Using this in web3 section and Altcoins -->
+{% load static %}
 <div class="col-6 col-md-4 d-flex justify-content-center">
   <article class="d-flex flex-column w-100 h-100" style="max-width:320px;">
     <a href="{% url 'articles:article_page' slug=article.slug %}" class="text-decoration-none d-block">
-      <div class="image-container">
+      <div class="thumb">
         {% if article.cover_image %}
-          <img class="img-fluid zoom-image" src="{{ article.cover_image.url }}" alt="{{ article.title }}"
-               style="width:100%; height:170px; object-fit:cover;" loading="lazy">
+          <img
+            class="zoom-image"
+            src="{{ article.cover_image.url }}"
+            alt="{{ article.title }}"
+            loading="lazy"
+            decoding="async"
+            width="800" height="450"   
+            sizes="(min-width:768px) 320px, 45vw"
+          >
         {% else %}
-          <img class="img-fluid zoom-image" src="{% static 'images/logo/if-no-image-this-is-base.png' %}"
-               alt="{{ article.title }}" style="width:100%; height:170px; object-fit:cover;" loading="lazy">
+          <img
+            class="zoom-image"
+            src="{% static 'images/logo/if-no-image-this-is-base.png' %}"
+            alt="{{ article.title }}"
+            loading="lazy"
+            decoding="async"
+            width="800" height="450"
+            sizes="(min-width:768px) 320px, 45vw"
+          >
         {% endif %}
       </div>
     </a>
+
     <div class="pt-2 d-flex flex-column flex-grow-1">
       <h6 class="fw-bold mb-2">
         <a href="{% url 'articles:article_page' slug=article.slug %}" class="text-decoration-none">

@@ -62,3 +62,25 @@ git push origin dev
 ---- ---- ---- ---- ---- ---- ---- ---- 
 One-liner: save changes on dev → push dev → merge into main → push main
 git switch dev && git add . && git commit -m "msg" && git push origin dev && git fetch origin && git switch main && git merge dev && git push origin main
+
+
+
+---- ---- ---- PYTHONANYWHERE ---- ---- ---- ---- ---- 
+# activate venv
+workon cryptonic-venv
+
+# go to your project
+cd ~/cryptonic
+
+# update code & deps
+git pull
+pip install -r requirements.txt
+
+# migrate DB (you’re using pa.py)
+python manage.py migrate --settings=website.settings.pa
+
+# collect static
+python manage.py collectstatic --noinput --settings=website.settings.pa
+
+# To Run commands
+python manage.py run_workers --settings=website.settings.pa

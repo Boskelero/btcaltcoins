@@ -11,15 +11,19 @@
                 <div class="col-12 col-lg-8 ">
                     <div class="position-relative rounded-4 overflow-hidden">
                         <a href="{% url 'articles:article_page' slug=first_article.slug %}"
-                            style="text-decoration: none;">
-                            <!-- Image -->
+                            class="image-container d-block rounded-4" 
+                            style="text-decoration:none; overflow:hidden;">
                             {% if first_article.cover_image %}
-                            <img class="w-100 rounded-4 zoom-image" src="{{first_article.cover_image.url}}"
-                                alt="{{first_article.title}}" style="max-height:380px;" loading="lazy">
+                            <img class="zoom-image" 
+                                src="{{ first_article.cover_image.url }}" alt="{{ first_article.title }}" loading="lazy"
+                                decoding="async" width="1200" height="675" {# 16:9 hint #}
+                                sizes="(min-width:1200px) 780px, 90vw" 
+                                style="width:100%; height:100%; object-fit:cover;">
                             {% else %}
-                            <img class="w-100 rounded-4 zoom-image"
-                                src="{% static 'images/logo/if-no-image-this-is-base.png' %}"
-                                alt="{{first_article.title}}" style="max-height:380px;" loading="lazy">
+                            <img class="zoom-image" src="{% static 'images/logo/if-no-image-this-is-base.png' %}"
+                                alt="{{ first_article.title }}" loading="lazy" decoding="async" width="1200"
+                                height="675" sizes="(min-width:1200px) 780px, 90vw"
+                                style="width:100%; height:100%; object-fit:cover;">
                             {% endif %}
                         </a>
                         <!-- Badges overlayed on image bottom -->

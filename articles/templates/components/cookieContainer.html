@@ -10,7 +10,7 @@
                     <div class="my-2"> Enjoy your stay! <a href="/privacy-policy" class="text-warning">Learn more</a>.
                     </div>
 
-                    <div class="">
+                    <div class="mobile-wrapper">
                         <button class="btn btn-outline-light btn-sm mx-2" id="declineCookies">Decline</button>
                         <button class="btn btn-orange btn-sm mx-2" id="acceptCookies">Accept</button>
                     </div>
@@ -53,6 +53,16 @@
         .btn-outline-light:hover {
             background-color: #444;
             color: white;
+        }
+
+        @media (max-width: 580px) {
+            .mobile-wrapper {
+                display:flex;
+                gap:30px;
+                justify-content:center ;
+                align-items: center;
+                width:100%;
+            }
         }
     </style>
 
