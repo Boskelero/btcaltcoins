@@ -220,7 +220,7 @@ def author_article_create(request: HttpRequest) -> HttpResponse:
     # Normal redirect
     return redirect(next_url)
 
-# ─────────Edit article ─────────
+# ───────── Edit article ─────────
 @login_required
 @require_http_methods(["GET", "POST"])
 def author_article_edit(request: HttpRequest, pk: int) -> HttpResponse:
@@ -234,13 +234,14 @@ def author_article_edit(request: HttpRequest, pk: int) -> HttpResponse:
     else:
         article = get_object_or_404(Article, pk=pk, author=my_author)
 
-    prev_published  = article.published
+    prev_published = article.published
     prev_publish_at = article.publish_at
 
     def display_user(u):
         return (u.get_full_name() or u.get_username()).strip()
-    user_display  = display_user(request.user)
-    action_url    = reverse("authors:edit-article", kwargs={"pk": article.pk})
+
+    user_display = display_user(request.user)
+    action_url = reverse("authors:edit-article", kwargs={"pk": article.pk})
     acting_author = article.author
 
     if request.method == "GET":
@@ -287,12 +288,12 @@ def author_article_edit(request: HttpRequest, pk: int) -> HttpResponse:
         )
 
     cd = form.cleaned_data
-    publish_mode = cd.get("publish_mode")          # e.g. "now" | "schedule" | "" (or None)
-    publish_at   = _aware(cd.get("publish_at"))
+    publish_mode = cd.get("publish_mode")  # "keep" | "now" | "schedule"
+    publish_at = _aware(cd.get("publish_at"))
 
     obj: Article = form.save(commit=False)
 
-    # attach AI image (unchanged) ...
+    # attach AI image if provided, else keep existing
     ai_path = (request.POST.get("ai_image_path") or "").strip()
     if ai_path and not request.FILES.get("cover_image"):
         try:
@@ -302,7 +303,7 @@ def author_article_edit(request: HttpRequest, pk: int) -> HttpResponse:
         except Exception:
             pass
 
-    # lock for non-staff (unchanged) ...
+    # lock for non-staff
     if not (request.user.is_staff or request.user.is_superuser):
         obj.author = my_author
         if getattr(my_author, "rank", "") == "external":
@@ -313,8 +314,11 @@ def author_article_edit(request: HttpRequest, pk: int) -> HttpResponse:
     if not obj.slug:
         obj.slug = _unique_slug(obj.title)
 
-    # ---------- NEW publish-state logic ----------
-    # Do nothing if user didn't choose a mode (keep state as-is)
+    # ---------- publish-state logic ----------
+    # Default: keep the previous state
+    obj.published = prev_published
+    obj.publish_at = prev_publish_at
+
     if publish_mode == "schedule":
         if not publish_at:
             form.add_error("publish_at", "Select a date/time for scheduled publish.")
@@ -330,42 +334,48 @@ def author_article_edit(request: HttpRequest, pk: int) -> HttpResponse:
                     "object": article,
                     "article": article,
                     "hx_enabled": False,
+                    "image_styles": _image_styles(),
                 },
             )
-        obj.published  = False
+        obj.published = False           # scheduled = not live yet
         obj.publish_at = publish_at
 
     elif publish_mode == "now":
-        # Only set a *new* publish timestamp if we're moving from draft/scheduled to published.
         if not prev_published:
-            obj.published  = True
+            obj.published = True
             obj.publish_at = timezone.now()
         else:
-            # already published -> keep the original timestamp
-            obj.published  = True
+            # already live → keep original timestamp
+            obj.published = True
             obj.publish_at = prev_publish_at
-    else:
-        # publish_mode missing or a "keep" option -> don't touch publish flags
-        obj.published  = prev_published
-        obj.publish_at = prev_publish_at
-    # --------------------------------------------
+    # if "keep" or missing: do nothing (already set above)
+    # -----------------------------------------
 
     obj.save()
     form.save_m2m()
 
     verb = "updated"
     link_label = "View live" if obj.published else "Preview"
-    url = reverse("articles:article_page" if obj.published else "articles:preview_article",
-                  kwargs={"slug": obj.slug})
+    url = reverse(
+        "articles:article_page" if obj.published else "articles:preview_article",
+        kwargs={"slug": obj.slug},
+    )
     title = Truncator(obj.title or "Untitled").chars(80)
     messages.info(
         request,
-        format_html('✅ Article {}: “{}”. <a href="{}" target="_blank" rel="noopener" class="text-muted ms-2">{}</a>',
-            verb, title, url, link_label)
+        format_html(
+            '✅ Article {}: “{}”. <a href="{}" target="_blank" rel="noopener" class="text-muted ms-2">{}</a>',
+            verb,
+            title,
+            url,
+            link_label,
+        ),
     )
 
-    return redirect("staff_portal:dashboard" if (request.user.is_staff or request.user.is_superuser)
-                    else "authors:dashboard")
+    return redirect(
+        "staff_portal:dashboard" if (request.user.is_staff or request.user.is_superuser) else "authors:dashboard"
+    )
+
 
 # ───────── Dashboard ─────────
 @login_required

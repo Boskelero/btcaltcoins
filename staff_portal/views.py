@@ -177,7 +177,6 @@ def user_card(request: HttpRequest, pk: int) -> HttpResponse:
     return render(request, "staff_portal/partials/user_card.html", ctx)
 
 
-
 # ───────────────────────────────────────────────────────────────
 # Staff portal > Articles table (filters + pagination)
 # ───────────────────────────────────────────────────────────────
@@ -190,6 +189,7 @@ def articles_list(request: HttpRequest) -> HttpResponse:
     status    = (request.GET.get("status") or "").strip()
     author_id = (request.GET.get("author") or "").strip()
     cat_id    = (request.GET.get("category") or "").strip()
+    featured  = (request.GET.get("featured") or "").strip()   # "" | "1" | "0"
     page_no   = request.GET.get("page", 1)
     push_url  = request.GET.get("push_url", "false")
 
@@ -199,30 +199,36 @@ def articles_list(request: HttpRequest) -> HttpResponse:
         .prefetch_related("categories")
     )
 
-    # Search filter
+    # Search
     if q:
         qs = qs.filter(Q(title__icontains=q) | Q(author__name__icontains=q))
 
-    # Status filter
+    # Status
     if status == "published":
         qs = qs.filter(published=True)
     elif status == "scheduled":
         qs = qs.filter(published=False, publish_at__isnull=False)
 
-    # Author filter
+    # Author
     if author_id:
         qs = qs.filter(author_id=author_id)
 
-    # Category filter
+    # Category
     if cat_id:
         qs = qs.filter(categories__id=cat_id)
 
-    # Sorting logic
+    # Featured filter
+    if featured == "1":
+        qs = qs.filter(is_featured=True)
+    elif featured == "0":
+        qs = qs.filter(is_featured=False)
+
+    # Sort
     if sort == "oldest":
         qs = qs.order_by("publish_at", "created_at")
     elif sort == "most_viewed":
         qs = qs.order_by("-visit_count", "-publish_at")
-    else:  # default newest
+    else:
         qs = qs.order_by("-publish_at", "-created_at")
 
     paginator = Paginator(qs, 10)
@@ -240,6 +246,7 @@ def articles_list(request: HttpRequest) -> HttpResponse:
         "current_status": status,
         "current_author": author_id,
         "current_category": cat_id,
+        "current_featured": featured, 
         "authors": authors,
         "categories": categories,
         "push_url": push_url,
@@ -247,5 +254,4 @@ def articles_list(request: HttpRequest) -> HttpResponse:
 
     if request.headers.get(HTMX_HEADER):
         return render(request, "staff_portal/sections/article-list.html", ctx)
-
     return render(request, "staff_portal/articles_page.html", ctx)

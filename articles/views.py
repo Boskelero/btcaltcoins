@@ -61,34 +61,20 @@ def home_page(request):
 
     # Build the latest row (first excludes first/pinned)
     exclude_ids = [a.id for a in (first_article, pinned_article) if a]
-
     other_articles = (
         Article.objects.filter(published=True, is_featured=True)
         .exclude(id__in=exclude_ids)
         .select_related("author")
         .prefetch_related("categories")
-        .only("id","slug","title","cover_image","publish_at","author__id","author__name")
+        .only("id", "slug", "title", "cover_image", "publish_at", "author__id", "author__name")
         .order_by("-publish_at")
     )
 
-    latest_news = (
-        [pinned_article] + list(other_articles[:3]) if pinned_article else list(other_articles[:4])
-    )
+    latest_news = [pinned_article] + list(other_articles[:3]) if pinned_article else list(other_articles[:4])
 
-    # Main feed excludes everything already shown
-    shown_ids = {a.id for a in ([first_article] + latest_news) if a}
-    news_articles = (
-        Article.objects.filter(published=True)
-        .exclude(id__in=shown_ids)
-        .select_related("author")
-        .prefetch_related("categories")
-        .only("id","slug","title","cover_image","publish_at","author__id","author__name")
-        .order_by("-publish_at")
-    )
-    paginator = Paginator(news_articles, 4)
-    page_obj = paginator.get_page(request.GET.get("page", 1))
+    # --- Compute the other homepage sections FIRST (so we can exclude them) ---
 
-    # Press releases (prefer slug if you have it)
+    # Press releases
     press_releases = (
         Article.objects.filter(published=True, categories__slug__iexact="press-release")
         .select_related("author")
@@ -97,7 +83,7 @@ def home_page(request):
         .distinct()[:5]
     )
 
-    # Web3 or Altcoins (either; de-dupe)
+    # Web3 or Altcoins
     altcoins_web3 = (
         Article.objects.filter(published=True, categories__slug__in=["altcoins", "web3"])
         .select_related("author")
@@ -106,14 +92,38 @@ def home_page(request):
         .distinct()[:6]
     )
 
-    # Finance or Business (either; de-dupe)
+    # Finance or Business
     finance_or_business = (
         Article.objects.filter(published=True, categories__slug__in=["finance", "business"])
         .select_related("author")
         .prefetch_related("categories")
         .order_by("-publish_at")
-        .distinct()[:7]
+        .distinct()[:5]
     )
+
+    # --- Main feed excludes EVERYTHING already shown above ---
+    shown_ids = set()
+    if first_article:
+        shown_ids.add(first_article.id)
+    if pinned_article:
+        shown_ids.add(pinned_article.id)
+    shown_ids |= {a.id for a in latest_news if a}
+
+    shown_ids |= set(press_releases.values_list("id", flat=True))
+    shown_ids |= set(altcoins_web3.values_list("id", flat=True))
+    shown_ids |= set(finance_or_business.values_list("id", flat=True))
+
+    more_to_read = (
+        Article.objects.filter(published=True)
+        .exclude(id__in=shown_ids)
+        .select_related("author")
+        .prefetch_related("categories")
+        .only("id", "slug", "title", "cover_image", "publish_at", "author__id", "author__name")
+        .order_by("-publish_at")
+    )
+
+    paginator = Paginator(more_to_read, 4)
+    page_obj = paginator.get_page(request.GET.get("page", 1))
 
     context = {
         "first_article": first_article,
@@ -121,7 +131,6 @@ def home_page(request):
         "press_releases": press_releases,
         "altcoins_web3": altcoins_web3,
         "finance_articles": finance_or_business,
-        "news_articles": news_articles,
         "page_obj": page_obj,
         "email_subscribe_form": email_subscribe_form,
     }
@@ -131,12 +140,14 @@ def home_page(request):
 
 
 
+
 # ───────────────────────────────────────────────────────────────────────
 # Article page (atomic visit counter + query optimizations)
 # ───────────────────────────────────────────────────────────────────────
 SESSION_SEEN_KEY = "seen_articles"  # session key for de-duping visits
+
 def article_page(request, slug):
-    # Pull the main article with relateds needed by the template
+    # Main article
     article = (
         Article.objects
         .select_related("author")
@@ -150,30 +161,12 @@ def article_page(request, slug):
         if article.pk not in seen:
             with transaction.atomic():
                 Article.objects.filter(pk=article.pk).update(visit_count=F("visit_count") + 1)
-            # Track in session (no refresh needed unless you show the count immediately)
             seen.add(article.pk)
             request.session[SESSION_SEEN_KEY] = list(seen)
 
-    # Web3 or Altcoins (either; de-dupe), exclude current article
-    altcoins_web3 = (
-        Article.objects.filter(
-            published=True,
-            categories__slug__in=["altcoins", "web3"],
-        )
-        .exclude(pk=article.pk)
-        .select_related("author")
-        .prefetch_related("categories")
-        .only(  # trim columns for the cards
-            "id", "slug", "title", "cover_image", "publish_at",
-            "author__id", "author__name",
-        )
-        .order_by("-publish_at")
-        .distinct()[:4]
-    )
-
-    # Latest news for sidebar, exclude current article
+    # Sidebar: Featured articles only (exclude current)
     latest_news = list(
-        Article.objects.filter(published=True)
+        Article.objects.filter(published=True, is_featured=True)
         .exclude(pk=article.pk)
         .select_related("author")
         .prefetch_related("categories")
@@ -184,32 +177,62 @@ def article_page(request, slug):
         .order_by("-publish_at")[:3]
     )
 
+    # Secondary list: ALL non-featured articles (exclude current)
+    more_to_read = (
+        Article.objects.filter(published=True, is_featured=False)
+        .exclude(pk=article.pk)
+        .select_related("author")
+        .prefetch_related("categories")
+        .only(
+            "id", "slug", "title", "cover_image", "publish_at",
+            "author__id", "author__name",
+        )
+        .order_by("-publish_at")
+        .distinct()[:4]
+    )
+
     context = {
         "article": article,
-        "latest_news": latest_news,
-        "altcoins_web3": altcoins_web3,
+        "latest_news": latest_news,   # featured only
+        "more_to_read": more_to_read,
         "email_subscribe_form": email_subscribe_form,
     }
     return render(request, "pages/article-page.html", context)
 
 
 # ───────────────────────────────────────────────────────────────────────
-# Preview (staff-only; prevents draft leakage)
+# Preview 
 # ───────────────────────────────────────────────────────────────────────
-@staff_member_required(login_url="login")
 def preview_article(request, slug):
     article = get_object_or_404(Article, slug=slug)
     if article.published:
         return redirect("articles:article_page", slug=slug)
 
-    latest_news = Article.objects.filter(published=True).order_by("-publish_at")[:3]
+    # Featured articles only
+    latest_news = (
+        Article.objects.filter(published=True, is_featured=True)
+        .select_related("author")
+        .prefetch_related("categories")
+        .order_by("-publish_at")[:3]
+    )
+
+    # All other published, non-featured articles
+    more_to_read = (
+        Article.objects.filter(published=True, is_featured=False)
+        .select_related("author")
+        .prefetch_related("categories")
+        .order_by("-publish_at")[:4]
+    )
+
     context = {
         "preview": True,
         "article": article,
         "latest_news": latest_news,
+        "more_to_read": more_to_read,
         "email_subscribe_form": email_subscribe_form,
     }
     return render(request, "pages/article-page.html", context)
+
 
 
 # ───────────────────────────────────────────────────────────────────────
@@ -276,7 +299,7 @@ def view_categories(request):
     categories = (
         Category.objects
         .prefetch_related(
-            "article_set"  # Prefetch all articles related to each category
+            "article_set" 
         )
         .order_by("name")
     )
@@ -310,54 +333,46 @@ def static_page(request, template_name):
 # ───────────────────────────────────────────────────────────────────────
 from email_marketing.forms import SimpleEmailForm
 def subscribe_to_newsletter(request):
-    altcoins = (
-        Article.objects.filter(published=True, categories__slug__iexact="altcoins")
+    articles = (
+        Article.objects.filter(published=True)
         .select_related("author")
         .prefetch_related("categories")
-        .order_by("-publish_at")[:4]
+        .order_by("-publish_at")[:4] 
     )
 
     context = {
-        "email_subscribe_form": SimpleEmailForm(),  # ← from email_marketing
-        "altcoins": altcoins,
+        "email_subscribe_form": SimpleEmailForm(),
+        "articles": articles,
     }
     return render(request, "pages/newsletter.html", context)
-# ───────────────────────────────────────────────────────────────────────
-# Email subscribe (escape errors to avoid XSS)
-# ───────────────────────────────────────────────────────────────────────
-# def subscribe_email(request):
-#     if request.method != "POST":
-#         return HttpResponseNotAllowed(["POST"])
-#     if request.method == "POST":
-#         form = SimpleEmailForm(request.POST)
-#         if form.is_valid():
-#             form.save()
-#             return HttpResponse(
-#                 '''
-#                 <div id="form-messages" style="color:orange;">Thanks for becoming a member😘</div>
-#                 <script>document.querySelector('.email_subscriber_form_container').remove();</script>
-#                 '''
-#             )
-#         else:
-#             error_messages = "".join(
-#                 f'<div class="text-warning">{escape(error)}</div>'
-#                 for field in form.errors
-#                 for error in form.errors[field]
-#             )
-#             return HttpResponse(f'<div id="form-messages">{error_messages}</div>')
-    
+
 
 # ───────────────────────────────────────────────────────────────────────
 # Search (trimmed query + pagination; HTMX partial supported)
 # ───────────────────────────────────────────────────────────────────────
 def search_articles(request):
+    now = timezone.now()
     query = (request.GET.get("query") or "").strip()[:100]
     page_number = request.GET.get("page", 1)
 
+    # Base: only public content
+    base_qs = (
+        Article.objects.filter(published=True, publish_at__lte=now)
+        .select_related("author")
+        .prefetch_related("categories")
+        .only("id", "slug", "title", "cover_image", "publish_at", "author__id", "author__name")
+        .order_by("-publish_at")
+    )
+
     if len(query) >= 2:
-        results = Article.objects.filter(title__icontains=query)
+        # Search in title (extend with more fields if you want)
+        results = base_qs.filter(
+            Q(title__icontains=query)
+            # | Q(subtitle__icontains=query)
+            # | Q(body__icontains=query)
+        ).distinct()
     else:
-        results = Article.objects.none()
+        results = base_qs.none()
 
     paginator = Paginator(results, 10)
     page_obj = paginator.get_page(page_number)
@@ -365,14 +380,14 @@ def search_articles(request):
     context = {
         "query": query,
         "page_obj": page_obj,
-        "total_results": results.count(),  # 👈 Add this line
+        # Avoids a second DB hit; uses paginator's cached count
+        "total_results": page_obj.paginator.count,
         "email_subscribe_form": email_subscribe_form,
     }
 
     if request.headers.get(HTMX_HEADER):
         return render(request, "cotton/article_list.html", context)
     return render(request, "pages/search-page.html", context)
-
 
 # ───────────────────────────────────────────────────────────────────────
 # Tag page

@@ -94,7 +94,7 @@
                 <span class="badge bg-primary">{{ user.get_full_name|default:user.username }}</span>
 
                 {% if user.is_superuser or user.is_staff %}
-                <a href="{% url 'staff_portal:dashboard' %}" class="text-white text-decoration-none">Staff</a>
+                <a href="{% url 'staff_portal:dashboard' %}" class="text-white text-decoration-none">Dashboard</a>
                 {% if user.author_profile %}
                 <a href="{% url 'author:dashboard' %}" class="text-white text-decoration-none">Author</a>
                 {% endif %}

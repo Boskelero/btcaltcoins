@@ -1,37 +1,19 @@
+{# components/sections/more-news.html #}
 <div class="container my-5">
 
-    <div class="row align-items-center">
-        <!-- Green Block and Title -->
-        <div class="col-auto d-flex align-items-center">
-           
-            <h3 style="
-                font-weight: bold;
-                margin: 0;
-                font-size: 1.2rem;">More news
-            </h3>
-        </div>
-
-        <!-- Horizontal Line (Flexible to Fill Space) -->
-        <div class="col mt-1">
-            <hr style="
-                border-top: 1px solid #555; /* Line color */
-                margin: 0; /* Removes extra space */">
-        </div>
-
-        <!-- "View All" Link on the Right -->
-        <div class="col-auto">
-
-            <a href="/category/news/" 
-                style="text-decoration: none;
-                font-weight: bold;
-                font-size: 1rem;
-                margin:0;">
-                View All
-            </a>
-        </div>
+  <div class="row align-items-center">
+    <div class="col-auto d-flex align-items-center">
+      <h3 style="font-weight:bold;margin:0;font-size:1.2rem;">More news</h3>
     </div>
-    <!-- Main Right is Content List, Left sidebar hold Token price -->
-    {% include 'components/right-content-container.html' with right_container=news_articles %}
 
+    <div class="col mt-1">
+      <hr style="border-top:1px solid #555;margin:0;">
+    </div>
+
+    <div class="col-auto">
+      <a href="/category/news/" style="text-decoration:none;font-weight:bold;font-size:1rem;margin:0;">View All</a>
+    </div>
+  </div>
+
+  {% include 'components/right-content-container.html' with right_container=news_articles %}
 </div>
-

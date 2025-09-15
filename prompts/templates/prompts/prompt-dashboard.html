@@ -8,15 +8,10 @@
 
 <section class="container rounded-2 p-3 my-3 home-made-shadow" style="max-width:1150px;">
 
-
   <!-- ═══════════ Prompt feature panel ═══════════ -->
-  <!-- Feature panel: listen for the correct event name -->
   <div id="prompt-feature-panel" hx-get="{% url 'prompts:prompt_feature_panel' %}"
     hx-trigger="load, promptsChanged from:body" hx-swap="innerHTML">
   </div>
-
-
-
 
   <!-- ═══════════ Create prompt (collapsible) ═══════════ -->
   <div class="container my-2">
@@ -96,6 +91,12 @@
           hx-swap="innerHTML"
           hx-include="#prompt-search-form">
       </div>
+  </div>
+
+  <div class="container d-flex justify-content-end my-4 p-2 small">
+    <a href="{% url 'staff_portal:dashboard' %}" class="text-muted small text-decoration-none">
+      Back to staff portal
+    </a>
   </div>
 
 </section>

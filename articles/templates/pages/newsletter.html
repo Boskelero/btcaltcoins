@@ -33,27 +33,16 @@
 
 {% block content_wrapper %}
 
-<section class="container my-1 my-md-5">
-  <div class="row g-4 justify-content-center align-items-start">
-
-    <!-- Main content -->
-    <div class="col-12 col-lg-8 d-flex justify-content-center">
+<section class="container my-5">
+  <div class="d-flex justify-content-center align-items-start">
       {% include "email_marketing/public/email-subscribers.html" %}
-    </div>
-
-    <!-- Sidebar banner -->
-    <div class="col-12 col-lg-4">
-      <aside class="banner-sidebar" aria-label="Sponsored">
-        {% render_banner "sidebar" %}
-      </aside>
-    </div>
   </div>
 </section>
 <br>
 {# ── “More to read” section ───────────────────────────── #}
 <section class="container my-5">
   <div class="row g-4">
-    {% for a in altcoins %}
+    {% for a in articles %}
       {% include "components/cards/simple-article-card-square.html" with article=a col_class="col-6 col-lg-3" %}
     {% empty %}
       <div class="col-12 text-center text-muted">More stories coming soon.</div>
