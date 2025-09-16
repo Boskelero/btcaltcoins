@@ -14,9 +14,9 @@ def telegrambot(article_slug, article_title, article_preview_35, article_cover_i
     print('token: \n', token)
 
 
-    chat_id = "@CryptonicNewsChannel"
+    chat_id = "@xx"
 
-    article_url = f"https://www.cryptonic.co/article/{article_slug}/?utm_source=telegram&utm_medium=social&utm_campaign=telegram_post"
+    article_url = f"https://www.xx.co/article/{article_slug}/?utm_source=telegram&utm_medium=social&utm_campaign=telegram_post"
     tags_str = " ".join(f"#{tag.replace(' ', '')}" for tag in article_tags)
 
     caption = (
@@ -28,7 +28,7 @@ def telegrambot(article_slug, article_title, article_preview_35, article_cover_i
         tags_str = " ".join(f"#{tag.replace(' ', '')}" for tag in article_tags)
         caption += f"{tags_str}"
 
-    img_uri = article_cover_image or "https://storage.googleapis.com/cryptonic-static-dev/images/logo/if-no-image-this-is-base.png"
+    img_uri = article_cover_image or "https://storage.googleapis.com/xxx-static-dev/images/logo/if-no-image-this-is-base.png"
 
     try:
         res = requests.get(img_uri)
@@ -73,7 +73,7 @@ def tweet_post(article_slug, article_title, article_preview_35, article_cover_im
 
     try:
         # Use default image if none provided
-        img_uri = article_cover_image or "https://storage.googleapis.com/cryptonic-static-dev/images/logo/if-no-image-this-is-base.png"
+        img_uri = article_cover_image or "https://storage.googleapis.com/xxx-static-dev/images/logo/if-no-image-this-is-base.png"
 
         # Download and resize image
         response = requests.get(img_uri)
@@ -113,7 +113,7 @@ def tweet_post(article_slug, article_title, article_preview_35, article_cover_im
             f"{article_title}\n\n"
             f"{short_preview}\n\n"
             f"{tags_str}\n\n"
-            f"https://www.cryptonic.co/article/{article_slug}/?utm_source=twitter&utm_medium=social&utm_campaign=twitter_post"
+            f"https://www.xxx.co/article/{article_slug}/?utm_source=twitter&utm_medium=social&utm_campaign=twitter_post"
         )
 
         client.create_tweet(text=tweet_text)  # No media_ids — just text and link

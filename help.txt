@@ -1,86 +1,197 @@
-Create env to the folder:
-python -m venv env
+===============================================================================
+Django Publication Template
+===============================================================================
 
-Activate env enviroment on cmd:
-env\Scripts\activate.bat
+Overview
+--------
+Django-based publication template for news/editorials with:
+- Clean separation of public pages (brandable) and a staff dashboard
+- CKEditor 5 rich text editor with local media uploads in development
+- Authors, tags, featured/pinned articles, SEO meta fields
+- Optional AI helpers (article generation prompts)
+- Optional social integrations (Twitter bot, Telegram bot)
 
-
-Only visible on large screens
-d-none d-lg-block
-
-Only visible on small and medium screens
-d-block d-lg-none
-
-
-docker build -t cryptonic .
-docker tag cryptonic europe-west1-docker.pkg.dev/cryptonic-468016/cryptonic-docker/cryptonic:latest
-docker push europe-west1-docker.pkg.dev/cryptonic-468016/cryptonic-docker/cryptonic:latest
+This template is designed so you can clone it, update only the public-facing
+design, and be running in minutes.
 
 
-Please content with the following structure:
+Quick Start (Windows CMD / PowerShell and macOS/Linux)
+------------------------------------------------------
+1) Clone and enter the folder
+   git clone <your-repo-url> my-publication
+   cd my-publication
 
-"Slug: (a URL-friendly version of the title)\n"
-"Meta title: (a brief and compelling title)\n"
-"Meta description: (a summary of 150 characters max)\n"
-"Tags: Give 4 suitable tags for the article, each tag as a single word\n"
-"Title: (an engaging and accurate title)\n"
-"Content: (around 600 words, formatted in HTML with <h3>, <p>, <a> etc.
+2) Create a virtual environment
+   # Windows / macOS / Linux
+   python -m venv env
+
+3) Activate the virtual environment
+   - Windows (CMD):         env\Scripts\activate.bat
+   - Windows (PowerShell):  env\Scripts\Activate.ps1
+   - macOS/Linux (bash/zsh): source env/bin/activate
+
+4) Upgrade pip and install dependencies
+   pip install --upgrade pip
+   pip install -r requirements.txt
+
+5) Create a .env file (minimum)
+   Create a file named ".env" in the project root with at least:
+     SECRET_KEY=replace_with_a_new_key
+     DEBUG=True
+     ALLOWED_HOSTS=127.0.0.1,localhost
+   Tip: Generate a new key:
+     python -c "from django.core.management.utils import get_random_secret_key as g; print(g())"
+
+6) Use development settings
+   - Windows (CMD):        set DJANGO_SETTINGS_MODULE=website.settings.dev
+   - Windows (PowerShell): $env:DJANGO_SETTINGS_MODULE="website.settings.dev"
+   - macOS/Linux:          export DJANGO_SETTINGS_MODULE=website.settings.dev
+
+7) Initialize the database and admin user
+   python manage.py migrate
+   python manage.py createsuperuser
+
+8) Run the server
+   python manage.py runserver
+   Visit http://127.0.0.1:8000/ and /admin/
 
 
-How to push to Github,
-Always do your coding on the dev branch.
----- ---- ---- ---- ---- ---- ---- ---- 
+What This Site Does (main features)
+-----------------------------------
+- Articles app:
+  - Create news, editorials, press releases with title, content, meta title/description
+  - CKEditor 5 editor: headings, links, images, embeds
+  - Tagging via django-taggit (case-insensitive slugs)
+  - Featured and pinned article logic available
+- Authors app:
+  - Author profiles with image, bio, links, rank (freelancer/contributor/staff/editor)
+  - Auto-generated unique slugs from author names
+- Staff portal:
+  - Internal views for content operations and utilities
+- Prompts + ChatGPT helper (optional):
+  - You can store base prompts that guide AI-generated article drafts
+- Optional social integrations:
+  - Twitter bot and Telegram bot hooks if tokens are provided
 
-1. Work Locally on dev
+
+Local Development Defaults
+--------------------------
+- Database: SQLite file at ./db.sqlite3
+- Static files: /static/
+- Media uploads: /media/ (served locally in development)
+- No cloud storage required in development
+- CKEditor 5 stores uploads in the local media folder
+
+
+Production (summary for later)
+------------------------------
+- Use website/settings/prod.py
+- Set DEBUG=False
+- Use PostgreSQL (DATABASE_URL or DB_* envs)
+- Optional: enable Google Cloud Storage (or S3) via USE_GCS=true and buckets
+- Serve static files via CDN or WhiteNoise (non-GCS path)
+- Enforce HTTPS and security headers
+
+
+Environment Variables (common)
+------------------------------
+Required (development):
+  SECRET_KEY=...                         # unique per deployment
+  DEBUG=True
+  ALLOWED_HOSTS=127.0.0.1,localhost
+
+Optional (AI and social):
+  OPENAI_KEY=...                         # for AI helpers
+  TELEGRAM_BOT_TOKEN=...
+  TWITTER_API_KEY=...
+  TWITTER_API_KEY_SECRET=...
+  TWITTER_ACCESS_TOKEN=...
+  TWITTER_ACCESS_TOKEN_SECRET=...
+  TWITTER_BEARER_TOKEN=...
+  CRYPTORANK_API_TOKEN=...               # optional
+
+Optional (production database):
+  DATABASE_URL=postgres://user:pass@host:5432/dbname
+  # or
+  DB_NAME=...
+  DB_USER=...
+  DB_PASSWORD=...
+  DB_HOST=...
+  DB_PORT=5432
+
+Optional (production storage toggle):
+  USE_GCS=true
+  GS_STATIC_BUCKET_NAME=...
+  GS_MEDIA_BUCKET_NAME=...
+  # Optionally GOOGLE_APPLICATION_CREDENTIALS=/path/to/key.json
+
+
+How To Create the “Base Prompt” for AI Parsing
+----------------------------------------------
+In the admin (Prompts section), create a base prompt that instructs AI
+to output the article in this exact structure (keep line breaks):
+
+Slug: (a URL-friendly version of the title)
+Meta title: (a brief and compelling title)
+Meta description: (a summary of 150 characters max)
+Tags: Give 4 suitable tags for the article, each tag as a single word
+Title: (an engaging and accurate title)
+Content: (around 600 words, formatted in HTML with <h3>, <p>, <a> etc.)
+
+This makes AI output easy to parse into your Article model fields.
+
+
+Basic Project Commands
+----------------------
+- Make migrations after model changes:
+  python manage.py makemigrations
+  python manage.py migrate
+
+- Create a new admin account:
+  python manage.py createsuperuser
+
+- Collect static files (mainly for production):
+  python manage.py collectstatic
+
+- Run the development server:
+  python manage.py runserver
+
+
+Branding and Design
+-------------------
+- Public-facing templates live under /templates and app templates
+- Static assets live under /static (CSS, JS, images)
+- You can change only public templates and CSS to reskin the site
+  without touching back-end logic
+
+
+Troubleshooting
+---------------
+- "Module articles.storage..." or GCS errors in dev:
+  Ensure DJANGO_SETTINGS_MODULE=website.settings.dev and your base/dev settings
+  do not reference cloud storage classes. Remove any CKEditor custom storage envs.
+
+- 500 errors on startup:
+  Check that .env exists and SECRET_KEY is set. Confirm DJANGO_SETTINGS_MODULE.
+
+- Admin media not loading:
+  In development, ensure DEBUG=True and that /media/ is served by urls.py:
+    from django.conf import settings
+    from django.conf.urls.static import static
+    if settings.DEBUG:
+        urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+
+
+Git Flow (suggested)
+--------------------
+# Save work on dev
 git switch dev
 git add .
-git commit -m "Describe your changes"
+git commit -m "Your message"
 git push origin dev
 
----- ---- ---- ---- ---- ---- ---- ---- 
-
-2. Prepare for Deployment Do this in Dev branch 
-Fetch Latest Info (Any Branch)
+# Merge to main
 git fetch origin
-
----- ---- ---- ---- ---- ---- ---- ---- 
-
-3. Update main with dev
-Switch to the main branch and merge:
 git switch main
 git merge dev
 git push origin main
-
----- ---- ---- ---- ---- ---- ---- ---- 
-
-4. (Optional) Keep dev Updated
-After deploying, update dev to match main:
-git switch dev
-git merge main
-git push origin dev
-
----- ---- ---- ---- ---- ---- ---- ---- 
-One-liner: save changes on dev → push dev → merge into main → push main
-git switch dev && git add . && git commit -m "msg" && git push origin dev && git fetch origin && git switch main && git merge dev && git push origin main
-
-
-
----- ---- ---- PYTHONANYWHERE ---- ---- ---- ---- ---- 
-# activate venv
-workon cryptonic-venv
-
-# go to your project
-cd ~/cryptonic
-
-# update code & deps
-git pull
-pip install -r requirements.txt
-
-# migrate DB (you’re using pa.py)
-python manage.py migrate --settings=website.settings.pa
-
-# collect static
-python manage.py collectstatic --noinput --settings=website.settings.pa
-
-# To Run commands
-python manage.py run_workers --settings=website.settings.pa

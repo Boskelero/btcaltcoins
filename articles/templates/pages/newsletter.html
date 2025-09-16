@@ -7,28 +7,28 @@
 #}
 
 {% block generic_html_tags %}
-  <title>{{ page_title|default:"Cryptonic" }}</title>
-  <meta name="description" content="{{ meta_description|default:"Latest crypto news and analysis from Cryptonic." }}">
+  <title>{{ page_title|default:"xxxxxxx" }}</title>
+  <meta name="description" content="{{ meta_description|default:"Latest crypto news and analysis from xxxxxxx." }}">
 
-  <link rel="canonical" href="{{ canonical_url|default:'https://www.cryptonic.co/article/' }}">
+  <link rel="canonical" href="{{ canonical_url|default:'https://www.xxxxxxx.co/article/' }}">
 
   <!-- Open Graph -->
   <meta property="og:type" content="website">
-  <meta property="og:title" content="{{ page_title|default:'Cryptonic' }}">
-  <meta property="og:description" content="{{ meta_description|default:'Latest crypto news and analysis from Cryptonic.' }}">
-  <meta property="og:url" content="{{ canonical_url|default:'https://www.cryptonic.co/article/' }}">
-  <meta property="og:image" content="{{ og_image_url|default:'https://www.cryptonic.co/static/images/social/cryptonic-default-1200x630.png' }}">
-  <meta property="og:image:alt" content="{{ page_title|default:'Cryptonic' }}">
-  <meta property="og:site_name" content="Cryptonic">
+  <meta property="og:title" content="{{ page_title|default:'xxxxxxx' }}">
+  <meta property="og:description" content="{{ meta_description|default:'Latest xxxxxxx.' }}">
+  <meta property="og:url" content="{{ canonical_url|default:'https://www.xxxxxxx.co/article/' }}">
+  <meta property="og:image" content="{{ og_image_url|default:'https://www.xxxxxxx.co/static/images/social/xxxxxxx-default-1200x630.png' }}">
+  <meta property="og:image:alt" content="{{ page_title|default:'xxxxxxx' }}">
+  <meta property="og:site_name" content="xxxxxxx">
 
   <!-- Twitter -->
   <meta name="twitter:card" content="summary_large_image">
-  {# Use a real handle like @cryptonicco (no dots) #}
-  <meta name="twitter:site" content="{{ twitter_site|default:'@cryptonicco' }}">
-  <meta name="twitter:creator" content="{{ twitter_creator|default:'@cryptonicco' }}">
-  <meta name="twitter:title" content="{{ page_title|default:'Cryptonic' }}">
-  <meta name="twitter:description" content="{{ meta_description|default:'Latest crypto news and analysis from Cryptonic.' }}">
-  <meta name="twitter:image" content="{{ og_image_url|default:'https://www.cryptonic.co/static/images/social/cryptonic-default-1200x630.png' }}">
+  {# Use a real handle like @xxxxxxxco (no dots) #}
+  <meta name="twitter:site" content="{{ twitter_site|default:'@xxxxxxxco' }}">
+  <meta name="twitter:creator" content="{{ twitter_creator|default:'@xxxxxxxco' }}">
+  <meta name="twitter:title" content="{{ page_title|default:'xxxxxxx' }}">
+  <meta name="twitter:description" content="{{ meta_description|default:'Latest  xxxxxxx.' }}">
+  <meta name="twitter:image" content="{{ og_image_url|default:'https://www.xxxxxxx.co/static/images/social/xxxxxxx-default-1200x630.png' }}">
 {% endblock %}
 
 {% block content_wrapper %}

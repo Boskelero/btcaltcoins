@@ -18,7 +18,7 @@ class Command(BaseCommand):
 
     def handle(self, *args, **kwargs):
 
-        # Bot Cryptonic_minion
+        # Bot xxx
         string_session = env("TELEGRAM_STRING_SESSION")
         api_id = env.int("TELEGRAM_API_ID")
         api_hash = env("TELEGRAM_API_HASH")
@@ -42,7 +42,7 @@ class Command(BaseCommand):
 
         async def main():
             await client.start()
-            print("✅ Bot is now listening - Cryptonic_minion")
+            print("✅ Bot is now listening - xxx")
 
 
             @client.on(events.NewMessage(chats=group_id))
@@ -62,7 +62,7 @@ class Command(BaseCommand):
                     scheduled_time = base_time + timezone.timedelta(hours=i)
                     try:
                         article = await process_google_doc(doc_url, scheduled_time)
-                        article_url = f"https://cryptonic.news/article/{article.slug}"
+                        article_url = f"https://xxx/article/{article.slug}"
                         response_lines.append(
                             f"⏱️:{scheduled_time.strftime('%H:%M')}\n{article.title}\n{article_url}"
                         )

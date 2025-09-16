@@ -28,12 +28,12 @@ for _name in ("DEFAULT_FILE_STORAGE", "STATICFILES_STORAGE"):
         pass
 
 # ── Media: Google Cloud Storage ───────────────────────────────────
-# Put your service-account JSON at: /home/<user>/cryptonic/credentials/gcp-key.json
+# Put your service-account JSON at: /home/<user>/xxxx/credentials/gcp-key.json
 GS_CREDENTIALS = service_account.Credentials.from_service_account_file(
     BASE_DIR / "credentials" / "gcp-key.json"
 )
 
-GS_MEDIA_BUCKET_NAME = os.environ.get("GS_MEDIA_BUCKET_NAME", "cryptonic-media-dev")
+GS_MEDIA_BUCKET_NAME = os.environ.get("GS_MEDIA_BUCKET_NAME", "xxxx-media-dev")
 
 # Use GCS for default storage (media) and filesystem for staticfiles
 STORAGES = {

@@ -103,7 +103,7 @@ class Command(BaseCommand):
                 try:
                     article = await process_google_doc(doc_url, scheduled_time)
                     if article:
-                        url = f"https://cryptonic.news/article/{article.slug}"
+                        url = f"https://xxxx/article/{article.slug}"
                         lines.append(
                             f"⏱️ {scheduled_time.strftime('%H:%M')}\n{article.title}\n{url}"
                         )

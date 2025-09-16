@@ -35,13 +35,13 @@ def _trigger(resp, event_name="messagesChanged"):
     return resp
 
 
-CRYPTO_MOD_USERNAME = "cryptonic-dev"
+CRYPTO_MOD_USERNAME = "website-dev"
 
 def _quick_channel_for(user) -> str | None:
-    """Quick-pick default channel for the Cryptonic moderator."""
+    """Quick-pick default channel for the xxx moderator."""
     if not user or not user.is_authenticated:
         return None
-    return "@CryptonicNewsChannel" if (user.get_username() or "").strip().lower() == CRYPTO_MOD_USERNAME else None
+    return "@xxxx" if (user.get_username() or "").strip().lower() == CRYPTO_MOD_USERNAME else None
 
 
 # ─────────────────────── Dashboard (list bots) ───────────────────────
@@ -217,7 +217,7 @@ def publish_message_view(request, bot_id: int):
     text    = (request.POST.get("text") or "").strip()
     image   = request.FILES.get("image")  # optional
 
-    # Quick-pick fallback for the cryptonic moderator
+    # Quick-pick fallback for the  moderator
     if not chat_id:
         fallback = _quick_channel_for(request.user)
         if fallback:

@@ -1,29 +1,28 @@
 {% extends 'base.html' %}
 {% load static %}
 {% block generic_html_tags %}
-<title> {{category.name}} & Insights | Cryptonic.co </title>
+<title> {{category.name}} & Insights | xxxx </title>
 <meta name="description"
-    content="Get the most recent insights and news on {{category.name}} from Cryptonic.co | Keep up with the latest developments and trends in this category.">
-<link rel="canonical" href="https://www.Cryptonic.co/categories/{{category.slug}}" />
+    content="">
+<link rel="canonical" href="/categories/{{category.slug}}" />
 
-<!-- Cryptonic SEO | OG Tags -->
+<!-- SEO | OG Tags -->
 <meta property="og:title" content="{{category.meta_title}}" />
 <meta property="og:description" content="{{category.meta_description}}" />
-<meta property="og:url" content="https://www.Cryptonic.co/categories/{{category.slug}}" />
+<meta property="og:url" content="/categories/{{category.slug}}" />
 {% if article.cover_image %}
 <meta property="og:image" itemprop="image" content="{{article.cover_image.url}}">
 {% endif %}
-<!-- End of Cryptonic SEO | OG Tags -->
+<!-- End of SEO | OG Tags -->
 
-<!-- Cryptonic SEO | Twitter plugins -->
+<!-- SEO | Twitter plugins -->
 <meta name="twitter:card" content="twitter:card">
-<!-- <meta name="twitter:card" content="summary_large_image" /> -->
-<meta name="twitter:site" content="@Cryptonic.co" />
+<meta name="twitter:site" content="@xxxx.xx" />
 <meta name="twitter:title" content="{{category.meta_title}}">
 <meta name="twitter:description" content="{{category.meta_description}}">
-<meta name="twitter:image" content="{% static 'images/logo/Cryptonic-logo-300x40.svg' %}">
-<meta name="twitter:creator" content="@Cryptonic">
-<!-- End of Cryptonic SEO | Twitter plugins -->
+<meta name="twitter:image" content="{% static 'images/logo/xxxx-logo-300x40.svg' %}">
+<meta name="twitter:creator" content="@xxxx">
+<!-- End of SEO | Twitter plugins -->
 
 {% endblock %}
 

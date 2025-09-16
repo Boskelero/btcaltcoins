@@ -16,17 +16,17 @@ from articles.models import (
     Article, Author, Category, ArticleCategory, Disclaimer
 )
 
-API_SECRET_KEY = os.getenv("API_SECRET_KEY_SUPERBRAIN")
+API_SECRET_KEY = ""
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Category routing → default author & disclaimer labels
 # ─────────────────────────────────────────────────────────────────────────────
 CATEGORY_ROUTING = {
     "news":       {"author": "Alexander",  "disclaimer": "Organic"},
-    "editorial":  {"author": "Cryptonic",  "disclaimer": "Sponsored"},
-    "press release": {"author": "Cryptonic", "disclaimer": "Press release"},
-    "altcoins":   {"author": "Cryptonic",  "disclaimer": "Sponsored"},
-    "finance":    {"author": "Cryptonic",  "disclaimer": "Sponsored"},
+    "editorial":  {"author": "xxx",  "disclaimer": "Sponsored"},
+    "press release": {"author": "xxx", "disclaimer": "Press release"},
+    "altcoins":   {"author": "xxx",  "disclaimer": "Sponsored"},
+    "finance":    {"author": "xx",  "disclaimer": "Sponsored"},
 }
 
 # Default disclaimer texts when we must create a missing Disclaimer row.
@@ -40,7 +40,7 @@ DEFAULT_DISCLAIMER_DESCRIPTIONS = {
         "purposes only. It does not constitute investment, legal, or tax advice."
     ),
     "press release": (
-        "This is a press release distributed for informational purposes. Cryptonic does "
+        "This is a press release distributed for informational purposes. xxx does "
         "not endorse or independently verify the claims herein."
     ),
 }
@@ -60,9 +60,9 @@ def _get_or_create_disclaimer(label: str | None) -> Disclaimer:
 def _get_or_create_author(name: str | None) -> Author:
     """
     Case-insensitive get, create if missing with a minimal profile.
-    Fallback to 'Cryptonic' if the name is empty.
+    Fallback to 'xxx' if the name is empty.
     """
-    nm = (name or "").strip() or "Cryptonic"
+    nm = (name or "").strip() or "X"
     # If your Author model is linked to User, adapt this accordingly.
     obj = Author.objects.filter(name__iexact=nm).first()
     if obj:
@@ -113,7 +113,7 @@ def receive_article(request):
 
         # Prefer explicit disclaimer from payload → then route → fallback
         disc_obj = _get_or_create_disclaimer(incoming_disc or route_disc or "Sponsored")
-        author_obj = _get_or_create_author(author_name or "Cryptonic")
+        author_obj = _get_or_create_author(author_name or "xx")
 
         # ── Cover image (optional) ──
         file_path = None
@@ -165,7 +165,7 @@ def receive_article(request):
 
         # ── Response ──
         # Use your public base URL; include preview token if you use gated previews
-        base = "https://www.cryptonic.co"
+        base = "https://www.xxx.co"
         url = f"{base}/article/{article.slug}/?token={article.preview_token}"
         return JsonResponse({"status": "success", "published_url": url}, status=201)
 

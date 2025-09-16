@@ -1,5 +1,5 @@
-# robots.txt for https://www.cryptonic.co
-Sitemap: https://www.cryptonic.co/sitemap.xml
+# robots.txt for https://www.xxx
+Sitemap: https://www.xxx.cxxx/sitemap.xml
 
 User-agent: *
 # Public content is allowed by default

@@ -1,60 +1,72 @@
+# website/settings/base.py
 import os
 from pathlib import Path
 import environ
 from django.contrib.messages import constants as messages
 
-# Load environment variables
-env = environ.Env(
-    DEBUG=(bool, False)
-)
-
-# Set base directory and load .env file once
+# ── Paths & env ─────────────────────────────────────────────────────────────
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
+
+env = environ.Env(DEBUG=(bool, False))
 environ.Env.read_env(BASE_DIR / ".env")
 
-OPENAI_API_KEY = os.getenv("OPENAI_KEY")
-
-LOGIN_URL = '/account/login/'
-LOGIN_REDIRECT_URL = '/authors/dashboard/'
-LOGOUT_REDIRECT_URL = '/'
-
-# SECURITY WARNING: keep the secret key used in production secret!
+# ── Core ───────────────────────────────────────────────────────────────────
 SECRET_KEY = env("SECRET_KEY")
-
-INSTALLED_APPS = [
-    'django.contrib.admin',
-    'django.contrib.auth',
-    'django.contrib.contenttypes',
-    'django.contrib.sessions',
-    'django.contrib.messages',
-    'django.contrib.staticfiles',
-    'django.contrib.sites',
-    'django.contrib.sitemaps',
-    'django_extensions',
-    'articles',
-    'authors',
-    'banners',
-    'chatgpt',
-    'email_marketing',
-    'help_desk',
-    'image_generator',
-    'prompts',
-    'staff_portal',
-    'tokenomics',
-    'telegram_bot',
-    'twitter_bot',
-    'ckeditor_uploader',
-    'django_ckeditor_5',
-    'django_select2',
-    'taggit',
-    'storages',
-    'django_cotton',
-    'rest_framework',
-    'widget_tweaks',
-]
+DEBUG = env("DEBUG", default=False)
+ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=["127.0.0.1", "localhost"])
 
 SITE_ID = 1
+TIME_ZONE = "Asia/Jerusalem"
+USE_TZ = True
+USE_I18N = True
+LANGUAGE_CODE = "en-us"
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
+LOGIN_URL = "/account/login/"
+LOGIN_REDIRECT_URL = "/authors/dashboard/"
+LOGOUT_REDIRECT_URL = "/"
+
+# ── Installed apps ─────────────────────────────────────────────────────────
+INSTALLED_APPS = [
+    "django.contrib.admin",
+    "django.contrib.auth",
+    "django.contrib.contenttypes",
+    "django.contrib.sessions",
+    "django.contrib.messages",
+    "django.contrib.staticfiles",
+    "django.contrib.sites",
+    "django.contrib.sitemaps",
+
+    "django_extensions",
+    "django_select2",
+    "taggit",
+    "rest_framework",
+    "widget_tweaks",
+
+    # Editors
+    "ckeditor_uploader",
+    "django_ckeditor_5",
+
+    # Your apps
+    "articles",
+    "authors",
+    "banners",
+    "chatgpt",
+    "email_marketing",
+    "help_desk",
+    "image_generator",
+    "prompts",
+    "staff_portal",
+    "tokenomics",
+    "telegram_bot",
+    "twitter_bot",
+
+    # Optional util (kept since you had it)
+    "django_cotton",
+    # Note: "storages" is NOT required for local; add it only in prod if you use GCS/S3
+]
+
+# ── Middleware ──────────────────────────────────────────────────────────────
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
@@ -63,12 +75,13 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+
     "banners.middleware.BotFlagMiddleware",
     "banners.middleware.RobotsHeaderMiddleware",
     "website.middleware.NoIndexForPrivatePathsMiddleware",
 ]
 
-ROOT_URLCONF = 'website.urls'
+ROOT_URLCONF = "website.urls"
 
 TEMPLATES = [
     {
@@ -87,87 +100,52 @@ TEMPLATES = [
     },
 ]
 
-WSGI_APPLICATION = 'website.wsgi.application'
+WSGI_APPLICATION = "website.wsgi.application"
 
-# Default DB (override in dev/prod)
-# DATABASES = {
-#     'default': {
-#         'ENGINE': 'django.db.backends.sqlite3',
-#         'NAME': BASE_DIR / 'db.sqlite3',
-#     }
-# }
-
+# ── Database (standard default; dev can override) ───────────────────────────
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.dummy',
-        'NAME': 'You must override DATABASES in dev.py or prod.py',
+    "default": {
+        "ENGINE": "django.db.backends.sqlite3",
+        "NAME": BASE_DIR / "db.sqlite3",
     }
 }
 
+# ── Static & Media (local defaults) ────────────────────────────────────────
+STATIC_URL = "/static/"
+MEDIA_URL = "/media/"
+# STATICFILES_DIRS can be added in dev if you keep a /static folder in repo
+MEDIA_ROOT = BASE_DIR / "media"
 
-AUTH_PASSWORD_VALIDATORS = [
-    {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
-    {'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator'},
-    {'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator'},
-    {'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator'},
-]
+# Do NOT force cloud storage here. Keep default local filesystem.
+# DEFAULT_FILE_STORAGE = "django.core.files.storage.FileSystemStorage"
 
-LANGUAGE_CODE = 'en-us'
-USE_I18N = True
-USE_L10N = True
-USE_TZ = True   
-TIME_ZONE = 'Asia/Jerusalem'
-
-
-DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
-
-STATIC_URL = '/static/'
-MEDIA_URL = '/media/'
-
-MESSAGE_TAGS = {
-    messages.DEBUG:   "secondary",
-    messages.INFO:    "info",
-    messages.SUCCESS: "success",
-    messages.WARNING: "warning",
-    messages.ERROR:   "danger",
-}
-
-DEFAULT_FILE_STORAGE = 'articles.storage.MediaStorage'
-STATICFILES_STORAGE = 'articles.storage.StaticStorage'
-CKEDITOR_5_FILE_STORAGE = 'articles.storage.CKEditorGCSStorage'
-GS_QUERYSTRING_AUTH = False
-
-# ✅ CKEditor config
+# ── CKEditor 5 (kept; uses default local storage) ──────────────────────────
+# If you previously used CKEDITOR_5_FILE_STORAGE = 'articles.storage.CKEditorGCSStorage'
+# remove/avoid it here so local dev uses FileSystemStorage by default.
+# CKEditor config (your original, unchanged):
 customColorPalette = [
-    {'color': 'hsl(4, 90%, 58%)', 'label': 'Red'},
-    {'color': 'hsl(340, 82%, 52%)', 'label': 'Pink'},
-    {'color': 'hsl(291, 64%, 42%)', 'label': 'Purple'},
-    {'color': 'hsl(262, 52%, 47%)', 'label': 'Deep Purple'},
-    {'color': 'hsl(231, 48%, 48%)', 'label': 'Indigo'},
-    {'color': 'hsl(207, 90%, 54%)', 'label': 'Blue'},
+    {"color": "hsl(4, 90%, 58%)", "label": "Red"},
+    {"color": "hsl(340, 82%, 52%)", "label": "Pink"},
+    {"color": "hsl(291, 64%, 42%)", "label": "Purple"},
+    {"color": "hsl(262, 52%, 47%)", "label": "Deep Purple"},
+    {"color": "hsl(231, 48%, 48%)", "label": "Indigo"},
+    {"color": "hsl(207, 90%, 54%)", "label": "Blue"},
 ]
-
 
 CKEDITOR_5_CONFIGS = {
     "extends": {
         "language": "en",
-
-        # Block toolbar
         "blockToolbar": [
             "paragraph", "heading1", "heading2", "heading3", "|",
             "bulletedList", "numberedList", "|",
             "blockQuote", "link", "htmlEmbed", "mediaEmbed"
         ],
-
-        # Main toolbar
         "toolbar": [
             "htmlEmbed", "heading", "|", "alignment", "outdent", "indent", "|",
             "bold", "italic", "highlight", "|", "sourceEditing", "insertImage", "|",
             "blockQuote", "link", "imageUpload", "|", "mediaEmbed", "removeFormat",
             "insertTable", "bulletedList", "numberedList"
         ],
-
-        # Image options
         "image": {
             "toolbar": [
                 "imageTextAlternative", "imageStyle:alignLeft",
@@ -175,8 +153,6 @@ CKEDITOR_5_CONFIGS = {
             ],
             "styles": ["alignLeft", "alignRight", "alignCenter"],
         },
-
-        # Media embed (fix YouTube preview)
         "mediaEmbed": {
             "previewsInData": True,
             "extraProviders": [
@@ -188,7 +164,6 @@ CKEDITOR_5_CONFIGS = {
                         r"^https?:\/\/(?:www\.)?youtube\.com\/embed\/([\w\-]{11}).*",
                         r"^https?:\/\/(?:www\.)?youtube\.com\/shorts\/([\w\-]{11}).*"
                     ],
-                    # CKEditor evals this arrow function to render the preview iframe
                     "html": (
                         "match => {"
                         "  const id = match[1];"
@@ -202,11 +177,8 @@ CKEDITOR_5_CONFIGS = {
                         "}"
                     )
                 }
-                # You can add more providers (e.g., Vimeo) here if you like.
             ]
         },
-
-        # Table options
         "table": {
             "contentToolbar": [
                 "tableColumn", "tableRow", "mergeTableCells",
@@ -221,8 +193,6 @@ CKEDITOR_5_CONFIGS = {
                 "backgroundColors": customColorPalette
             }
         },
-
-        # Headings
         "heading": {
             "options": [
                 {"model": "paragraph", "title": "Paragraph", "class": "ck-heading_paragraph"},
@@ -232,8 +202,6 @@ CKEDITOR_5_CONFIGS = {
                 {"model": "heading4", "view": "h4", "title": "Heading 4", "class": "ck-heading_heading4"}
             ]
         },
-
-        # Links: one manual toggle = nofollow + new window
         "link": {
             "addTargetToExternalLinks": False,
             "defaultProtocol": "https://",
@@ -244,13 +212,11 @@ CKEDITOR_5_CONFIGS = {
                     "attributes": {
                         "target": "_blank",
                         "rel": "nofollow noopener noreferrer",
-                        "data-nfb": "1" 
+                        "data-nfb": "1"
                     }
                 }
             }
         },
-
-        # Paste sanitization (dark-mode friendly)
         "htmlSupport": {
             "disallow": [
                 {"name": "span", "styles": {"color": True}},
@@ -263,37 +229,39 @@ CKEDITOR_5_CONFIGS = {
             ],
             "allow": [
                 {"name": "a", "attributes": {"href": True, "target": True, "rel": True,
-                                            "class": True, "data-nfb": True, "data-nu": True}}
+                                             "class": True, "data-nfb": True, "data-nu": True}}
             ]
         },
     },
-
-    # Lists
     "list": {
         "properties": {"styles": "true", "startIndex": "true", "reversed": "true"}
     }
 }
 
-
-
-
-
+# ── Taggit ─────────────────────────────────────────────────────────────────
 TAGGIT_CASE_INSENSITIVE = True
 TAGGIT_SLUGIFY = "articles.settings.slugify_lower"
 
-# External service tokens (optional)
-TELEGRAM_BOT_TOKEN = env("TELEGRAM_BOT_TOKEN")
-BOT_CHAT_ID = "@CryptonicNewsChannel"
-CRYPTORANK_API_TOKEN = env('CRYPTORANK_API_TOKEN', default='')
+# ── External tokens (optional) ─────────────────────────────────────────────
+OPENAI_API_KEY = os.getenv("OPENAI_KEY")
+TELEGRAM_BOT_TOKEN = env("TELEGRAM_BOT_TOKEN", default=None)
+BOT_CHAT_ID = "@xxxxx"
+CRYPTORANK_API_TOKEN = env("CRYPTORANK_API_TOKEN", default="")
 
-TWITTER_API_KEY = env('TWITTER_API_KEY', default='')
-TWITTER_API_KEY_SECRET = env('TWITTER_API_KEY_SECRET', default='')
-TWITTER_ACCESS_TOKEN = env('TWITTER_ACCESS_TOKEN', default='')
-TWITTER_ACCESS_TOKEN_SECRET = env('TWITTER_ACCESS_TOKEN_SECRET', default='')
-TWITTER_BEARER_TOKEN = env('TWITTER_BEARER_TOKEN', default='')
+TWITTER_API_KEY = env("TWITTER_API_KEY", default="")
+TWITTER_API_KEY_SECRET = env("TWITTER_API_KEY_SECRET", default="")
+TWITTER_ACCESS_TOKEN = env("TWITTER_ACCESS_TOKEN", default="")
+TWITTER_ACCESS_TOKEN_SECRET = env("TWITTER_ACCESS_TOKEN_SECRET", default="")
+TWITTER_BEARER_TOKEN = env("TWITTER_BEARER_TOKEN", default="")
 
-# Security headers
-SECURE_BROWSER_XSS_FILTER = True          # Add X-XSS-Protection header
-SECURE_CONTENT_TYPE_NOSNIFF = True        # Prevent content type sniffing
-X_FRAME_OPTIONS = "DENY"                  # Prevent clickjacking
-
+# ── Messages & security headers ────────────────────────────────────────────
+MESSAGE_TAGS = {
+    messages.DEBUG:   "secondary",
+    messages.INFO:    "info",
+    messages.SUCCESS: "success",
+    messages.WARNING: "warning",
+    messages.ERROR:   "danger",
+}
+SECURE_BROWSER_XSS_FILTER = True
+SECURE_CONTENT_TYPE_NOSNIFF = True
+X_FRAME_OPTIONS = "DENY"

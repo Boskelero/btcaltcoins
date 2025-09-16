@@ -1,38 +1,23 @@
+# website/settings/dev.py
 from .base import *
-from google.oauth2 import service_account
+from pathlib import Path
 
 DEBUG = True
-ALLOWED_HOSTS = ['localhost', '127.0.0.1']
+ALLOWED_HOSTS = ["127.0.0.1", "localhost"]
 
-INSTALLED_APPS += ["django_browser_reload"]
-MIDDLEWARE.insert(0, "django_browser_reload.middleware.BrowserReloadMiddleware")
+# Database: keep SQLite (already set in base.py). You can override here if needed.
 
-# 🔐 Google Cloud Storage setup (bucket names set in dev.py / prod.py)
-GS_CREDENTIALS = service_account.Credentials.from_service_account_file(
-    os.path.join(BASE_DIR, 'credentials', 'gcp-key.json')
-)
+# Static & Media (local)
+# Optional: if you keep a /static folder in your repo for local assets
+STATICFILES_DIRS = [BASE_DIR / "static"] if (BASE_DIR / "static").exists() else []
 
-# ✅ Cloud static & media via GCS
-STATICFILES_STORAGE = 'articles.storage.StaticStorage'
+# Ensure media root is set (also set in base.py)
+MEDIA_ROOT = BASE_DIR / "media"
 
-# PostgreSQL DB for local development
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME': 'cryptonic_dev',
-        'USER': 'postgres',
-        'PASSWORD': env('POSTGRES_PASSWORD'),
-        'HOST': 'localhost',
-        'PORT': '5432',
-    }
-}
+# Force local file storage explicitly (not strictly necessary after cleaning base.py,
+# but harmless and makes intent clear)
+DEFAULT_FILE_STORAGE = "django.core.files.storage.FileSystemStorage"
 
-# ✅ Google Cloud bucket names
-GS_MEDIA_BUCKET_NAME = 'cryptonic-media-dev'
-GS_STATIC_BUCKET_NAME = 'cryptonic-static-dev'
-
-# dev.py
-# IMPORTANT: use ONLY ONE STATICFILES_STORAGE in this file
-STATICFILES_STORAGE = "django.contrib.staticfiles.storage.StaticFilesStorage"
-STATIC_URL = "/static/"
-STATICFILES_DIRS = [BASE_DIR / "static"] 
+# Make sure CKEditor 5 uses local storage in dev
+CKEDITOR_5_FILE_STORAGE = "django.core.files.storage.FileSystemStorage"
+# or: CKEDITOR_5_CUSTOM_STORAGE = None

@@ -9,10 +9,10 @@
     <label for="chat-id" class="form-label small text-muted mb-1">Chat ID | @channel | @username</label>
     <div class="input-group">
         <input id="chat-id" name="chat_id" class="form-control" placeholder="Send to..">
-        {% if request.user.username|lower == 'cryptonic-dev' %}
+        {% if request.user.username|lower == 'website-dev' %}
         <button class="btn btn-outline-secondary" type="button"
-            onclick="document.getElementById('chat-id').value='@CryptonicNewsChannel'">
-            <code>Use @CryptonicNewsChannel</code>
+            onclick="document.getElementById('chat-id').value='@website-dev'">
+            <code>Use @website-dev</code>
         </button>
         {% endif %}
     </div>

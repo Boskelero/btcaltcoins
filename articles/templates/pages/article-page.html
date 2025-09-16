@@ -11,21 +11,21 @@
 
   <title>{{ article.meta_title }}</title>
   <meta name="description" content="{{ article.meta_description }}">
-  <link rel="canonical" href="https://www.cryptonic.co/article/{{ article.slug }}">
+  <link rel="canonical" href="https://www.xxxxx/article/{{ article.slug }}">
   {% if article.keywords %}<meta name="keywords" content="{{ article.keywords }}">{% endif %}
 
   <meta property="og:type" content="article">
   <meta property="og:title" content="{{ article.meta_title }}">
   <meta property="og:description" content="{{ article.meta_description }}">
-  <meta property="og:url" content="https://www.cryptonic.co/article/{{ article.slug }}">
+  <meta property="og:url" content="https://www.xxxxx/article/{{ article.slug }}">
   {% if article.cover_image %}<meta property="og:image" content="{{ article.cover_image.url }}">{% endif %}
 
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:site" content="@cryptonic_co">
+  <meta name="twitter:site" content="@xxxx">
   <meta name="twitter:title" content="{{ article.meta_title }}">
   <meta name="twitter:description" content="{{ article.meta_description }}">
   {% if article.cover_image %}<meta name="twitter:image" content="{{ article.cover_image.url }}">{% endif %}
-  <meta name="twitter:creator" content="@cryptonic_co">
+  <meta name="twitter:creator" content="@xxxxx">
   {% if article.author.name %}<meta name="author" content="{{ article.author.name }}">{% endif %}
 {% endblock %}
 
@@ -104,7 +104,7 @@
             {% else %}
             <div class="my-2 text-center">
                 <img class="img-fluid rounded shadow" src="{% static 'images/logo/if-no-image-this-is-base.png' %}"
-                    alt="cryptonic" style="max-height:500px;" loading="lazy">
+                    alt="xxxx" style="max-height:500px;" loading="lazy">
             </div>
             {% endif %}
 
@@ -202,7 +202,7 @@
             {% if article.disclaimer %}
             {% include "components/warning-disclaimer.html" with disclaimer=article.disclaimer %}
             {% else %}
-            <p class="small text-muted">Disclaimer: The views expressed are the author’s and do not necessarily reflect those of Cryptonic. This content is for informational purposes only and is not investment, financial, legal, or tax advice.</p>
+            <p class="small text-muted">Disclaimer: The views expressed are the author’s and do not necessarily reflect those of xxxx. This content is for informational purposes only and is not investment, financial, legal, or tax advice.</p>
             {% endif %}
 
             <div class="d-flex justify-content-center">
