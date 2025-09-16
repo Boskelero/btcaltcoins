@@ -64,7 +64,7 @@
                 {% endif %}
 
                 <a href="{% url 'author:dashboard' %}"
-                    class="text-decoration-none {% if request.resolver_match.app_name == 'author' %}text-info{% else %}text-white{% endif %}">
+                    class="text-decoration-none {% if request.resolver_match.app_name == 'authors' %}text-info{% else %}text-white{% endif %}">
                     Author
                 </a>
 

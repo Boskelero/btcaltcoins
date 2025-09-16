@@ -72,11 +72,9 @@ def home_page(request):
 
     latest_news = [pinned_article] + list(other_articles[:3]) if pinned_article else list(other_articles[:4])
 
-    # --- Compute the other homepage sections FIRST (so we can exclude them) ---
-
     # Press releases
     press_releases = (
-        Article.objects.filter(published=True, categories__slug__iexact="press-release")
+        Article.objects.filter(published=True, is_featured=False, categories__slug__iexact="press-release")
         .select_related("author")
         .prefetch_related("categories")
         .order_by("-publish_at")
@@ -85,7 +83,7 @@ def home_page(request):
 
     # Web3 or Altcoins
     altcoins_web3 = (
-        Article.objects.filter(published=True, categories__slug__in=["altcoins", "web3"])
+        Article.objects.filter(published=True, is_featured=False, categories__slug__in=["altcoins", "web3"])
         .select_related("author")
         .prefetch_related("categories")
         .order_by("-publish_at")
