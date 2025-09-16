@@ -195,3 +195,6 @@ git fetch origin
 git switch main
 git merge dev
 git push origin main
+
+verify repo
+git remote -v
