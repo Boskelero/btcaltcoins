@@ -1,60 +1,69 @@
 {% extends 'base.html' %}
-{% load static %}
+{% load static banners %}
 
 {# ───────── Meta / SEO ───────── #}
 {% block generic_html_tags %}
-  {% if preview or not article.google_index %}
-    <meta name="robots" content="noindex, nofollow">
-  {% else %}
-    <meta name="robots" content="index, follow">
-  {% endif %}
+{% if preview or not article.google_index %}
+<meta name="robots" content="noindex, nofollow">
+{% else %}
+<meta name="robots" content="index, follow">
+{% endif %}
 
-  <title>{{ article.meta_title }}</title>
-  <meta name="description" content="{{ article.meta_description }}">
-  <link rel="canonical" href="https://www.xxxxx/article/{{ article.slug }}">
-  {% if article.keywords %}<meta name="keywords" content="{{ article.keywords }}">{% endif %}
+<title>{{ article.meta_title }}</title>
+<meta name="description" content="{{ article.meta_description }}">
+<link rel="canonical" href="https://www.xxxxx/article/{{ article.slug }}">
+{% if article.keywords %}
+<meta name="keywords" content="{{ article.keywords }}">{% endif %}
 
-  <meta property="og:type" content="article">
-  <meta property="og:title" content="{{ article.meta_title }}">
-  <meta property="og:description" content="{{ article.meta_description }}">
-  <meta property="og:url" content="https://www.xxxxx/article/{{ article.slug }}">
-  {% if article.cover_image %}<meta property="og:image" content="{{ article.cover_image.url }}">{% endif %}
+<meta property="og:type" content="article">
+<meta property="og:title" content="{{ article.meta_title }}">
+<meta property="og:description" content="{{ article.meta_description }}">
+<meta property="og:url" content="https://www.xxxxx/article/{{ article.slug }}">
+{% if article.cover_image %}
+<meta property="og:image" content="{{ article.cover_image.url }}">{% endif %}
 
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:site" content="@xxxx">
-  <meta name="twitter:title" content="{{ article.meta_title }}">
-  <meta name="twitter:description" content="{{ article.meta_description }}">
-  {% if article.cover_image %}<meta name="twitter:image" content="{{ article.cover_image.url }}">{% endif %}
-  <meta name="twitter:creator" content="@xxxxx">
-  {% if article.author.name %}<meta name="author" content="{{ article.author.name }}">{% endif %}
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@xxxx">
+<meta name="twitter:title" content="{{ article.meta_title }}">
+<meta name="twitter:description" content="{{ article.meta_description }}">
+{% if article.cover_image %}
+<meta name="twitter:image" content="{{ article.cover_image.url }}">{% endif %}
+<meta name="twitter:creator" content="@xxxxx">
+{% if article.author.name %}
+<meta name="author" content="{{ article.author.name }}">{% endif %}
 {% endblock %}
 
 {# ───────── Page CSS (after global) ───────── #}
 {% block extra_css %}
-  {{ block.super }}
-  <link rel="stylesheet" href="{% static 'css/pages/article_page.css' %}">
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/pages/article_page.css' %}">
 {% endblock %}
 
-{# ───────── Page Content ───────── #}
 {% block content_wrapper %}
 
-{# ────────────────────────────────────────────────────────────── #}
-{# 1 ▸ Preview countdown #}
-{# ────────────────────────────────────────────────────────────── #}
+{# ─────────────────────────────────────────────── #}
+{# 1 ▸ Preview countdown (unchanged) #}
+{# ─────────────────────────────────────────────── #}
 {% if preview %}
-<div class="container rounded-3 p-3 my-4 text-center">
-    <strong>⏳ This article will go live in:</strong>
-    <div id="countdown" class="fw-bold fs-5 mt-2 text-danger">Loading…</div>
+<div class="container my-3">
+    <div class="cb-card p-3 text-center">
+        <strong>⏳ This article will go live in:</strong>
+        <div id="countdown" class="fw-bold mt-1" style="color:var(--brand-red);">Loading…</div>
+    </div>
 </div>
 <script>
-    const publishTime = new Date("{{ article.publish_at|date:'c' }}").getTime();
-    function updateCountdown() {
-        const diff = publishTime - new Date().getTime();
-        if (diff <= 0) { document.getElementById("countdown").innerText = "🟢 Live!"; clearInterval(timer); return; }
-        const h = Math.floor(diff / 3.6e6), m = Math.floor(diff % 3.6e6 / 6e4), s = Math.floor(diff % 6e4 / 1e3);
-        document.getElementById("countdown").innerText = `${h}h ${m}m ${s}s`;
-    }
-    const timer = setInterval(updateCountdown, 1e3); updateCountdown();
+    (function () {
+        const el = document.getElementById("countdown");
+        if (!el) return;
+        const publishTime = new Date("{{ article.publish_at|date:'c' }}").getTime();
+        function tick() {
+            const diff = publishTime - Date.now();
+            if (diff <= 0) { el.textContent = "🟢 Live!"; clearInterval(t); return; }
+            const h = Math.floor(diff / 3.6e6), m = Math.floor(diff % 3.6e6 / 6e4), s = Math.floor(diff % 6e4 / 1e3);
+            el.textContent = `${h}h ${m}m ${s}s`;
+        }
+        const t = setInterval(tick, 1000); tick();
+    })();
 </script>
 {% endif %}
 
@@ -64,38 +73,21 @@
 <div class="container mt-2 mt-md-4">
     <div class="row gx-4">
 
-        {# ── A ▸ Article column (8/12 on lg) ──────────────────────── #}
+        {% if article.author %}
+        <!-- A) Main column -->
         <div class="col-12 col-lg-8">
 
-            {# Category badge row #}
+            {# Category chips ... #}
             {% if article.categories.all %}
-            <div class="d-flex flex-wrap gap-2 my-3">
+            <div class="d-flex flex-wrap gap-2 mb-2">
                 {% for category in article.categories.all|slice:":3" %}
                 <a href="{% url 'articles:category' categoryValue=category.slug %}"
-                    class="badge bg-warning text-dark text-decoration-none opacity-75">
-                    {{ category.name }}
-                </a>
+                    class="cb-chip {% if forloop.first %}orange{% endif %}">{{ category.name }}</a>
                 {% endfor %}
             </div>
             {% endif %}
 
-            {# Author + date #}
-            <div
-                class="my-3 d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center small text-muted mb-3">
-                <div class="d-flex gap-2 mb-2 mb-md-0">
-                    <span>By&nbsp;
-                        <a href="{% url 'author:author-page' slug=article.author.slug %}"
-                            class="fw-semibold text-info opacity-75">{{ article.author }} |</a>
-                    </span>
-                    Published:<span class="convert-time-ago" data-time="{{ article.publish_at|date:'c' }}"></span>
-
-                </div>
-            </div>
-
-            {# Title #}
-            <h1 class="fw-bold my-3">{{ article.title }}</h1>
-
-            {# Cover image #}
+            {# Cover image ... #}
             {% if article.cover_image %}
             <div class="my-3 text-center">
                 <img src="{{ article.cover_image.url }}" alt="{{ article.title }}" class="img-fluid rounded shadow"
@@ -108,7 +100,7 @@
             </div>
             {% endif %}
 
-            {# Optional image source #}
+            {# Optional source ... #}
             {% if article.image_source_name and article.image_url_source %}
             <p class="small text-muted mb-4">
                 Image source:
@@ -117,110 +109,172 @@
             </p>
             {% endif %}
 
-            {# Ckeditor Content #}
-            <div class="row g-3 align-items-start">
-                {# Desktop Share rail #}
-                <aside class="col-auto d-none d-lg-block">
-                    <div class="share-rail sticky-lg-top" style="top:96px;">
-                        {% with share_url=request.build_absolute_uri %}
-                        <a class="share-btn" aria-label="Share on X"
-                            href="https://twitter.com/intent/tweet?url={{ share_url|urlencode }}&text={{ article.title|urlencode }}"
-                            target="_blank" rel="noopener noreferrer">
-                            <img class="theme-img dark" src="{% static 'images/icons/x.svg' %}" width="20" height="20"
-                                alt="X">
-                            <img class="theme-img light" src="{% static 'images/icons/x-white.svg' %}" width="20"
-                                height="20" alt="X">
-                        </a>
+            {# Title + meta #}
+            <h1 class="fw-bold my-3">{{ article.title }}</h1>
+            <div
+                class="my-3 d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center small text-muted mb-3">
+                <div class="d-flex gap-2 mb-2 mb-md-0">
+                    <span>By&nbsp;
+                        <a href="{% url 'author:author-page' slug=article.author.slug %}"
+                            class="fw-semibold text-info opacity-75">{{ article.author }}</a>
+                    </span>
+                    <span class="opacity-50">|</span>
+                    <span>Published: <span class="convert-time-ago"
+                            data-time="{{ article.publish_at|date:'c' }}"></span></span>
+                </div>
+            </div>
 
-                        <a class="share-btn" aria-label="Share on Telegram"
-                            href="https://t.me/share/url?url={{ share_url|urlencode }}&text={{ article.title|urlencode }}"
-                            target="_blank" rel="noopener noreferrer">
-                            <img class="theme-img dark" src="{% static 'images/icons/tg.svg' %}" width="20" height="20"
-                                alt="Telegram">
-                            <img class="theme-img light" src="{% static 'images/icons/tg-white.svg' %}" width="20"
-                                height="20" alt="Telegram">
+            {# INNER ROW: must have columns #}
+            <div class="row g-3 align-items-start">
+                <!-- sticky share rail -->
+                <aside class="col-auto d-none d-lg-block">
+                    <div class="cb-share-rail sticky-top" style="top:96px;">
+                        {% with share_url=request.build_absolute_uri %}
+                        <a class="cb-share-btn" aria-label="Share on X"
+                            href="https://twitter.com/intent/tweet?url={{ share_url|urlencode }}&text={{ article.title|urlencode }}"
+                            target="_blank" rel="noopener">
+                            <img class="theme-img dark" src="{% static 'images/icons/x.svg' %}" width="18" height="18"
+                                alt="X">
+                            <img class="theme-img light" src="{% static 'images/icons/x-white.svg' %}" width="18"
+                                height="18" alt="X">
                         </a>
-                        <button class="share-btn js-copy" type="button" title="Copy link" aria-label="Copy article link"
-                            data-copy="{{ share_url }}">
+                        <a class="cb-share-btn" aria-label="Share on Telegram"
+                            href="https://t.me/share/url?url={{ share_url|urlencode }}&text={{ article.title|urlencode }}"
+                            target="_blank" rel="noopener">
+                            <img class="theme-img dark" src="{% static 'images/icons/tg.svg' %}" width="18" height="18"
+                                alt="Telegram">
+                            <img class="theme-img light" src="{% static 'images/icons/tg-white.svg' %}" width="18"
+                                height="18" alt="Telegram">
+                        </a>
+                        <button class="cb-share-btn js-copy" type="button" title="Copy link"
+                            aria-label="Copy article link" data-copy="{{ share_url }}">
                             <i class="bi bi-link-45deg icon-main" aria-hidden="true"></i>
                             <i class="bi bi-clipboard-check icon-done" aria-hidden="true"></i>
                             <span class="visually-hidden">Copy link</span>
                         </button>
-                        <span  class="visually-hidden" aria-live="polite"></span>
+                        <span class="visually-hidden js-copy-live" aria-live="polite"></span>
                         {% endwith %}
                     </div>
                 </aside>
 
-                {# Content + Mobile Share rail #}
+                <!-- MAIN content must be a column too -->
                 <main class="col-12 col-lg">
-                    <small class="text-muted small d-block d-lg-none">Share on social</small>
-                    <div class="d-flex d-lg-none share-rail mb-2">
-                        {% with share_url=request.build_absolute_uri %}
-                        <a class="share-btn" aria-label="Share on X"
-                            href="https://twitter.com/intent/tweet?url={{ share_url|urlencode }}&text={{ article.title|urlencode }}"
-                            target="_blank" rel="noopener">
-                            <img class="theme-img dark" src="{% static 'images/icons/x.svg' %}" width="20" height="20"
-                                alt="X">
-                            <img class="theme-img light" src="{% static 'images/icons/x-white.svg' %}" width="20"
-                                height="20" alt="X">
-                        </a>
-                        <a class="share-btn" aria-label="Share on Telegram"
-                            href="https://t.me/share/url?url={{ share_url|urlencode }}&text={{ article.title|urlencode }}"
-                            target="_blank" rel="noopener">
-                            <img class="theme-img dark" src="{% static 'images/icons/tg.svg' %}" width="20" height="20"
-                                alt="Telegram">
-                            <img class="theme-img light" src="{% static 'images/icons/tg-white.svg' %}" width="20"
-                                height="20" alt="Telegram">
-                        </a>
-                        <button class="share-btn js-copy" type="button" title="Copy link" aria-label="Copy article link"
-                            data-copy="{{ share_url }}">
-                            <i class="bi bi-link-45deg icon-main" aria-hidden="true"></i>
-                            <i class="bi bi-clipboard-check icon-done" aria-hidden="true"></i>
-                            <span class="visually-hidden">Copy link</span>
-                        </button>
-                        <span class="visually-hidden" aria-live="polite"></span>
-                        {% endwith %}
+                    {# inline social row if you want #}
+                    <div class="d-block d-lg-none">
+                    {% include 'components/navbars/copy-article-to-social.html' %}
                     </div>
+                    <style>
+                        .cb-share-rail {
+                            display: flex;
+                            flex-direction: column;
+                            gap: .5rem;
+                        }
+
+                        .cb-share-btn {
+                            display: inline-flex;
+                            align-items: center;
+                            justify-content: center;
+                            gap: .4rem;
+                            background: var(--card);
+                            color: var(--link);
+                            border: 1px solid var(--border);
+                            border-radius: var(--radius);
+                            width: 40px;
+                            height: 40px;
+                            transition: filter .15s ease, border-color .15s ease, background .15s ease;
+                        }
+
+                        .cb-share-btn:hover {
+                            filter: brightness(.98);
+                            border-color: color-mix(in oklab, var(--brand) 40%, var(--border));
+                            background: var(--card-hover, rgba(255, 255, 255, .04));
+                        }
+
+                        /* Two-state copy icon: show link by default, check after copy */
+                        .cb-share-btn .icon-done {
+                            display: none;
+                        }
+
+                        .cb-share-btn.copied .icon-main {
+                            display: none;
+                        }
+
+                        .cb-share-btn.copied .icon-done {
+                            display: inline-block;
+                        }
+                    </style>
+
+                    <script>
+                        (function () {
+                            function handleCopyClick(btn) {
+                                const text = btn.getAttribute('data-copy');
+                                if (!text) return;
+                                const live = btn.parentElement.querySelector('.js-copy-live');
+                                navigator.clipboard.writeText(text).then(() => {
+                                    // Visual swap
+                                    btn.classList.add('copied');
+                                    // Announce for screen readers
+                                    if (live) { live.textContent = 'Link copied to clipboard.'; }
+                                    // Revert icon after a moment
+                                    setTimeout(() => { btn.classList.remove('copied'); }, 1500);
+                                }).catch(() => {
+                                    if (live) { live.textContent = 'Copy failed. You can manually copy the address bar URL.'; }
+                                });
+                            }
+
+                            document.addEventListener('click', function (e) {
+                                const t = e.target.closest('.js-copy');
+                                if (!t) return;
+                                e.preventDefault();
+                                handleCopyClick(t);
+                            }, { passive: false });
+                        })();
+
+
+                    </script>
+
                     <div id="article-body" class="ck-content p-2">{{ article.content|safe }}</div>
+
+                    {# Tags #}
+                    {% if article.tags.all %}
+                    <div class="d-flex mt-3" style="font-style:italic; color:#E8713B; opacity:0.7;">
+                        <small class="m-1">Tags: </small>
+                        {% for tag in article.tags.all %}
+                        <small class="m-1"><a href="{% url 'articles:tag' tag_value=tag.slug %}">#{{ tag.name
+                                }}</a></small>{% if not forloop.last %}<small class="m-1">,</small>{% endif %}
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <div class="p-2">
+                        {% include 'components/navbars/share-article-social-bar.html' %}
+                        {% if article.disclaimer %}
+                        {% include "components/warning-disclaimer.html" with disclaimer=article.disclaimer %}
+                        {% else %}
+                        <p class="small text-muted">Disclaimer: The views expressed are the author’s and do not
+                            necessarily reflect those of xxxx. This content is for informational purposes only and is
+                            not investment, financial, legal, or tax advice.</p>
+                        {% endif %}
+
+                        <div class="d-flex justify-content-center">
+                            <hr class="w-75 border" />
+                        </div>
+
+                        <div class="my-4 d-flex justify-content-center">
+                            {% include "email_marketing/public/email-subscribers.html" %}
+                        </div>
+                    </div>
                 </main>
-            </div>
-            
-            {# Article tags #}
-            <div>
-                {% if article.tags.all %}
-                <div class="d-flex mt-3" style="font-style:italic; color:#E8713B; opacity:0.7;">
-                    <small class="m-1">Tags: </small>
-                    {% for tag in article.tags.all %}
-                    <small class="m-1"><a href="{% url 'articles:tag' tag_value=tag.slug %}"> #{{ tag.name }}, </a>
-                    </small>
-                    {% endfor %}
-                </div>
-                {% endif %}
-            </div>
+            </div><!-- /row g-3 -->
 
-            {# Disclaimer #}
-            {% if article.disclaimer %}
-            {% include "components/warning-disclaimer.html" with disclaimer=article.disclaimer %}
-            {% else %}
-            <p class="small text-muted">Disclaimer: The views expressed are the author’s and do not necessarily reflect those of xxxx. This content is for informational purposes only and is not investment, financial, legal, or tax advice.</p>
-            {% endif %}
+        </div><!-- /col-12 col-lg-8 -->
+        {% endif %}
 
-            <div class="d-flex justify-content-center">
-                <hr class="w-75 border" />
-            </div>
-
-            <div class="my-4 d-flex justify-content-center">
-                {% include "email_marketing/public/email-subscribers.html" %}
-            </div>
-
-        </div>
-
-        {# ── B ▸ Sidebar column (4/12 on lg) ─────────────────────── #}
+        <!-- B) Sidebar column -->
         <div class="col-12 col-lg-4 my-3">
             <div class="sticky-top" style="top:120px;">
                 <h6 class="fw-bold text-uppercase mt-4 mt-lg-0">Features</h6>
                 <hr class="border-secondary mb-3">
-
                 {% for news in latest_news %}
                 <div class="d-flex align-items-start gap-3 p-2 rounded-3 mb-2">
                     {% if news.cover_image %}
@@ -230,35 +284,26 @@
                     </a>
                     {% endif %}
                     <div class="flex-grow-1">
-                        <div class="small fw-bold text-info mb-1 opacity-75">
-                            {% for cat in news.categories.all|slice:":2" %}
-                            {{ cat.name }}{% if not forloop.last %}, {% endif %}
-                            {% endfor %}
-                        </div>
                         <a href="{% url 'articles:article_page' slug=news.slug %}"
                             class="fw-bold text-decoration-none">{{ news.title }}</a>
+                        <div class="small mt-1 text-muted">
+                            <span class="convert-time-hours" data-time="{{ news.publish_at|date:'c' }}"></span>
+                        </div>
                     </div>
                 </div>
                 {% endfor %}
 
-                <div class="my-4">
+                <div class="my-4"></div>
 
+                {% load banners %}
+                <div class="banner-sidebar">
+                    <aside>{% render_banner "sidebar" %}</aside>
                 </div>
-
-                <div class="mt-4 sticky-top" style="top:120px;">
-                    {% load banners %}
-                    <div class="banner-sidebar">
-                        <aside>
-                            {% render_banner "sidebar" %}
-                        </aside>
-                    </div>
-                </div>
-
             </div>
+        </div><!-- /col-12 col-lg-4 -->
 
-        </div>
+    </div><!-- /row -->
 
-    </div> 
 
     {# ── C ▸ “More to read” section (full-width) ──────────────── #}
     <div class="my-4">
@@ -272,7 +317,7 @@
 
         <div class="row g-4">
             {% for a in more_to_read %}
-            {% include "components/cards/simple-article-card-square.html" with article=a col_class="col-6 col-lg-3" %}
+            {% include "components/cards/simple-article-card-square.html" with article=a col_class="col-6 col-lg-3"%}
             {% endfor %}
         </div>
     </div>
@@ -280,8 +325,8 @@
 
 <!-- Image Lightbox -->
 <div id="img-lightbox" class="img-lightbox hidden" role="dialog" aria-modal="true" aria-label="Image preview">
-  <button type="button" class="img-lightbox-close" aria-label="Close">×</button>
-  <img id="img-lightbox-img" alt="">
+    <button type="button" class="img-lightbox-close" aria-label="Close">×</button>
+    <img id="img-lightbox-img" alt="">
 </div>
 
 
@@ -290,12 +335,12 @@
 {# ───────── Page JS ───────── #}
 
 {% block extra_js %}
-  <!-- Load CKEditor first -->
-  <script src="https://cdn.ckeditor.com/ckeditor5/41.4.2/classic/ckeditor.js"></script>
+<!-- Load CKEditor first -->
+<script src="https://cdn.ckeditor.com/ckeditor5/41.4.2/classic/ckeditor.js"></script>
 
-  <!-- CKEditor figure replacement logic -->
-  {% include 'components/ckeditor_js/replace-figure-tag.html' %}
+<!-- CKEditor figure replacement logic -->
+{% include 'components/ckeditor_js/replace-figure-tag.html' %}
 
-  <!-- Page-specific JS -->
-  <script src="{% static 'js/pages/article_page.js' %}"></script>
+<!-- Page-specific JS -->
+<script src="{% static 'js/pages/article_page.js' %}"></script>
 {% endblock %}

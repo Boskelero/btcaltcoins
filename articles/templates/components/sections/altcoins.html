@@ -1,4 +1,4 @@
-{% load static %}
+{% load static cats %}
 <!-- Altcoins Section -->
 <div class="container my-5 px-3">
 
@@ -6,126 +6,46 @@
     <!-- Title -->
     <div class="col-auto d-flex align-items-center">
       <h3 style="
-          font-weight: bold;
+          font-weight: 800;
           margin: 0;
-          font-size: 1.2rem;">Web3 & Altcoins
+          font-size: 1.2rem;
+          color: var(--heading);">Web3 &amp; Altcoins
       </h3>
     </div>
 
     <div class="col mt-1">
       <hr style="
-        border-top: 1px solid #555; /* Line color */
-        margin: 0; /* Removes extra space */">
+        border: 0;
+        border-top: 1px solid var(--border);
+        margin: 0;">
     </div>
 
     <!-- "View All" Link on the Right -->
     <div class="col-auto">
-      <a href="{% url 'articles:category' categoryValue='web3+altcoins' %}" style="
+      <a href="{% url 'articles:category' categoryValue='web3+altcoins' %}" class="theme-link" style="
           text-decoration: none;
-          font-weight: bold;
+          font-weight: 800;
           font-size: 1rem;
-          margin:0;">
+          margin: 0;
+          color: var(--link);">
         View All
       </a>
     </div>
   </div>
+
   <div class="row gx-2 gx-sm-4 gx-lg-5">
-
-    <!-- Sidebar Latest News for Ethereum, XRP, Solana -->
-    <div class="col-lg-3 mt-4 mt-lg-0 d-flex flex-column justify-content-between order-2 order-lg-1">
-      <div class="bg-black text-white p-4 rounded-4 mb-3 sticky-top" style="top:120px;">
-
-        <!-- <h5 class="fw-bold mb-4 d-flex align-items-center">
-          <span class="me-2">Latest news</span>
-          <span class="text-primary">›</span>
-        </h5> -->
-        <ul class="list-unstyled position-relative border-start border-secondary ps-4">
-          <!-- Item Template -->
-          <li class="position-relative mb-4">
-
-            <!-- News Meta (Tag + Time) -->
-            <div class="d-flex flex-wrap justify-content-between align-items-center small mb-1" style="gap: 0.5rem;">
-              <strong class="text-uppercase text-primary" style="font-size: 0.75rem; white-space: nowrap;">
-                Ethereum News
-              </strong>
-              <span class="text-muted small" style="white-space: nowrap;">1 hour ago</span>
-            </div>
-
-            <!-- Title -->
-            <a href="/" class="mb-0 small text-white d-block text-decoration-none">
-              Injective Appoints BitGo as Institutional Validator to Boost DeFi Adoption
-            </a>
-          </li>
-
-          <!-- Repeat this <li> block for other items... -->
-
-          <!-- Item Template -->
-          <li class="position-relative mb-4">
-
-
-            <!-- News Meta (Tag + Time) -->
-            <div class="d-flex flex-wrap justify-content-between align-items-center small mb-1" style="gap: 0.5rem;">
-              <strong class="text-uppercase text-primary" style="font-size: 0.75rem; white-space: nowrap;">
-                XRP News
-              </strong>
-              <span class="text-muted small" style="white-space: nowrap;">1 hour ago</span>
-            </div>
-
-            <!-- Title -->
-            <a href="/" class="mb-0 small text-white d-block text-decoration-none">
-              Injective Appoints BitGo as Institutional Validator to Boost DeFi Adoption
-            </a>
-          </li>
-
-          <!-- Item Template -->
-          <li class="position-relative mb-4">
-
-            <!-- News Meta (Tag + Time) -->
-            <div class="d-flex flex-wrap justify-content-between align-items-center small mb-1" style="gap: 0.5rem;">
-              <strong class="text-uppercase text-primary" style="font-size: 0.75rem; white-space: nowrap;">
-                Solana News
-              </strong>
-              <span class="text-muted small" style="white-space: nowrap;">1 hour ago</span>
-            </div>
-
-            <!-- Title -->
-            <a href="/" class="mb-0 small text-white d-block text-decoration-none">
-              Injective Appoints BitGo as Institutional Validator to Boost DeFi Adoption
-            </a>
-          </li>
-
-          <li class="position-relative mb-4">
-
-            <!-- News Meta (Tag + Time) -->
-            <div class="d-flex flex-wrap justify-content-between align-items-center small mb-1" style="gap: 0.5rem;">
-              <strong class="text-uppercase text-primary" style="font-size: 0.75rem; white-space: nowrap;">
-                Ethereum News
-              </strong>
-              <span class="text-muted small" style="white-space: nowrap;">1 hour ago</span>
-            </div>
-
-            <!-- Title -->
-            <a href="/" class="mb-0 small text-white d-block text-decoration-none">
-              Injective Appoints BitGo as Institutional Validator to Boost DeFi Adoption
-            </a>
-          </li>
-
-        </ul>
-      </div>
-    </div>
-
-    <!-- Main Grid with 6 articles -->
-    <div class="col-lg-9 order-1 order-lg-2">
+    <div class="col-lg-12">
       <div class="row g-4 justify-content-start">
-        <!-- Card Item -->
-        {% load static cats %}
-
         {% for article in altcoins_web3 %}
-        {% first_matching_cat article.categories.all 'web3' 'altcoins' as label %}
-        {% include "components/cards/article_card_square.html" with article=article label=label %}
+          {% first_matching_cat article.categories.all 'web3' 'altcoins' as label %}
+          {% include "components/cards/article_card_square.html" with article=article label=label %}
         {% endfor %}
       </div>
     </div>
-
   </div>
 </div>
+
+<style>
+  .theme-link:hover { color: var(--link-hover); }
+
+</style>

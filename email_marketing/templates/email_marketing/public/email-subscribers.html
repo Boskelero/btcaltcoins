@@ -1,40 +1,100 @@
 {% block content %}
-<div class="d-flex align-items-center mx-auto shadow-sm p-2 rounded">
-    <div>
-        <h4 class="fw-bold mb-3" style="font-family: monospace;">
-            Subscribe to our <span style="color: orange;">Crypto Monthly</span> newsletter
-        </h4>
-        <p class="text-muted small mb-4">
-            Stay ahead with monthly market updates, insights, and new opportunities from the world of crypto and
-            blockchain.
-        </p>
+<div class="cb-card newsletter-card p-3 p-md-4 mx-auto">
 
-        <div class="form-messages"></div>
-        <div class="input-group email_subscriber_form_container mb-3 mt-3">
-            <form hx-post="{% url 'email_marketing:subscribe' %}" class="d-flex flex-wrap flex-lg-nowrap w-100"
-                hx-trigger="submit" hx-target=".form-messages" hx-swap="innerHTML">
-                {% csrf_token %}
-                <input type="hidden" name="category" value="newsletter"> {# or "client", "customer", etc. #}
-                <div class="flex-grow-1 mb-2 mb-lg-0">
-                    {{ email_subscribe_form.email_address }}
-                </div>
-                <div>
-                    <button type="submit" class="btn btn-outline-success ms-2">Submit</button>
-                </div>
-            </form>
+  <!-- Title -->
+  <h4 class="newsletter-title fw-bold mb-1">
+    Get <span class="brand-accent">Crypto Monthly</span>
+  </h4>
+  <p class="newsletter-sub small mb-3">
+    A short, once-a-month roundup of key moves, ideas, and charts. No spam—unsubscribe anytime.
+  </p>
 
-        </div>
-        <label style="font-size: 0.8rem; opacity: 0.8;">
-            By clicking the 'Submit' button, you agree to our
-            <a href="/privacy-policy" style="color: orange;">Privacy Policy</a>.
-        </label>
-        <div class="d-none d-lg-flex justify-content-end" style="opacity:0.85;">
-            {% include 'components/navbars/social-bar.html' %}
-        </div>
+  <!-- HTMX response area -->
+  <div class="form-messages mb-2" aria-live="polite"></div>
 
+  <!-- Form -->
+  <form
+    hx-post="{% url 'email_marketing:subscribe' %}"
+    hx-trigger="submit"
+    hx-target=".form-messages"
+    hx-swap="innerHTML"
+    class="subscribe-form"
+  >
+    {% csrf_token %}
+    <input type="hidden" name="category" value="newsletter">
+
+    <div class="field">
+      {{ email_subscribe_form.email_address }}
     </div>
+
+    <div class="action">
+      <button type="submit" class="btn btn-subscribe" aria-label="Subscribe to Crypto Monthly">
+        Subscribe
+      </button>
+    </div>
+  </form>
+
+  <!-- Fine print -->
+  <p class="mt-2 mb-0 fineprint">
+    By subscribing you agree to our
+    <a href="/privacy-policy" class="link-plain">Privacy Policy</a>.
+  </p>
+
+  <!-- Or follow us -->
+  <div class="d-flex align-items-center gap-2 mt-3">
+    <span class="small muted">or follow us</span>
+    <div class="flex-grow-1"><hr class="sep m-0"></div>
+  </div>
+  <div class="mt-2" style="opacity:.9;">
+    {% include 'components/navbars/social-bar.html' %}
+  </div>
+
 </div>
-
-
-
 {% endblock %}
+
+<style>
+    /* Newsletter block */
+.newsletter-card { max-width: 960px; }
+.newsletter-title { color: var(--heading); }
+.newsletter-sub  { color: var(--muted); }
+.brand-accent    { color: var(--brand); }
+
+.fineprint { font-size: .8rem; color: var(--muted); }
+.link-plain { color: var(--link); text-decoration: none; }
+.muted { color: var(--muted); }
+.sep { border: 0; border-top: 1px solid var(--border); }
+
+/* Layout: stacked <400px, single-row ≥400px */
+.subscribe-form { display: flex; flex-direction: column; gap: .5rem; }
+.subscribe-form .field { flex: 1 1 auto; }
+@media (min-width: 400px){
+  .subscribe-form { flex-direction: row; align-items: stretch; }
+  .subscribe-form .action { display: grid; }
+  .subscribe-form .btn { align-self: stretch; white-space: nowrap; }
+}
+
+/* Theme the email input (if widget lacks classes) — scoped to this block */
+.newsletter-card input[name="email_address"]{
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: .6rem .8rem;
+  width: 100%;
+}
+
+/* Quieter button */
+.btn-subscribe{
+  background: transparent;
+  color: var(--link);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: .45rem .85rem;
+  font-weight: 700;
+}
+.btn-subscribe:hover{
+  border-color: var(--link-hover);
+  color: var(--link-hover);
+}
+
+</style>

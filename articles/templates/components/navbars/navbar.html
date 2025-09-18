@@ -1,225 +1,192 @@
 {% load static %}
-{% include 'components/navbars/top-strip.html' %}
-<nav class="navbar navbar-expand-lg sticky-top m-0 shadow-sm navbar-website-template" style="z-index:1055;">
+{% if user.is_authenticated %}
+<div id="top-strip" class="bg-black text-white w-100">
+  <!-- ROW: Auth / Profile quick links -->
+  <div class="d-flex justify-content-between align-items-center px-3 py-2 small">
+    <nav class="flex-grow-1" aria-label="User shortcuts">
+      {# Desktop #}
+      <div class="d-none d-lg-flex align-items-center gap-3 small">
+        {% if user.is_superuser %}
+          <span class="badge bg-danger">Superadmin</span>
+        {% elif user.is_staff %}
+          <span class="badge bg-warning text-dark">Staff</span>
+        {% elif user.author_profile %}
+          <span class="badge bg-primary">Author</span>
+        {% endif %}
+
+        <span class="ms-1 text-info">{{ user.get_full_name|default:user.username }}</span>
+
+        {% if user.is_superuser or user.is_staff %}
+          <a href="{% url 'staff_portal:dashboard' %}" class="text-white text-decoration-none ms-2">Staff portal</a>
+        {% endif %}
+        {% if user.author_profile %}
+          <a href="{% url 'author:dashboard' %}" class="text-white text-decoration-none ms-2">Dashboard</a>
+        {% endif %}
+        <a href="{% url 'logout' %}?next={{ request.path }}" class="text-white text-decoration-none ms-2">Logout</a>
+      </div>
+
+      {# Mobile #}
+      <div class="d-flex d-lg-none align-items-center gap-3 small">
+        {% if user.is_superuser %}
+          <span class="badge bg-danger">Superadmin</span>
+        {% elif user.is_staff %}
+          <span class="badge bg-warning text-dark">Staff</span>
+        {% elif user.author_profile %}
+          <span class="badge bg-primary">Author</span>
+        {% endif %}
+
+        <span class="ms-1 text-info">{{ user.get_full_name|default:user.username }}</span>
+
+        {% if user.is_superuser or user.is_staff %}
+          <a href="{% url 'staff_portal:dashboard' %}" class="text-white text-decoration-none ms-2">Staff</a>
+        {% endif %}
+        {% if user.author_profile %}
+          <a href="{% url 'author:dashboard' %}" class="text-white text-decoration-none ms-2">Dashboard</a>
+        {% endif %}
+        <a href="{% url 'logout' %}?next={{ request.path }}" class="text-white text-decoration-none ms-2">Logout</a>
+      </div>
+    </nav>
+  </div>
+</div>
+{% endif %}
+
+{% load static %}
+
+{# DESKTOP BRAND ROW (lg+) — logo sits above the nav links #}
+<header class="cb-brandbar d-none d-lg-block">
+  <div class="container px-3 d-flex align-items-center" style="min-height:64px;">
+    <a href="/" class="navbar-brand m-0 d-inline-flex align-items-center">
+      <img src="{% static 'images/logo/logo-300x40.svg' %}" alt="xxx"
+           class="cb-logo img-fluid" style="max-height:40px;">
+    </a>
+    {# Optional: put anything on the right side here #}
+  </div>
+</header>
+
+<nav class="navbar navbar-expand-lg sticky-top m-0 shadow-sm cb-nav" style="z-index:1055;">
   <div class="container px-3">
-    <!-- logo + burger -->
-    <div id="logo_burger" class="my-2 py-2 d-flex align-items-center w-100">
-      <style>
-        #logo_burger {
-          max-width: 550px;
-        }
-        /* Mobile adjustments */
-        @media (max-width: 830.98px) {
-          #logo_burger {
-            max-width: 950px;
-          }
-        }
-      </style>
-      <a href="/" class="me-auto">
-        <img src="{% static 'images/logo/logo-300x40.svg' %}" alt="xxx" class="img-fluid"
-          style="max-height:40px;">
+
+    {# MOBILE BRAND + TOGGLER (shown < lg) #}
+    <div class="d-flex align-items-center w-100 d-lg-none" style="min-height:56px;">
+      <a href="/" class="navbar-brand m-0 d-inline-flex align-items-center">
+        <img src="{% static 'images/logo/logo-300x40.svg' %}" alt="xxx"
+             class="cb-logo img-fluid" style="max-height:36px;">
       </a>
-      <button class="navbar-toggler ms-auto mt-1" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar"
-        aria-label="Toggle navigation">
+      <button class="navbar-toggler ms-auto" type="button"
+              data-bs-toggle="collapse" data-bs-target="#mainNavbar"
+              aria-label="Toggle navigation">
         <span class="navbar-toggler-icon"></span>
       </button>
     </div>
-    <!-- links + right block -->
-    <div class="collapse navbar-collapse justify-content-between" id="mainNavbar">
-      <ul class="navbar-nav mx-auto">
-        <li class="nav-item"><a class="nav-link fw-bold text-uppercase"
-            href="{% url 'articles:category' categoryValue='news' %}">News</a></li>
-        <li class="nav-item"><a class="nav-link fw-bold text-uppercase"
-            href="{% url 'articles:view_featured' %}">Feature</a></li>
-        <li class="nav-item"><a class="nav-link fw-bold text-uppercase"
-            href="{% url 'articles:category' categoryValue='finance+business' %}">Markets</a></li>
-        <li class="nav-item"><a class="nav-link fw-bold text-uppercase"
-            href="{% url 'tokenomics:dashboard' %}">Tokenomics</a></li>
-        <li class="nav-item"><a class="nav-link fw-bold text-uppercase"
-            href="{% url 'articles:category' categoryValue='guide' %}">Education</a></li>
-        <li class="nav-item"><a class="nav-link fw-bold text-uppercase" href="#">Reviews</a></li>
-      </ul>
-      <!-- right-hand block -->
-      <div class="d-flex align-items-center gap-3">
-        <!-- desktop search (hidden first) -->
-        <form id="desktopSearch" action="{% url 'articles:search_articles' %}" method="get"
-          class="search-bar d-none mb-2" style="width:400px;">
-          <input type="text" name="query" class="form-control rounded-start px-3 flex-grow-1"
-            placeholder="What are you searching for?" style="height:45px;">
-          <button class="btn px-4 rounded-end brand-btn" type="submit">
-            <i class="bi bi-search"></i>
-          </button>
-        </form>
-        <!-- desktop extras -->
-        <div id="desktopExtras" class="d-none d-lg-flex gap-3 align-items-center">
-          <button id="searchToggle" class="btn btn-sm p-0 icon-btn" type="button" aria-label="Open search">
-            <i class="bi bi-search fs-5"></i>
-          </button>
-        </div>
 
-        <!-- mobile search -->
-        <div class="d-block d-lg-none w-100 px-2">
-          <form action="{% url 'articles:search_articles' %}" method="get" class="search-bar d-flex mt-2 w-100">
-            <input type="text" name="query" class="form-control rounded-start px-3 flex-grow-1"
-              placeholder="Search articles…" style="height:45px;">
-            <button class="btn px-4 rounded-end brand-btn" type="submit">
-              <i class="bi bi-search"></i>
-            </button>
+    {# NAV LINKS + RIGHT TOOLS (shared) #}
+    <div class="collapse navbar-collapse justify-content-between" id="mainNavbar">
+      <ul class="navbar-nav mx-auto cb-navlinks">
+        <li class="nav-item"><a class="nav-link" href="{% url 'articles:category' categoryValue='news' %}">News</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'articles:view_featured' %}">Feature</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'articles:category' categoryValue='finance+business' %}">Markets</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'tokenomics:dashboard' %}">Tokenomics</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'articles:category' categoryValue='guide' %}">Education</a></li>
+        <li class="nav-item"><a class="nav-link" href="#">Reviews</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'articles:category' categoryValue='guide' %}">Education</a></li>
+      </ul>
+
+      <div class="d-flex align-items-center gap-3">
+        {# Desktop: icon toggles a SEPARATE search row below nav #}
+        <button class="btn p-0 cb-icon-btn d-none d-lg-inline-flex"
+                type="button" aria-label="Open search"
+                data-bs-toggle="collapse" data-bs-target="#navSearchRow"
+                aria-controls="navSearchRow" aria-expanded="false">
+        </button>
+
+        {# Mobile inline search #}
+        <div class="d-block d-lg-none w-100">
+          <form action="{% url 'articles:search_articles' %}" method="get" class="cb-searchbar w-100 mt-2">
+            <input type="text" name="query" class="form-control cb-search-input" placeholder="Search articles…">
+            <button class="btn cb-search-btn" type="submit"><i class="bi bi-search"></i></button>
           </form>
         </div>
       </div>
     </div>
   </div>
+
+  {# DESKTOP COLLAPSIBLE SEARCH ROW (full width under nav) #}
+  <div id="navSearchRow" class="collapse cb-search-row d-none d-lg-block">
+    <div class="container px-3 py-2">
+      <form action="{% url 'articles:search_articles' %}" method="get" class="cb-searchbar">
+        <input type="text" name="query" class="form-control cb-search-input" placeholder="Search articles…" autofocus>
+        <button class="btn cb-search-btn" type="submit"><i class="bi bi-search"></i></button>
+      </form>
+    </div>
+  </div>
 </nav>
 
+{# Keep your top strip wherever you prefer #}
+{% include 'components/navbars/top-strip.html' %}
+
 <style>
-  /* Brand */
-  :root {
-    --brand: #29ce3f;
-  }
 
-  /* purple */
+/* Brand row (desktop) uses page background to blend in */
+.cb-brandbar{
+  background: var(--bg);
+}
 
-  /* LIGHT */
-  html[data-bs-theme="light"] {
-    --nav-bg: #f7f7f8;
-    --nav-border: #e7e7ea;
-    --nav-link: #212529;
-    --nav-link-hover: var(--brand);
-    --search-bg: #f1f3f5;
-    --search-text: #212529;
-    --toggler-stroke: rgba(0, 0, 0, .55);
-    --toggler-border: rgba(0, 0, 0, .15);
-  }
+/* Navbar uses the same bg as the page */
+.cb-nav{
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+
+/* Prevent baseline gap from images */
+.cb-logo{ display:block; }
+
+/* Center links (Expressen-ish) */
+.cb-navlinks .nav-link{
+  color: var(--link);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .02em;
+  padding: .85rem .9rem;
+  position: relative;
+}
+.cb-navlinks .nav-link:hover{ color: var(--brand); }
+.cb-navlinks .nav-link::after{
+  content:"";
+  position:absolute; left:10%; right:10%; bottom:.4rem;
+  height:2px; background:transparent; transition:background .15s ease;
+}
+.cb-navlinks .nav-link:hover::after{ background: var(--brand); }
+
+/* Search UI */
+.cb-search-row{ background: var(--bg); border-top: 0; } /* no line above form */
+.cb-searchbar{ display:flex; align-items:center; gap:.5rem; }
+.cb-search-input{
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: .55rem .75rem;
+  height: 42px;
+  flex: 1 1 auto;
+}
+.cb-search-btn{
+  background: var(--brand);
+  color: #000;
+  border: 1px solid var(--brand);
+  border-radius: var(--radius);
+  height: 42px;
+  padding: 0 .85rem;
+  font-weight: 800;
+}
+.cb-search-btn:hover{ filter: brightness(.95); }
+
+.cb-icon-btn{ color: var(--link); }
+.cb-icon-btn:hover{ color: var(--brand); }
+
+/* Toggler visibility in dark mode */
+[data-bs-theme="dark"] .navbar-toggler{ border-color: var(--border); }
+[data-bs-theme="dark"] .navbar-toggler-icon{ filter: invert(1) grayscale(100%); }
 
 
-  /* DARK */
-  html[data-bs-theme="dark"] {
-    --nav-bg: #1e1e1e;
-    --nav-border: #2a2a2a;
-    --nav-link: #ffffff;
-    --nav-link-hover: #29ce3f;
-    --search-bg: #111213;
-    --search-text: #f2f2f2;
-    --toggler-stroke: rgba(255, 255, 255, .8);
-    --toggler-border: rgba(255, 255, 255, .3);
-  }
 
-  /* Apply */
-  .navbar-website-template {
-    background: var(--nav-bg) !important;
-    border-bottom: 1px solid var(--nav-border);
-  }
-
-  .navbar-website-template .nav-link {
-    color: var(--nav-link) !important;
-    transition: color .2s;
-  }
-
-  .navbar-website-template .nav-link:hover {
-    color: var(--nav-link-hover) !important;
-  }
-
-  /* Search bar */
-  .search-bar {
-    max-width: 550px;
-    background: var(--search-bg);
-    border-radius: .5rem;
-    overflow: hidden;
-  }
-
-  .search-bar input {
-    background: var(--search-bg);
-    color: var(--search-text);
-    border: 0;
-  }
-
-  .search-bar input::placeholder {
-    color: color-mix(in srgb, var(--search-text) 55%, transparent);
-  }
-
-  .search-bar input:focus {
-    box-shadow: none;
-    outline: 0;
-  }
-
-  /* Search submit button (no green hover) */
-  .brand-btn {
-    background: var(--brand);
-    color: #fff;
-    border: 0;
-  }
-
-  .brand-btn:hover {
-    background: color-mix(in srgb, var(--brand) 88%, #000 12%);
-  }
-
-  /* Icon button (search toggle) inherits theme color */
-  .icon-btn {
-    color: var(--nav-link);
-  }
-
-  .icon-btn:hover {
-    color: var(--nav-link-hover);
-  }
-
-  /* Toggler */
-  .navbar-website-template .navbar-toggler {
-    border-color: var(--toggler-border);
-  }
-
-  .navbar-website-template .navbar-toggler-icon {
-    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='%23000000' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
-  }
-
-  html[data-bs-theme="dark"] .navbar-website-template .navbar-toggler-icon {
-    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='%23ffffff' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
-  }
 </style>
-
-<script>
-  document.addEventListener("DOMContentLoaded", () => {
-    const updateToggler = () => {
-      const stroke = getComputedStyle(document.documentElement)
-        .getPropertyValue("--toggler-stroke").trim();
-
-      const svgUrl =
-        "url(\"data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' " +
-        "viewBox='0 0 30 30'%3e%3cpath stroke='" + encodeURIComponent(stroke) +
-        "' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' " +
-        "d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e\")";
-
-      document.querySelectorAll(".navbar-website-template .navbar-toggler-icon")
-        .forEach(el => { el.style.backgroundImage = svgUrl; });
-    };
-
-    updateToggler();
-
-    // If you change themes client-side, call updateToggler() after the switch.
-  });
-</script>
-<script>
-  document.addEventListener("DOMContentLoaded", () => {
-    const toggle = document.getElementById("searchToggle"),
-      bar = document.getElementById("desktopSearch"),
-      extras = document.getElementById("desktopExtras");
-
-    if (!toggle || !bar || !extras) return;
-
-    toggle.addEventListener("click", e => {
-      e.stopPropagation();
-      bar.classList.remove("d-none");
-      bar.classList.add("d-lg-flex", "ms-auto",);   // stick hard-right
-      extras.classList.add("d-lg-none");
-      bar.querySelector("input").focus();
-    });
-
-    document.addEventListener("click", e => {
-      if (!bar.contains(e.target) && !toggle.contains(e.target)) {
-        bar.classList.add("d-none");
-        bar.classList.remove("d-lg-flex", "ms-auto");
-        extras.classList.remove("d-lg-none");
-      }
-    });
-  });
-</script>

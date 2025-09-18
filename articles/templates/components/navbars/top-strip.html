@@ -1,56 +1,7 @@
 {% load static %}
 
 
-{% if user.is_authenticated %}
-<div id="top-strip" class="bg-black text-white w-100">
-  <!-- ROW: Auth / Profile quick links -->
-  <div class="d-flex justify-content-between align-items-center px-3 py-2 small">
-    <nav class="flex-grow-1" aria-label="User shortcuts">
-      {# Desktop #}
-      <div class="d-none d-lg-flex align-items-center gap-3 small">
-        {% if user.is_superuser %}
-          <span class="badge bg-danger">Superadmin</span>
-        {% elif user.is_staff %}
-          <span class="badge bg-warning text-dark">Staff</span>
-        {% elif user.author_profile %}
-          <span class="badge bg-primary">Author</span>
-        {% endif %}
 
-        <span class="ms-1 text-info">{{ user.get_full_name|default:user.username }}</span>
-
-        {% if user.is_superuser or user.is_staff %}
-          <a href="{% url 'staff_portal:dashboard' %}" class="text-white text-decoration-none ms-2">Staff portal</a>
-        {% endif %}
-        {% if user.author_profile %}
-          <a href="{% url 'author:dashboard' %}" class="text-white text-decoration-none ms-2">Dashboard</a>
-        {% endif %}
-        <a href="{% url 'logout' %}?next={{ request.path }}" class="text-white text-decoration-none ms-2">Logout</a>
-      </div>
-
-      {# Mobile #}
-      <div class="d-flex d-lg-none align-items-center gap-3 small">
-        {% if user.is_superuser %}
-          <span class="badge bg-danger">Superadmin</span>
-        {% elif user.is_staff %}
-          <span class="badge bg-warning text-dark">Staff</span>
-        {% elif user.author_profile %}
-          <span class="badge bg-primary">Author</span>
-        {% endif %}
-
-        <span class="ms-1 text-info">{{ user.get_full_name|default:user.username }}</span>
-
-        {% if user.is_superuser or user.is_staff %}
-          <a href="{% url 'staff_portal:dashboard' %}" class="text-white text-decoration-none ms-2">Staff</a>
-        {% endif %}
-        {% if user.author_profile %}
-          <a href="{% url 'author:dashboard' %}" class="text-white text-decoration-none ms-2">Dashboard</a>
-        {% endif %}
-        <a href="{% url 'logout' %}?next={{ request.path }}" class="text-white text-decoration-none ms-2">Logout</a>
-      </div>
-    </nav>
-  </div>
-</div>
-{% endif %}
 
 <!-- FULL-WIDTH BLACK STRIP -->
 <div id="top-strip" class="bg-black text-white w-100">

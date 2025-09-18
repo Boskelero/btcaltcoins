@@ -1,0 +1,92 @@
+{% load static %}
+{% with share_url=request.build_absolute_uri %}
+<div class="cb-share-inline d-flex align-items-center justify-content-between gap-2 flex-wrap w-75 my-3">
+  <span class="small d-md-inline" style="color:var(--muted);">Follow us on social</span>
+
+  <div class="d-flex align-items-center gap-2 flex-wrap">
+    <!-- X / Twitter -->
+    <a class="cb-share-chip"
+       aria-label="Share on X"
+       href="https://twitter.com/intent/tweet?url={{ share_url|urlencode }}&text={{ article.title|urlencode }}"
+       target="_blank" rel="noopener">
+      <span class="cb-chip-icon">
+        <img class="theme-img dark"  src="{% static 'images/icons/x.svg' %}"       width="16" height="16" alt="X">
+        <img class="theme-img light" src="{% static 'images/icons/x-white.svg' %}" width="16" height="16" alt="X">
+      </span>
+      <span class="cb-chip-text d-none d-xl-inline">X</span>
+    </a>
+
+    <!-- Telegram -->
+    <a class="cb-share-chip"
+       aria-label="Share on Telegram"
+       href="https://t.me/share/url?url={{ share_url|urlencode }}&text={{ article.title|urlencode }}"
+       target="_blank" rel="noopener">
+      <span class="cb-chip-icon">
+        <img class="theme-img dark"  src="{% static 'images/icons/tg.svg' %}"       width="16" height="16" alt="Telegram">
+        <img class="theme-img light" src="{% static 'images/icons/tg-white.svg' %}" width="16" height="16" alt="Telegram">
+      </span>
+      <span class="cb-chip-text d-none d-xl-inline">Telegram</span>
+    </a>
+
+    <!-- Copy link -->
+    <button class="cb-share-chip js-copy" type="button"
+            title="Copy link" aria-label="Copy article link"
+            data-copy="{{ share_url }}">
+      <span class="cb-chip-icon">
+        <i class="bi bi-link-45deg icon-main" aria-hidden="true"></i>
+        <i class="bi bi-clipboard-check icon-done" aria-hidden="true"></i>
+      </span>
+      <span class="cb-chip-text d-none d-xl-inline">Copy link</span>
+    </button>
+
+    <!-- ARIA live region for copy feedback -->
+    <span class="visually-hidden js-copy-live" aria-live="polite"></span>
+  </div>
+</div>
+{% endwith %}
+<style>
+  /* Inline bar container */
+  .cb-share-inline{
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: .5rem .65rem;
+  }
+
+  /* Pills/chips */
+  .cb-share-chip{
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    background: var(--card);
+    color: var(--link);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: .4rem .6rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: filter .15s ease, border-color .15s ease, background .15s ease;
+  }
+  .cb-share-chip:hover{
+    filter: brightness(.98);
+    border-color: color-mix(in oklab, var(--brand) 40%, var(--border));
+    background: var(--card-hover, rgba(255,255,255,.04));
+  }
+
+  .cb-chip-icon{
+    display: inline-grid;
+    place-items: center;
+    width: 22px; height: 22px;
+  }
+
+  /* Copy icon swap (works with your existing .js-copy script) */
+  .cb-share-chip .icon-done{ display:none; }
+  .cb-share-chip.copied .icon-main{ display:none; }
+  .cb-share-chip.copied .icon-done{ display:inline-block; }
+
+  /* Make the whole row breathe a bit more on large screens */
+  @media (min-width: 992px){
+    .cb-share-inline{ padding: .6rem .75rem; }
+    .cb-share-chip{ padding: .45rem .7rem; }
+  }
+</style>

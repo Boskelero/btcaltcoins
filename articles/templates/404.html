@@ -1,52 +1,94 @@
 {% extends 'base.html' %}
 {% load static %}
+
 {% block generic_html_tags %}
-
-<title> xx.xxx |  </title>
-<meta name="description" content="See if you can find your crypto article | xxxx">
-<link rel="canonical" href="" />
-
-<!-- SEO | OG Tags -->
-<meta property="og:title" content="xxxx | Search articles" />
-<meta property="og:description" content="See if you can find your crypto article | xxxx" />
-<meta property="og:url" content="" />
-<meta property="og:image" itemprop="image" content="{% static 'images/logo/xxxx-logo-300x40.svg' %}">
-<!-- End of SEO | OG Tags -->
- 
+  <title>Page not found | xxxx</title>
+  <meta name="description" content="We couldn’t find that page. Try a search or head back home.">
+  <link rel="canonical" href="/404/">
+  <meta property="og:title" content="Page not found | xxxx">
+  <meta property="og:description" content="We couldn’t find that page. Try a search or head back home.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="/">
+  <meta property="og:image" content="{% static 'images/social/xxxx-default-1200x630.png' %}">
+  <meta name="twitter:card" content="summary_large_image">
 {% endblock %}
+
 {% block content_wrapper %}
-
-<div class="container d-flex flex-column align-items-center p-4">
-
-    <div class="error-container">
-        <div class="error-code">404</div>
-        <div class="error-message">Oops! The page you are looking for does not exist.</div>
-        <p class="text-muted">It might have been moved, deleted, or you just mistyped the URL.</p>
-        <a href="/" class="btn btn-outline-warning ">Go Back Home</a>
+<section class="container my-5">
+  <div class="cb-card p-4 p-md-5 text-center mx-auto" style="max-width: 820px;">
+    <div class="d-inline-flex align-items-center justify-content-center rounded-3 mb-3 px-3 py-1"
+         style="border:1px solid var(--border); background: var(--card-hover);">
+      <span class="small fw-bold" style="letter-spacing:.02em; color:var(--muted);">Error</span>
     </div>
-    <style>
-        .error-container {
-            max-width: 600px;
-            text-align: center;
-        }
 
-        .error-code {
-            font-size: 6rem;
-            font-weight: bold;
-            color: #15c92d;
-        }
+    <h1 class="fw-black m-0" style="font-size: clamp(2.4rem, 6vw, 4rem); line-height:1;">
+      404
+    </h1>
+    <p class="mt-2 mb-3" style="color:var(--muted);">
+      We couldn’t find the page you’re looking for.
+    </p>
 
-        .error-message {
-            font-size: 1.5rem;
-            margin-bottom: 1rem;
-        }
+    <!-- Search -->
+    <form action="{% url 'articles:search_articles' %}" method="get" class="d-flex gap-2 justify-content-center my-3">
+      <input name="query" type="text"
+             class="form-control"
+             placeholder="Search articles…"
+             style="max-width:560px; background:var(--card); color:var(--text); border:1px solid var(--border); border-radius:var(--radius); padding:.65rem .8rem;">
+      <button class="btn"
+              type="submit"
+              style="background:var(--brand); color:#000; border:1px solid var(--brand); border-radius:var(--radius); font-weight:800;">
+        Search
+      </button>
+    </form>
 
-        a.btn {
-            margin-top: 1rem;
-        }
-    </style>
-</div>
+    <!-- Actions -->
+    <div class="d-flex flex-wrap justify-content-center gap-2 mt-2">
+      <a href="/"
+         class="btn"
+         style="background:transparent; color:var(--link); border:1px solid var(--border); border-radius:var(--radius); font-weight:700;">
+        Go Home
+      </a>
+      <a href="/categories/"
+         class="btn"
+         style="background:transparent; color:var(--link); border:1px solid var(--border); border-radius:var(--radius); font-weight:700;">
+        Browse Categories
+      </a>
+      <a href="{% url 'articles:view_featured' %}"
+         class="btn"
+         style="background:transparent; color:var(--link); border:1px solid var(--border); border-radius:var(--radius); font-weight:700;">
+        Featured
+      </a>
+    </div>
 
+    <!-- Helpful quick links -->
+    <div class="d-flex flex-wrap justify-content-center gap-2 mt-3">
+      <span class="cb-chip">News</span>
+      <span class="cb-chip">Markets</span>
+      <span class="cb-chip">Tokenomics</span>
+      <span class="cb-chip">Education</span>
+      <span class="cb-chip">Web3 &amp; Altcoins</span>
+    </div>
+  </div>
 
+  <!-- Optional: show some recent/featured articles if provided -->
+  {% if articles %}
+  <div class="mt-4">
+    <div class="row g-3">
+      {% for a in articles|slice:":8" %}
+      {% include "components/cards/simple-article-card-square.html" with article=a col_class="col-6 col-lg-3" %}
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</section>
+
+<style>
+/* page-scoped tweaks */
+.cb-card { border:1px solid var(--border); border-radius: var(--radius); }
+.cb-chip{
+  display:inline-flex; align-items:center; height:26px; padding:0 .7rem;
+  border-radius:999px; background:var(--chip-bg); color:var(--chip-text);
+  font-size:.8rem; font-weight:800; letter-spacing:.02em;
+}
+</style>
 {% endblock %}
-

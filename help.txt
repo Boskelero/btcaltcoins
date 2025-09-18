@@ -1,4 +1,24 @@
 Overview
+
+Create env to the folder:
+python -m venv env
+
+Activate env enviroment on cmd:
+env\Scripts\activate.bat
+
+
+pip install --upgrade pip
+pip install -r requirements.txt
+
+Only visible on large screens
+d-none d-lg-block
+
+Only visible on small and medium screens
+d-block d-lg-none
+
+
+
+
 --------
 Django-based publication template for news/editorials with:
 - Clean separation of public pages (brandable) and a staff dashboard

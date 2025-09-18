@@ -1,19 +1,18 @@
-{% load static %}
+{% load static banners %}
 <div class="container mt-3">
   <div class="row gx-4 gy-4">
 
-    {# ── Main list column ────────────────────────────────── #}
+    {# Main list #}
     <div class="col-12 col-lg-8">
       <div id="news-articles-container">
         <c-article-list />
       </div>
     </div>
 
-    {# ── Sidebar column ─────────────────────────────────── #}
+    {# Sidebar #}
     <div class="col-12 col-lg-4">
-      <div class="sticky-top" style="top:120px;">
-        
-        {% load banners %}
+      <div class="sticky-top" style="top:20px;">
+
         <div class="banner-sidebar">
           <aside>
             {% render_banner "sidebar" %}

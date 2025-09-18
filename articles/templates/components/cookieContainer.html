@@ -1,157 +1,146 @@
-<div id="cookie_container" class="cookie-container" style="display:none;">
-    <div class="cookie-content d-flex flex-column flex-md-row justify-content-between align-items-center p-3">
-        <div class="text-start text-white" style="max-width: 400px;">
-            <strong class="d-block mb-1">Cookie Terms 🍪</strong>
-            <small>This website uses cookies to ensure you get the best experience on our website.<br>
-
-
-                <div class="mt-md-0 d-flex justify-content-between gap-2">
-
-                    <div class="my-2"> Enjoy your stay! <a href="/privacy-policy" class="text-warning">Learn more</a>.
-                    </div>
-
-                    <div class="mobile-wrapper">
-                        <button class="btn btn-outline-light btn-sm mx-2" id="declineCookies">Decline</button>
-                        <button class="btn btn-orange btn-sm mx-2" id="acceptCookies">Accept</button>
-                    </div>
-
-                </div>
-
-        </div>
+<!-- Cookie Consent (theme-aware) -->
+<div id="cookie-consent" class="cb-cookie d-none" role="dialog" aria-live="polite" aria-label="Cookie notice">
+  <div class="cb-cookie__inner">
+    <div class="cb-cookie__text">
+      <strong class="d-block mb-1" style="color:var(--heading);">We use cookies</strong>
+      <small style="color:var(--muted);">
+        We use cookies to improve your experience and analyze traffic.
+        See our <a href="/privacy-policy" class="cb-cookie__link">Privacy Policy</a>.
+      </small>
     </div>
-    <style>
-        .cookie-container {
-            position: fixed;
-            bottom: 20px;
-            left: 20px;
-            right: 20px;
-            z-index: 9999;
-            background: #1a1a1a;
-            color: white;
-            border-radius: 12px;
-            box-shadow: 0 0 30px rgba(0, 0, 0, 0.35);
-            max-width: 420px;
-        }
 
-        .cookie-content a {
-            text-decoration: underline;
-            color: #e2652b;
-        }
+    <div class="cb-cookie__actions">
+      <button id="cookie-decline" class="btn btn-sm cb-cookie__btn--ghost" type="button">Decline</button>
+      <button id="cookie-accept"  class="btn btn-sm cb-cookie__btn--brand" type="button">Accept</button>
+    </div>
+  </div>
+</div>
 
-        .btn-orange {
-            background-color: #e2652b;
-            border-color: #e2652b;
-            color: white;
-        }
+<style>
+/* ===== Cookie banner (uses your design tokens) ===== */
+.cb-cookie{
+  position: fixed;
+  left: 16px; right: 16px; bottom: 16px;
+  z-index: 1090;
+}
+.cb-cookie__inner{
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
+  padding: .9rem;
+  display: flex;
+  gap: .9rem;
+  align-items: center;
+}
+.cb-cookie__text{ min-width: 0; }
+.cb-cookie__text small{ display:block; }
 
-        .btn-orange:hover {
-            background-color: #d15826;
-            border-color: #d15826;
-            color: black;
-        }
+.cb-cookie__actions{
+  display: flex;
+  gap: .5rem;
+  margin-left: auto;
+  white-space: nowrap;
+}
 
-        .btn-outline-light:hover {
-            background-color: #444;
-            color: white;
-        }
+/* Buttons */
+.cb-cookie__btn--brand{
+  background: var(--brand);
+  color: #000;
+  border: 1px solid var(--brand);
+  border-radius: var(--radius);
+  padding: .4rem .8rem;
+  font-weight: 800;
+}
+.cb-cookie__btn--brand:hover{ filter: brightness(.95); }
 
-        @media (max-width: 580px) {
-            .mobile-wrapper {
-                display:flex;
-                gap:30px;
-                justify-content:center ;
-                align-items: center;
-                width:100%;
-            }
-        }
-    </style>
+.cb-cookie__btn--ghost{
+  background: transparent;
+  color: var(--link);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: .4rem .8rem;
+  font-weight: 700;
+}
+.cb-cookie__btn--ghost:hover{ background: var(--card-hover); }
 
+.cb-cookie__link{
+  color: var(--link);
+  text-decoration: underline;
+}
 
+/* Wider layout on desktop */
+@media (min-width: 768px){
+  .cb-cookie{ left: auto; right: 24px; bottom: 24px; }
+  .cb-cookie__inner{ padding: 1rem 1.1rem; }
+}
+</style>
 
-    <script>
-        (function () {
-            /* ───────────────── CONFIG ───────────────── */
-            const KEY = "xxxx-cookie"; // storage key
-            const BANNER_DURATION_H = 12;                 // hours to re-appear
-            const COUNTDOWN_INTERVAL = 1_000;              // update every second
+<script>
+(function(){
+  const KEY = "cookieConsent";     // value: "accepted" | "declined"
+  const H_DEC = 24;                 // how long to hide after "Decline" (hours)
+  const root  = document.getElementById("cookie-consent");
+  const btnA  = document.getElementById("cookie-accept");
+  const btnD  = document.getElementById("cookie-decline");
 
-            /* ───────────── utility helpers ──────────── */
-            const supportsLS = (() => {
-                try { localStorage.setItem("t", "t"); localStorage.removeItem("t"); return true; }
-                catch { return false; }
-            })();
+  if(!root || !btnA || !btnD) return;
 
-            function storeUntil(key, timestamp) {
-                if (supportsLS) {
-                    localStorage.setItem(key, timestamp.toString());
-                } else {
-                    document.cookie = `${key}=1; expires=${new Date(timestamp).toUTCString()}; path=/`;
-                }
-            }
+  // storage helpers (LS with cookie fallback)
+  const hasLS = (() => { try{ localStorage.setItem("_t","1"); localStorage.removeItem("_t"); return true; } catch{ return false; } })();
+  const setItem = (k,v) => hasLS ? localStorage.setItem(k, v) : document.cookie = `${k}=${encodeURIComponent(v)};path=/;max-age=${360*24*3600}`;
+  const getItem = k => {
+    if(hasLS) return localStorage.getItem(k);
+    const m = document.cookie.match(new RegExp(`(?:^|; )${k}=([^;]*)`));
+    return m ? decodeURIComponent(m[1]) : null;
+  };
 
-            function getExpiry(key) {
-                if (supportsLS) {
-                    const v = localStorage.getItem(key);
-                    return v ? parseInt(v, 10) : null;
-                }
-                const match = document.cookie.match(new RegExp(`${key}=1;?`));
-                return match ? Infinity : null;              // “Infinity” = not expired yet
-            }
+  // Optional timestamp for decline cooldown
+  const TKEY = KEY + "_until";
+  const setUntil = (ms) => setItem(TKEY, String(ms));
+  const getUntil = () => {
+    const v = getItem(TKEY);
+    return v ? parseInt(v,10) : 0;
+  };
 
-            function isExpired(key) {
-                const exp = getExpiry(key);
-                return exp === null       // never set
-                    || exp === Infinity   // cookie fallback still valid
-                    ? true                // needs to show
-                    : Date.now() > exp;   // expired
-            }
+  function show(){ root.classList.remove("d-none"); }
+  function hide(){ root.classList.add("d-none"); }
 
-            /* ───────────── main logic ──────────────── */
-            document.addEventListener("DOMContentLoaded", () => {
-                const banner = document.getElementById("cookie_container");
-                const btnYes = document.getElementById("acceptCookies");
-                const btnNo = document.getElementById("declineCookies");
-                const countdown = document.getElementById("cookieCountdown");
+  // Decide to show
+  const val = getItem(KEY);
+  const now = Date.now();
+  const until = getUntil();
 
-                if (!banner || !btnYes || !btnNo) return;
+  if (val === "accepted") {
+    hide();
+  } else if (val === "declined" && now < until) {
+    hide(); // still in cooldown
+  } else {
+    show();
+  }
 
-                if (isExpired(KEY)) {
-                    banner.style.display = "block";
+  // Actions
+  btnA.addEventListener("click", function(){
+    setItem(KEY, "accepted");
+    // Clear cooldown if any
+    setUntil(0);
+    hide();
+  });
 
-                    // start live countdown once hidden
-                    const hideAndStore = () => {
-                        const expiry = Date.now() + BANNER_DURATION_H * 60 * 60 * 1000;
-                        storeUntil(KEY, expiry);
-                        banner.style.display = "none";
-                    };
+  btnD.addEventListener("click", function(){
+    setItem(KEY, "declined");
+    setUntil(Date.now() + H_DEC*3600*1000);
+    hide();
+  });
 
-                    btnYes.onclick = hideAndStore;
-                    btnNo.onclick = hideAndStore;
-
-                } else {
-                    /* -- already dismissed, optionally show time left in console -- */
-                    const timeLeftMs = getExpiry(KEY) - Date.now();
-                    if (timeLeftMs > 0) {
-                        console.info(
-                            `Cookie banner will re-appear in ${Math.ceil(timeLeftMs / 3.6e6)} hours`
-                        );
-                    }
-                }
-
-                /* Live countdown while banner remains visible */
-                if (banner.style.display === "block") {
-                    countdown.style.display = "block";
-                    const updateCountdown = () => {
-                        const end = Date.now() + BANNER_DURATION_H * 60 * 60 * 1000;
-                        const diff = end - Date.now();
-                        const hrs = String(Math.floor(diff / 3.6e6)).padStart(2, "0");
-                        const min = String(Math.floor(diff / 6e4) % 60).padStart(2, "0");
-                        const sec = String(Math.floor(diff / 1e3) % 60).padStart(2, "0");
-                        countdown.textContent = `This message will disappear for ${hrs}:${min}:${sec}`;
-                    };
-                    updateCountdown();
-                    setInterval(updateCountdown, COUNTDOWN_INTERVAL);
-                }
-            });
-        })();
-    </script>
+  // Accessibility: ESC to decline + hide (non-blocking)
+  root.addEventListener("keydown", function(e){
+    if(e.key === "Escape"){
+      setItem(KEY, "declined");
+      setUntil(Date.now() + H_DEC*3600*1000);
+      hide();
+    }
+  });
+})();
+</script>

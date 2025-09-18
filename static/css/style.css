@@ -1,171 +1,186 @@
-/*Scrollbar styling*/
-body::-webkit-scrollbar {
-    width: 1em;
-}
+/* ==========================================================================
+   Global Design Tokens & Base Styles (Expressen-inspired)
+   Brand: main #F7931A, secondary #325654
+   Typography preference: Helvetica Neue
+   ========================================================================== */
 
-body::-webkit-scrollbar-track {
-    box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.3);
-    background-color: #111212;
-}
+/* Scrollbar (WebKit) */
+body::-webkit-scrollbar { width: 10px; }
+body::-webkit-scrollbar-track { background-color: #111212; box-shadow: inset 0 0 6px rgba(0,0,0,.3); }
+body::-webkit-scrollbar-thumb { background-color: #3B3B42; border-radius: 10px; }
 
-body::-webkit-scrollbar-thumb {
-    background-color: #3B3B42;
-    border-radius: 10px;
-    opacity: 0.1;
-}
-
-/* Theme tokens (light/dark) */
+/* ---------- CSS Variables ---------- */
 :root {
-    --bs-body-bg: #fafafa;
-    --bs-body-color: #000;
-    --author-card-bg: #e8e5e5;
-    --a-color: #011627;
-    --h-title-color: #011627;
+  /* Light mode */
+  --bg: #FAFAFA;
+  --card: #FFFFFF;
+  --text: #000000;
+  --muted: #6c757d;
+
+  /* Brand */
+  --brand: #F7931A;        /* main */
+  --brand-2: #325654;      /* secondary */
+  --brand-red: #E31C23;    /* news urgency label red (Expressen-like) */
+
+  /* Links/headings */
+  --link: #0B0B0B;
+  --link-hover: #505050;
+  --heading: #0B0B0B;
+
+  /* Borders & radii */
+  --border: #E6E6E6;
+  --radius: 12px;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(0,0,0,.06);
+  --shadow-md: 0 8px 24px rgba(0,0,0,.08);
+
+  /* Badges / chips */
+  --chip-bg: #f1f3f5;
+  --chip-text: #111;
+
+  /* Timeline */
+  --timeline-dot: #0d6efd;
+
+  /* Expressen-ish card hover */
+  --card-hover: rgba(0,0,0,.03);
 }
 
+/* Dark theme */
 [data-bs-theme="dark"] {
-    --bs-body-bg: #151717;
-    --bs-body-color: #fff;
-    --author-card-bg: #595858;
-    --a-color: #f5f0f0;
-    --h-title-color: #fff;
+  --bg: #000000;           /* requested */
+  --card: #141414;         /* requested */
+  --text: #FFFFFF;
+  --muted: #B8B8B8;
+
+  --link: #f5f0f0;
+  --link-hover: #D0D0D0;
+  --heading: #FFFFFF;
+
+  --border: #2A2A2A;
+
+  --chip-bg: #262626;
+  --chip-text: #F0F0F0;
+
+  --card-hover: rgba(255,255,255,.04);
+
+  /* Keep brand colors identical across themes */
 }
 
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-    color: var(--h-title-color);
+/* Bootstrap variable bridges so components inherit our tokens */
+:root {
+  --bs-body-bg: var(--bg);
+  --bs-body-color: var(--text);
+}
+[data-bs-theme="dark"] {
+  --bs-body-bg: var(--bg);
+  --bs-body-color: var(--text);
 }
 
-a {
-    color: var(--a-color);
-    text-decoration: none;
+/* ---------- Base Reset ---------- */
+html, body { height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-family: "Helvetica Neue", Helvetica, Arial, ui-sans-serif, system-ui, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+  line-height: 1.5;
 }
 
-a:hover {
-    color: #505050b9 !important;
+/* Typography */
+h1, h2, h3, h4, h5, h6 { color: var(--heading); margin-top: 0; }
+p { margin-bottom: 0.9rem; }
+.small, small { color: var(--muted); }
 
+/* Links */
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover) !important; text-decoration: none; }
+
+/* Cards & surfaces */
+.cb-card, .card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
 }
-/* Using Latest news on PR Home page */
-.timeline-dot {
-    position: absolute;
-    left: -13px;
-    top: 7px;
-    width: 10px;
-    height: 10px;
-    background: #0d6efd;
-    border-radius: 50%;
-    box-shadow: 0 0 6px #0d6efd88;
-}
+.cb-card:hover { background: var(--card-hover); }
 
-/* Using on Categories page */
-.neon-green-hover:hover {
-    border-color: #00ff8b !important;
-    box-shadow: 0 0 10px 2px rgba(0, 255, 139, 0.4);
-
-}
-
-/* using them on cards */
-.image-container {
-    width: 100%;
-    overflow: hidden;
-    border-top-left-radius: 10px;
-    border-top-right-radius: 10px;
+.card-border-radius-tr20-bl20{
+  /* TL  TR   BR  BL */
+  border-radius: 0 20px 0 20px;
+  overflow: hidden; /* keeps child content inside rounded corners */
 }
 
-.zoom-image:hover {
-    transform: scale(1.08);
-    /* Zoom in by 20% */
+/* Images (safe defaults) */
+img { max-width: 100%; height: auto; display: block; }
+
+/* Utilities */
+.rounded-12 { border-radius: var(--radius) !important; }
+.shadow-md { box-shadow: var(--shadow-md) !important; }
+
+/* Category chips */
+.cb-chip {
+  display: inline-block;
+  font-weight: 700;
+  font-size: .8rem;
+  padding: .25rem .5rem;
+  border-radius: 999px;
+  background: var(--chip-bg);
+  color: var(--chip-text);
+}
+.cb-chip.orange { color: #e8713b; background: rgba(231, 113, 59, .12); }
+
+/* “JUST NU” / urgency label (Expressen vibe) */
+.cb-banner-urgent {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  font-size: .9rem;
+  padding: .35rem .6rem;
+  background: var(--brand-red);
+  color: #fff;
+  border-radius: .5rem;
 }
 
-/*  is on article_card_square.html */
-.thumb{
-  position: relative;
-  width: 100%;
-  aspect-ratio: 16 / 9;     /* change to 4/3 if you prefer */
-  overflow: hidden;
-  border-radius: 10px;
-}
-
-/* Image fills the box cleanly */
-.thumb img{
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  backface-visibility: hidden;
-  transform: translateZ(0);
-  image-rendering: auto;
-}
-
-/* Subtle zoom only on hover-capable devices */
-.zoom-image{
-  transition: transform .3s ease-in-out;
-  will-change: transform;
-}
-@media (hover:hover){
-  .thumb:hover .zoom-image{ transform: scale(1.04); }
-}
-
-/* Aspect-ratio wrapper so images aren’t stretched */
-.image-container-simple-card {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 16 / 9;   /* adjust if you prefer 4/3, etc. */
-  overflow: hidden;
-  border-radius: 12px;
-}
-
-/* Image fills the box cleanly */
-.image-container-simple-card img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  image-rendering: auto;          /* avoid blocky pixels */
-  backface-visibility: hidden;    /* reduce blur during transforms */
-  transform: translateZ(0);       /* GPU hint for smoother hover zoom */
-}
-
-/* Optional: if you have a zoom hover effect */
-
-.image-container-simple-card:hover .zoom-image {
-  transform: scale(1.03);
-}
+/* Timeline dots (sidebar “Latest news”) */
 
 
-/* on More news */
-#button-loader-spinner {
-    /* opacity:0; */
-    display: none;
-}
+/* Image wrappers */
+.thumb { position: relative; width: 100%; aspect-ratio: 16/9; overflow: hidden; border-radius: 10px; }
+.thumb img { width: 100%; height: 100%; object-fit: cover; backface-visibility: hidden; transform: translateZ(0); image-rendering: auto; }
+.zoom-image { transition: transform .25s ease; will-change: transform; }
+@media (hover:hover){ .thumb:hover .zoom-image, .image-container:hover .zoom-image { transform: scale(1.04); } }
 
-#button-loader-spinner.htmx-request {
-    /* opacity:1; */
-    display: block;
-}
+.image-container { width: 100%; overflow: hidden; border-top-left-radius: 10px; border-top-right-radius: 10px; }
+.image-container-simple-card { position: relative; width: 100%; aspect-ratio: 16/9; overflow: hidden; border-radius: 12px; }
+.image-container-simple-card img { width: 100%; height: 100%; object-fit: cover; }
+
+/* Author/CKEditor body should inherit page color */
+.article-body, .ck-content { color: inherit; }
+.article-body [style*="color:"], .ck-content [style*="color:"] { color: inherit !important; }
+.article-body [style*="background-color:"], .ck-content [style*="background-color:"] { background-color: transparent !important; }
+
+/* Category link color from your legacy style (kept) */
+.first-label-color-orange { color: #e8713b !important; opacity: .95; }
+
+/* “Load more” button spinner (kept) */
+#button-loader-spinner { display: none; }
+#button-loader-spinner.htmx-request { display: block; }
+
+/* Banners containers */
+.banner-feature   { width: 100%; max-width: 728px; max-height: 90px; }
+.banner-sidebar   { width: 100%; }
 
 
-/* Using this on cards on its first label */
-.first-label-color-orange {
-    color: #e8713b !important;
-    opacity: 95%;
-}
 
-/* article body / ck output container Makes Black text to white and vice versa on light mode.*/
-.article-body,
-.ck-content {
-    color: inherit;
-}
-
-.article-body [style*="color:"],
-.ck-content [style*="color:"] {
-    color: inherit !important;
-}
-
-.article-body [style*="background-color:"],
-.ck-content [style*="background-color:"] {
-    background-color: transparent !important;
+input[name="email_address"]{
+  background:var(--card);
+  color:var(--text);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:.6rem .8rem;
+  width:100%;
 }

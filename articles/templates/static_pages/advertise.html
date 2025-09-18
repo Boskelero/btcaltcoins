@@ -1,413 +1,209 @@
 {% extends 'base.html' %}
 {% load static %}
+
 {% block generic_html_tags %}
-<meta name="robots" content="index,follow">
-<title>xxxxxx | Advertise With Us</title>
-<meta name="description"
-  content="xxxxx.">
-<link rel="canonical" href="/advertise/" />
+  <meta name="robots" content="index,follow">
+  <title>xxxxxx | Advertise With Us</title>
+  <meta name="description" content="Reach a crypto-native audience with sponsored articles, banners, and newsletter features.">
+  <link rel="canonical" href="/advertise/"/>
 
-<!-- OG -->
-<meta property="og:title" content="xxxxxx | Advertise With Us" />
-<meta property="og:url" content="/advertise/" />
-<meta property="og:image" content="{% static 'images/logo/xxxxxx-logo-300x40.svg' %}">
-
-<style>
-  :root {
-    --neon: #39ff14;
-    --panel-radius: 12px;
-  }
-
-  /* Neon accent + utilities */
-  .text-neon-green {
-    color: var(--neon);
-  }
-
-  .section-title {
-    position: relative;
-    padding-left: .75rem;
-  }
-
-  .section-title::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 4px;
-    height: 1.4em;
-    border-radius: 2px;
-    background: linear-gradient(180deg, #39ff14, #8dffb5);
-  }
-
-  .hero-neon {
-    background: linear-gradient(180deg, rgba(57, 255, 20, .06), transparent);
-  }
-
-  /* Neon button */
-  .btn-neon-outline {
-    color: var(--neon);
-    border: 1px solid rgba(57, 255, 20, .6);
-    background: transparent;
-  }
-
-  .btn-neon-outline:hover {
-    color: #000;
-    background: var(--neon);
-    border-color: var(--neon);
-  }
-
-  /* Base neon card shell */
-  .card-neon {
-    border-radius: var(--panel-radius);
-    transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
-  }
-
-  .card-neon:hover {
-    transform: translateY(-3px);
-  }
-
-  /* Light theme card surface */
-  [data-bs-theme="light"] .card-neon {
-    background: #fff;
-    border: 1px solid rgba(57, 255, 20, .25);
-    box-shadow: 0 0 10px rgba(57, 255, 20, .10);
-  }
-
-  [data-bs-theme="light"] .card-neon:hover {
-    border-color: var(--neon);
-    box-shadow: 0 0 18px rgba(57, 255, 20, .25);
-  }
-
-  [data-bs-theme="light"] .card-neon .text-body-secondary {
-    color: #6c757d !important;
-  }
-
-  [data-bs-theme="light"] .card-neon h3 {
-    color: #111 !important;
-  }
-
-  /* Dark theme card surface */
-  [data-bs-theme="dark"] .card-neon {
-    background: #0e0e0e;
-    border: 1px solid rgba(57, 255, 20, .30);
-    box-shadow: 0 0 10px rgba(57, 255, 20, .15);
-  }
-
-  [data-bs-theme="dark"] .card-neon:hover {
-    border-color: var(--neon);
-    box-shadow: 0 0 20px rgba(57, 255, 20, .40);
-  }
-
-  /* ===== Formats block (missing pieces) ===== */
-
-  .format-card {
-    display: flex;
-    flex-direction: column;
-    padding: 1rem;
-  }
-
-  .format-title {
-    display: flex;
-    align-items: center;
-    gap: .5rem;
-    margin-bottom: .25rem;
-  }
-
-  .format-icon {
-    width: 28px;
-    height: 28px;
-    border-radius: 999px;
-    display: grid;
-    place-items: center;
-    background: rgba(57, 255, 20, .15);
-    color: var(--neon);
-    box-shadow: inset 0 0 0 1px rgba(57, 255, 20, .25);
-  }
-
-  .format-subline {
-    font-size: .93rem;
-    color: var(--bs-secondary-color, #8a8f98);
-    margin-bottom: .5rem;
-  }
-
-  .format-list {
-    list-style: none;
-    margin: 0 0 .75rem 0;
-    padding: 0;
-  }
-
-  .format-list li {
-    display: flex;
-    align-items: flex-start;
-    gap: .5rem;
-    margin-bottom: .35rem;
-    font-size: .93rem;
-    color: var(--bs-secondary-color, #8a8f98);
-  }
-
-  .format-list i {
-    margin-top: .15rem;
-  }
-
-  .list-tight li {
-    margin-bottom: .25rem;
-  }
-
-  .fw-600 {
-    font-weight: 600;
-  }
-
-  .format-foot {
-    margin-top: auto;
-    padding-top: .65rem;
-    font-size: .85rem;
-    color: var(--bs-secondary-color, #8a8f98);
-    border-top: 1px dashed rgba(57, 255, 20, .18);
-  }
-
-  /* Minor spacing tune so cards breathe similarly in all rows */
-  #formats .format-card .format-list:last-child {
-    margin-bottom: .25rem;
-  }
-</style>
-
+  <!-- OG -->
+  <meta property="og:title" content="xxxxxx | Advertise With Us">
+  <meta property="og:url" content="/advertise/">
+  <meta property="og:image" content="{% static 'images/logo/xxxxxx-logo-300x40.svg' %}">
 {% endblock %}
 
 {% block content_wrapper %}
 
-<div class="mb-5">
+<div class="container my-4">
 
-  <!-- Page Hero -->
-  <section class="hero-neon">
-    <div class="container py-4">
-      <nav class="small" aria-label="breadcrumb">
-        <ol class="breadcrumb mb-2">
-          <li class="breadcrumb-item"><a href="{% url 'articles:home_page' %}">Home</a></li>
-          <li class="breadcrumb-item active" aria-current="page">Advertise</li>
-        </ol>
-      </nav>
-      <div class="row align-items-center mt-4">
-        <div class="col-lg-8">
-          <h1 class="display-6 mb-2">Advertise with <span class="text-neon-green">xxxxxx</span></h1>
-          <p class="text-body-secondary mb-0">
-            Reach a crypto-native readership with sponsored content, display placements, and newsletter features.
-            We offer clear deliverables, transparent labeling, and post-campaign reporting.
-          </p>
-        </div>
-        <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
-          <p class="text-muted small mb-1">Contact:</p>
-          <p class="small text-muted mb-0">
-            Email:
-            <a href="mailto:contact@xxxxxx.co" class="text-decoration-none">
-              contact@xxxxxx.co
-            </a>
-          </p>
-        </div>
+  {# ── Header bar ─────────────────────────────────────── #}
+  <div class="row align-items-center mb-3">
+    <div class="col-auto d-flex align-items-center">
+      <h1 class="m-0 fw-bold" style="font-size:1.4rem; color:var(--heading);">Advertise with xxxxxx</h1>
+    </div>
+    <div class="col mt-1">
+      <hr class="m-0" style="border:0; border-top:1px solid var(--border);">
+    </div>
+  </div>
 
+  {# ── Intro / hero card ─────────────────────────────── #}
+  <section class="cb-card p-3 p-md-4 mb-4">
+    <div class="row g-3 align-items-start">
+      <div class="col-lg-8">
+        <p class="mb-2" style="color:var(--text);">
+          Reach a crypto-native readership with sponsored content, display placements, and newsletter features.
+          We clearly label paid items and provide post-campaign reporting.
+        </p>
+        <p class="small mb-0" style="color:var(--muted);">
+          Options below are configurable by timing, inventory, and seasonality.
+        </p>
+      </div>
+      <div class="col-lg-4 d-flex justify-content-lg-end">
+        <a href="mailto:contact@xxxxxx.co"
+           class="btn"
+           style="background:var(--brand); color:#000; border:1px solid var(--brand); border-radius:var(--radius); font-weight:800;">
+          Contact us
+        </a>
       </div>
     </div>
   </section>
 
-  <!-- Audience -->
-  <section id="audience" class="pt-4">
-    <div class="container">
-      <h2 class="h4 mb-3 section-title">Audience &amp; Reach</h2>
-      <div class="row g-3">
-        <div class="col-md-6 col-lg-3">
-          <div class="p-3 card-neon h-100">
-            <div class="small text-body-secondary">Monthly Readers</div>
-            <div class="fs-4 fw-semibold text-neon-green">68K</div>
-          </div>
-        </div>
-        <div class="col-md-6 col-lg-3">
-          <div class="p-3 card-neon h-100">
-            <div class="small text-body-secondary">Top Geos</div>
-            <div class="fs-6 fw-semibold mb-1 text-neon-green">US, EU, LATAM, MENA, IL</div>
-          </div>
-        </div>
-        <div class="col-md-6 col-lg-3">
-          <div class="p-3 card-neon h-100">
-            <div class="small text-body-secondary">Newsletter, X/Twitter, Telegram </div>
-            <div class="fs-4 fw-semibold text-neon-green">20K</div>
+  {# ── Audience & reach ──────────────────────────────── #}
+  <section class="mb-4">
+    <div class="row align-items-center mb-2">
+      <div class="col-auto">
+        <h2 class="m-0 fw-bold" style="font-size:1.2rem; color:var(--heading);">Audience &amp; reach</h2>
+      </div>
+      <div class="col mt-1">
+        <hr class="m-0" style="border:0; border-top:1px solid var(--border);">
+      </div>
+    </div>
 
-          </div>
-        </div>
-        <div class="col-md-6 col-lg-3">
-          <div class="p-3 card-neon h-100">
-            <div class="small text-body-secondary">Syndications</div>
-            <div class="small text-neon-green">CoinMarketCap, Binance</div>
-          </div>
-        </div>
+    <div class="row g-3">
+      <div class="col-6 col-md-3">
+        <article class="cb-card p-3 h-100">
+          <div class="small" style="color:var(--muted);">Monthly readers</div>
+          <div class="fw-black" style="font-size:1.25rem; color:var(--heading);">68K</div>
+        </article>
+      </div>
+      <div class="col-6 col-md-3">
+        <article class="cb-card p-3 h-100">
+          <div class="small" style="color:var(--muted);">Top geos</div>
+          <div class="fw-bold" style="color:var(--heading);">US · EU · LATAM · MENA · IL</div>
+        </article>
+      </div>
+      <div class="col-6 col-md-3">
+        <article class="cb-card p-3 h-100">
+          <div class="small" style="color:var(--muted);">Newsletter + socials</div>
+          <div class="fw-black" style="font-size:1.25rem; color:var(--heading);">20K</div>
+        </article>
+      </div>
+      <div class="col-6 col-md-3">
+        <article class="cb-card p-3 h-100">
+          <div class="small" style="color:var(--muted);">Syndications</div>
+          <div class="small" style="color:var(--heading);">CoinMarketCap, Binance</div>
+        </article>
       </div>
     </div>
   </section>
 
-  <!-- Formats What do we sell articles, banners etc -->
-  <!-- Formats: What do we sell -->
-  <section id="formats" class="pt-4">
-    <div class="container">
-      <h2 class="h4 mb-3 section-title">Available Formats</h2>
+  {# ── Formats ───────────────────────────────────────── #}
+  <section class="mb-4">
+    <div class="row align-items-center mb-2">
+      <div class="col-auto">
+        <h2 class="m-0 fw-bold" style="font-size:1.2rem; color:var(--heading);">Available formats</h2>
+      </div>
+      <div class="col mt-1"><hr class="m-0" style="border:0; border-top:1px solid var(--border);"></div>
+    </div>
 
-      <div class="row g-3">
+    <div class="row g-3">
 
-        <!-- Sponsored Article / Placement -->
-        <div class="col-md-6 col-lg-4">
-          <div class="format-card card-neon h-100">
-            <div class="format-title">
-              <span class="format-icon"><i class="bi bi-file-text"></i></span>
-              <h3 class="h6 mb-0 text-neon-green">Sponsored Article / Placement</h3>
-            </div>
-            <div class="format-subline">
-              Promote your project with an editorially reviewed post. All paid items are labeled and lightly edited.
-            </div>
-
-            <ul class="format-list">
-              <li><i class="bi bi-check2 text-success"></i><span>1× article published on the site</span></li>
-              <li>
-                <i class="bi bi-megaphone text-warning"></i>
-                <span><strong>Press Release</strong> — <em>Home page only</em>, one-time placement (not listed on the
-                  Articles page); up to <strong>1</strong> do-follow link.</span>
-              </li>
-              <li>
-                <i class="bi bi-star text-info"></i>
-                <span><strong>Sponsored Article</strong> — visible on the <em>Home</em> page and the <em>Articles</em>
-                  page; up to <strong>4</strong> do-follow links.</span>
-              </li>
-            </ul>
-
-            <div class="format-foot">
-              <i class="bi bi-clock-history me-1"></i>
-              Homepage exposure is typically <strong>6–12 hours</strong>, depending on daily volume. Visibility beyond
-              this window is <strong>not guaranteed</strong>.
-            </div>
+      {# Sponsored article / placement #}
+      <div class="col-md-6 col-lg-4">
+        <article class="cb-card p-3 h-100 d-flex flex-column">
+          <h3 class="h6 fw-bold mb-1" style="color:var(--heading);">Sponsored Article / Placement</h3>
+          <p class="small mb-2" style="color:var(--muted);">
+            Editorially reviewed post; all paid items are labeled.
+          </p>
+          <ul class="small mb-3" style="color:var(--muted); padding-left:1rem;">
+            <li>1× article published on the site</li>
+            <li><strong>Press Release</strong> — Home page only; up to 1 do-follow link</li>
+            <li><strong>Sponsored Article</strong> — visible on Home + Articles; up to 4 do-follow links</li>
+          </ul>
+          <div class="small mt-auto pt-2" style="color:var(--muted); border-top:1px dashed var(--border);">
+            Homepage exposure typically <strong>6–12h</strong> depending on volume. Visibility beyond this window is not guaranteed.
           </div>
-        </div>
+        </article>
+      </div>
 
-        <!-- Banners -->
-        <div class="col-md-6 col-lg-4">
-          <div class="format-card card-neon h-100">
-            <div class="format-title">
-              <span class="format-icon"><i class="bi bi-badge-ad"></i></span>
-              <h3 class="h6 mb-0 text-neon-green">Banners (30-day run)</h3>
-            </div>
-
-            <ul class="format-list">
-              <li>
-                <i class="bi bi-pin-angle-fill text-warning"></i>
-                <span><strong>Sticky Top</strong> — sitewide, fixed on scroll (top). <em
-                    class="d-block text-muted">Desktop: 1920×82, Mobile: 320×50px</em></span>
-              </li>
-              <li>
-                <i class="bi bi-pin-angle text-warning"></i>
-                <span><strong>Sticky Bottom</strong> — sitewide, fixed on scroll (bottom). <em
-                    class="d-block text-muted">Desktop: 1920×82, Mobile: 320×50px</em></span>
-              </li>
-              <li>
-                <i class="bi bi-layout-wtf text-info"></i>
-                <span><strong>Leaderboard</strong> — sitewide, non-sticky; appears on all pages.</span>
-              </li>
-              <li>
-                <i class="bi bi-columns-gap text-success"></i>
-                <span><strong>Sidebar Banner</strong> — sticky; appears <strong>2×</strong> on Home and
-                  <strong>1×</strong> on article pages.</span>
-              </li>
-            </ul>
-
-            <div class="mt-auto">
-              <div class="small fw-600 opacity-75 mb-1">Sizes &amp; Specs</div>
-              <ul class="format-list list-tight mb-0">
-                <li><i class="bi bi-aspect-ratio"></i><span><strong>Desktop:</strong> 1920×82 (top/bottom), 728×90
-                    (leaderboard), 300×250 (sidebar)</span></li>
-                <li><i class="bi bi-phone"></i><span><strong>Mobile sticky:</strong> 320×50 (top &amp; bottom)</span>
-                </li>
-                <li><i class="bi bi-file-earmark-image"></i><span><strong>Formats:</strong> PNG/JPG, GIF, or video
-                    (MP4/WebM)</span></li>
-              </ul>
-            </div>
-          </div>
-        </div>
-
-        <!-- Pin an Article -->
-        <div class="col-md-6 col-lg-4">
-          <div class="format-card card-neon h-100">
-            <div class="format-title">
-              <span class="format-icon"><i class="bi bi-bookmark-star"></i></span>
-              <h3 class="h6 mb-0 text-neon-green">Pin an Article</h3>
-            </div>
-            <div class="format-subline">
-              Put a post in a featured slot—ideal for launches and time-sensitive stories.
-            </div>
-
-            <ul class="format-list">
-              <li><i class="bi bi-house-fill text-warning"></i><span><strong>Home placement:</strong> fixed in the
-                  <strong>#2</strong> position on Home.</span></li>
-              <li><i class="bi bi-collection-play text-success"></i><span>Also shown in the <strong>Web3 /
-                    Altcoins</strong> section.</span></li>
-              <li><i class="bi bi-text-paragraph text-info"></i><span>Includes a short preview line (≈
-                  <strong>35</strong> characters).</span></li>
-              <li><i class="bi bi-clock-history text-primary"></i><span><strong>Duration:</strong> choose <strong>12
-                    hours</strong> or <strong>24 hours</strong>.</span></li>
+      {# Banners #}
+      <div class="col-md-6 col-lg-4">
+        <article class="cb-card p-3 h-100 d-flex flex-column">
+          <h3 class="h6 fw-bold mb-1" style="color:var(--heading);">Banners (30-day run)</h3>
+          <ul class="small mb-3" style="color:var(--muted); padding-left:1rem;">
+            <li><strong>Sticky Top</strong> — sitewide, fixed on scroll (top)</li>
+            <li><strong>Sticky Bottom</strong> — sitewide, fixed on scroll (bottom)</li>
+            <li><strong>Leaderboard</strong> — sitewide, non-sticky</li>
+            <li><strong>Sidebar</strong> — sticky; 2× on Home, 1× on articles</li>
+          </ul>
+          <div class="small mt-auto">
+            <div class="fw-bold mb-1" style="color:var(--heading);">Sizes &amp; specs</div>
+            <ul class="small mb-0" style="color:var(--muted); padding-left:1rem;">
+              <li><strong>Desktop:</strong> 1920×82 (top/bottom), 728×90 (leaderboard), 300×250 (sidebar)</li>
+              <li><strong>Mobile sticky:</strong> 320×50 (top &amp; bottom)</li>
+              <li><strong>Formats:</strong> PNG/JPG, GIF, or MP4/WebM</li>
             </ul>
           </div>
-        </div>
+        </article>
+      </div>
 
-        <!-- Newsletter Feature -->
-        <div class="col-md-6 col-lg-4">
-          <div class="format-card card-neon h-100">
-            <div class="format-title">
-              <span class="format-icon"><i class="bi bi-envelope-paper"></i></span>
-              <h3 class="h6 mb-0 text-neon-green">Newsletter Feature</h3>
-            </div>
-            <div class="format-subline">
-              Put your message in front of our audience (≈ <strong>250</strong> subscribers).
-            </div>
+      {# Pin an article #}
+      <div class="col-md-6 col-lg-4">
+        <article class="cb-card p-3 h-100 d-flex flex-column">
+          <h3 class="h6 fw-bold mb-1" style="color:var(--heading);">Pin an Article</h3>
+          <p class="small mb-2" style="color:var(--muted);">
+            Fix a post in a featured slot—ideal for launches and time-sensitive stories.
+          </p>
+          <ul class="small mb-0" style="color:var(--muted); padding-left:1rem;">
+            <li><strong>Home placement:</strong> fixed in the #2 position</li>
+            <li>Also shown in <strong>Web3 / Altcoins</strong></li>
+            <li>Includes short preview (≈ 35 chars)</li>
+            <li><strong>Duration:</strong> 12h or 24h</li>
+          </ul>
+        </article>
+      </div>
 
-            <ul class="format-list mb-0">
-              <li><i class="bi bi-image text-info"></i><span><strong>Email banner</strong> — branded banner placed
-                  within the newsletter.</span></li>
-              <li><i class="bi bi-people text-success"></i><span><strong>Audience:</strong> ~250 crypto-interested
-                  subscribers.</span></li>
-              <li><i class="bi bi-calendar2 text-primary"></i><span><strong>Cadence:</strong> 1× per month; limited
-                  slots per issue.</span></li>
-              <li><i class="bi bi-file-image text-secondary"></i><span><strong>Assets:</strong> static image or GIF. Max
-                  width <strong>600px</strong> (retina 1200px). UTM tracking supported.</span></li>
-            </ul>
-          </div>
-        </div>
+      {# Newsletter Feature #}
+      <div class="col-md-6 col-lg-4">
+        <article class="cb-card p-3 h-100 d-flex flex-column">
+          <h3 class="h6 fw-bold mb-1" style="color:var(--heading);">Newsletter Feature</h3>
+          <p class="small mb-2" style="color:var(--muted);">
+            Place a branded message in our monthly email (~250 subs).
+          </p>
+          <ul class="small mb-0" style="color:var(--muted); padding-left:1rem;">
+            <li>Email banner placement</li>
+            <li>Audience: ~250 crypto-interested subscribers</li>
+            <li>Cadence: monthly; limited slots</li>
+            <li>Assets: static/GIF; max width 600px (retina 1200px); UTM supported</li>
+          </ul>
+        </article>
+      </div>
 
-        <!-- Social Push (X + Telegram) -->
-        <div class="col-md-6 col-lg-4">
-          <div class="format-card card-neon h-100">
-            <div class="format-title">
-              <span class="format-icon"><i class="bi bi-send"></i></span>
-              <h3 class="h6 mb-0 text-neon-green">Social Push (X + Telegram)</h3>
-            </div>
-            <div class="format-subline">
-              One promoted post, published to both channels.
-            </div>
+      {# Social Push #}
+      <div class="col-md-6 col-lg-4">
+        <article class="cb-card p-3 h-100 d-flex flex-column">
+          <h3 class="h6 fw-bold mb-1" style="color:var(--heading);">Social Push (X + Telegram)</h3>
+          <p class="small mb-2" style="color:var(--muted);">One promoted post, cross-posted.</p>
+          <ul class="small mb-0" style="color:var(--muted); padding-left:1rem;">
+            <li>Single post on both channels</li>
+            <li>Your copy ~300–400 chars; up to 5 hashtags</li>
+            <li>Assets: image, GIF, or short video</li>
+          </ul>
+        </article>
+      </div>
 
-            <ul class="format-list mb-0">
-              <li><i class="bi bi-share text-info"></i><span><strong>Single post</strong> — cross-posted to X &amp;
-                  Telegram.</span></li>
-              <li><i class="bi bi-type text-warning"></i><span><strong>Your copy</strong> — ~300–400 characters; up to
-                  <strong>5</strong> hashtags.</span></li>
-              <li><i class="bi bi-image text-success"></i><span><strong>Assets</strong> — image, GIF, or short
-                  video.</span></li>
-            </ul>
-          </div>
-        </div>
-        <div class="col-md-6 col-lg-4 d-flex justify-content-center align-items-center">
-          <div class="text-center">
-            <h2 class="h4 mb-3">Get in Touch</h2>
-            <p class="text-body-secondary mb-4">
-              Looking to advertise or collaborate with xxxxxx?<br class="m-0"> Contact us to explore opportunities.
+      {# CTA block #}
+      <div class="col-md-6 col-lg-4 d-flex">
+        <article class="cb-card p-3 p-md-4 h-100 w-100 d-flex flex-column justify-content-between">
+          <div>
+            <h3 class="h6 fw-bold mb-1" style="color:var(--heading);">Ready to plan a campaign?</h3>
+            <p class="small mb-0" style="color:var(--muted);">
+              Tell us your goals, timing, and assets. We’ll propose the best mix.
             </p>
-            <a href="mailto:contact@xxxxxx.co" class="btn btn-neon-outline">Contact Us</a>
           </div>
-        </div>
+          <div class="pt-3">
+            <a href="mailto:contact@xxxxxx.co"
+               class="btn"
+               style="background:var(--brand); color:#000; border:1px solid var(--brand); border-radius:var(--radius); font-weight:800;">
+              Contact us
+            </a>
+          </div>
+        </article>
       </div>
+
     </div>
   </section>
+
 </div>
 {% endblock %}

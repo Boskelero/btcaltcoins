@@ -28,19 +28,21 @@
 {% block content_wrapper %}
 
 
-  <!-- Intro Section -->
-  {% include 'components/sections/intro-grid.html' with first_article=first_article latest_news=latest_news press_releases=press_releases %}
-  <!-- web3 & Altcoins -->
-  {% include "components/sections/altcoins.html" with altcoins_web3=altcoins_web3 %}
-  <!-- Feature -->
-  {% comment %}
-  {% include "components/sections/feature.html" %}
-  {% endcomment %}
-  <!-- Bitcoin & Finance -->
-  {% include "components/sections/finance.html" with finance_articles=finance_articles %}
-  <!-- More news -->
-  {% include "components/sections/more-news.html" with news_articles=page_obj %}
+    <!-- Intro Section -->
+    {% include 'components/sections/intro-grid.html' with first_article=first_article latest_news=latest_news press_releases=press_releases %}
 
+    <!-- Feature -->
+    {% comment %}
 
+    {% include "components/sections/feature.html" %}
+        <!-- Bitcoin & Finance -->
+    {% include "components/sections/finance.html" with finance_articles=finance_articles %}
+    {% endcomment %}
+    <!-- Business & finance -->
+    {% include "components/sections/new_finance.html" with finance_articles=finance_articles %}
+    <!-- web3 & Altcoins -->
+    {% include "components/sections/altcoins.html" with altcoins_web3=altcoins_web3 %}
+    <!-- More news -->
+    {% include "components/sections/more-news.html" with news_articles=page_obj %}
 
 {% endblock %}

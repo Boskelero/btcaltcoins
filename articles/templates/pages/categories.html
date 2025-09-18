@@ -3,98 +3,138 @@
 
 {% block generic_html_tags %}
 <title>Categories</title>
-<meta name="description"
-    content="">
+<meta name="description" content="">
 <link rel="canonical" href="/categories/" />
-<meta property="og:title" content="" />
+<meta property="og:title" content="Categories" />
 <meta property="og:description" content="" />
 <meta property="og:url" content="https://www.xxxxx/categories/" />
-<meta name="twitter:card" content="twitter:card">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@xxxx" />
 <meta name="twitter:title" content="Latest xxx">
-<meta name="twitter:description"
-    content="xxxxx">
+<meta name="twitter:description" content="xxxxx">
 <meta name="twitter:image" content="{% static 'images/logo/xxxxx-news-logo.svg' %}">
 <meta name="twitter:creator" content="@xxxxx">
 {% endblock %}
 
 {% block content_wrapper %}
-<div class="container">
+<div class="container my-4">
 
-    <!-- Header -->
-    <div class="my-4 p-2 badge bg-warning text-dark text-decoration-none opacity-75" style="min-width:50px;">
-        <b style="font-size:1.2rem;">Categories</b>
+    <!-- Header bar -->
+    <div class="row align-items-center mb-3">
+        <div class="col-auto d-flex align-items-center">
+            <h3 class="m-0 fw-bold" style="font-size:1.2rem; color:var(--heading);">Categories</h3>
+        </div>
+        <div class="col mt-1">
+            <hr class="m-0" style="border:0; border-top:1px solid var(--border);">
+        </div>
     </div>
 
-    <!-- 🔍 Simple Search -->
-    <div class="mb-4">
-        <input type="text" id="category-search" 
-            class="form-control border border-warning w-75 {% if request.session.theme == 'dark' %}bg-dark text-white{% endif %}"
-            placeholder="Search categories...">
-    </div>
-
-    <!-- Grid -->
-    <div class="row gx-4 gy-4">
-
-        <!-- Left: Categories -->
+    <div class="row g-4">
+        <!-- Left: Category grid + search -->
         <div class="col-12 col-lg-8">
-            <div class="row g-3 justify-content-around" id="category-list">
 
+            <!-- Search -->
+            <form class="mb-3" role="search" aria-label="Filter categories">
+                <div class="d-flex gap-2">
+                    <input id="category-search" type="text" class="form-control"
+                        style="background:var(--card); color:var(--text); border:1px solid var(--border); border-radius:var(--radius); padding:.6rem .75rem;"
+                        placeholder="Search categories…" autocomplete="off">
+                    <button id="category-clear" type="button" class="btn"
+                        style="background:transparent; color:var(--link); border:1px solid var(--border); border-radius:var(--radius); padding:.45rem .9rem; font-weight:700;">
+                        Clear
+                    </button>
+                </div>
+            </form>
+
+            <!-- Grid of category tiles -->
+            <div id="category-list" class="row g-3">
                 {% for category in categories %}
                 <div class="col-6 col-md-4 col-lg-3 category-card">
                     <a href="{% url 'articles:category' categoryValue=category.slug %}"
-                        class="d-block w-100 text-decoration-none text-center fw-bold fst-italic opacity-80 border rounded-5 p-3 neon-green-hover category-name">
+                        class="d-flex align-items-center justify-content-center text-decoration-none text-center fw-bold category-name cb-cat-tile">
                         {{ category.name }}
                     </a>
                 </div>
                 {% endfor %}
-
             </div>
         </div>
 
         <!-- Right: Sidebar -->
         <div class="col-12 col-lg-4">
-            <div class="sticky-top" style="top:120px;">
-                <div class="mt-4">
+            <aside class="sticky-top" style="top:120px;">
+                <div class="mt-1">
                     {% include "email_marketing/public/email-subscribers.html" %}
                 </div>
-            </div>
+            </aside>
         </div>
-
     </div>
 </div>
 
-<!-- 🔍 Search Script -->
 <script>
-    const searchInput = document.getElementById("category-search");
-    const cards = document.querySelectorAll(".category-card");
+    (() => {
+        const input = document.getElementById('category-search');
+        const clearBtn = document.getElementById('category-clear');
+        const cards = document.querySelectorAll('#category-list .category-card');
 
-    searchInput.addEventListener("input", () => {
-        const searchTerm = searchInput.value.trim().toLowerCase();
+        function applyFilter() {
+            const q = (input.value || '').toLowerCase().trim();
+            cards.forEach(card => {
+                const link = card.querySelector('.category-name');
+                const name = (link?.textContent || '').toLowerCase();
+                const match = !q || name.includes(q);
+                card.style.display = match ? '' : 'none';
+                link?.classList.toggle('glow-match', !!q && match);
+            });
+        }
 
-        cards.forEach(card => {
-            const link = card.querySelector("a");
-            const name = link.innerText.toLowerCase();
+        // Filter on typing
+        input.addEventListener('input', applyFilter, { passive: true });
 
-            if (!searchTerm) {
-                card.style.display = "block";
-                link.classList.remove("glow-match");
-            } else if (name.includes(searchTerm)) {
-                card.style.display = "block";
-                link.classList.add("glow-match");
-            } else {
-                card.style.display = "none";
-                link.classList.remove("glow-match");
+        // Clear & restore full list
+        function clearAndRestore() {
+            input.value = '';
+            applyFilter();   // <- this restores all
+            input.focus();
+        }
+
+        clearBtn?.addEventListener('click', clearAndRestore);
+
+        // Esc also clears & restores
+        input.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                e.preventDefault();
+                clearAndRestore();
             }
         });
-    });
+    })();
 </script>
 
-<!-- Glow Style -->
+
 <style>
+    /* Category tiles follow brand tokens */
+    .cb-cat-tile {
+        width: 100%;
+        min-height: 54px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: var(--card);
+        color: var(--link);
+        padding: .6rem .7rem;
+        box-shadow: var(--shadow-sm);
+        transition: transform .12s ease, box-shadow .18s ease, border-color .18s ease, background .18s ease;
+    }
+
+    .cb-cat-tile:hover {
+        transform: translateY(-1px);
+        border-color: color-mix(in oklab, var(--brand) 55%, var(--border));
+        box-shadow: 0 8px 24px rgba(0, 0, 0, .16);
+        background: var(--card-hover, rgba(255, 255, 255, .04));
+    }
+
+    /* Subtle highlight when a *typed* query matches */
     .glow-match {
-        border: 2px solid #18f37f !important;
-        box-shadow: 0 0 10px #18f37f;
+        border-color: var(--brand) !important;
+        box-shadow: 0 0 0 2px color-mix(in oklab, var(--brand) 35%, transparent);
     }
 </style>
 {% endblock %}

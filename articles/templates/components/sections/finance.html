@@ -1,158 +1,106 @@
-<div class="container my-2">
+{% load static cats %}
+
+
+
+<section class="container my-4">
   <!-- Title bar -->
-  <div class="my-2">
-    <div class="row align-items-center mt-2">
-      <div class="col-auto d-flex align-items-center">
-        <h3 style="
-                        font-weight: bold;
-                        margin: 0;
-                        font-size: 1.2rem;">
-          Business & Finance
-        </h3>
-      </div>
-      <div class="col mt-1">
-        <hr style="border-top: 1px solid #555; margin: 0;">
-      </div>
-      <div class="col-auto">
-        <a href="/category/business-finance" style="
-                    text-decoration: none;
-                    font-weight: bold;
-                    font-size: 1rem;
-                    margin:0;">
-          View All
-        </a>
-      </div>
+  <div class="row align-items-center mt-2">
+    <div class="col-auto d-flex align-items-center">
+      <h3 class="m-0 fw-bold" style="font-size:1.2rem; color: var(--heading);">
+        Business &amp; Finance
+      </h3>
+    </div>
+    <div class="col mt-1">
+      <hr class="m-0" style="border:0; border-top:1px solid var(--border);">
+    </div>
+    <div class="col-auto">
+      <a href="/category/business-finance"
+         class="fw-bold text-decoration-none"
+         style="color: var(--link);">
+        View All
+      </a>
     </div>
   </div>
 
-  <!-- Cards Grid -->
-  {% load static cats %}
-
-  <div class="my-2">
-    <div class="container mt-4">
-      <div class="row g-3 d-flex">
-
-        {# ── First large card ── #}
-        {% with a=finance_articles|first %}
-        {% if a %}
-        {% first_matching_cat a.categories.all 'finance' 'business' as fb_label %}
-        <div class="col-12 col-lg-4 order-1 d-flex">
-          <article class="card border-0 w-100 h-100">
-            <div class="ratio ratio-16x9 image-container">
-              <a href="{% url 'articles:article_page' slug=a.slug %}" class="text-decoration-none">
-                {% if a.cover_image %}
-                <img src="{{ a.cover_image.url }}" class="zoom-image card-img-top object-fit-cover" alt="{{ a.title }}"
-                  loading="lazy">
-                {% else %}
-                <img src="{% static 'images/logo/if-no-image-this-is-base.png' %}"
-                  class="zoom-image card-img-top object-fit-cover" alt="{{ a.title }}" loading="lazy">
-                {% endif %}
-              </a>
+  <!-- Horizontal scroll strip (8 cards) -->
+  <div class="cb-hstrip mt-3">
+    <div class="cb-hstrip-track d-flex flex-nowrap overflow-auto gap-3 pb-2">
+      {% for fa in finance_articles|slice:":8" %}
+      <article class="cb-hcard cb-card bg-transparent flex-shrink-0" style="width: 320px;">
+        <div class="position-relative">
+          <a href="{% url 'articles:article_page' slug=fa.slug %}" class="d-block text-decoration-none">
+            <div class="ratio ratio-21x9 rounded-12 overflow-hidden">
+              {% if fa.cover_image %}
+                <img src="{{ fa.cover_image.url }}" alt="{{ fa.title }}" class="w-100 h-100" style="object-fit:cover;" loading="lazy">
+              {% else %}
+                <img src="{% static 'images/logo/if-no-image-this-is-base.png' %}" alt="{{ fa.title }}" class="w-100 h-100" style="object-fit:cover;" loading="lazy">
+              {% endif %}
             </div>
+          </a>
 
-            <div class="card-body d-flex flex-column p-0">
-              <a href="{% url 'articles:article_page' slug=a.slug %}" class="mt-2 text-decoration-none">
-                <h5 class="card-title fw-bold mt-1">{{ a.title }}</h5>
-              </a>
-
-              <!-- meta pinned to bottom -->
-              <div class="d-flex align-items-center gap-2 small text-muted mt-auto pt-2">
-                <span>By {{ a.author.name }}</span>
-                <span>|</span>
-                <span class="convert-time-hours" data-time="{{ a.publish_at|date:'c' }}"></span>
-                {% if fb_label %}
-                <span>|</span>
-                <span class="text-uppercase {% cat_chip_class a.categories.all %}">{{ fb_label }}</span>
-                {% endif %}
-              </div>
-            </div>
-          </article>
-        </div>
-        {% endif %}
-        {% endwith %}
-
-        {# ── Second large card ── #}
-        {% with b=finance_articles|slice:"1:2"|first %}
-        {% if b %}
-        {% first_matching_cat b.categories.all 'finance' 'business' as fb_label %}
-        <div class="col-12 col-lg-4 order-3 order-lg-2 d-flex">
-          <article class="card border-0 w-100 h-100">
-            <div class="ratio ratio-16x9 image-container">
-              <a href="{% url 'articles:article_page' slug=b.slug %}" class="text-decoration-none">
-                {% if b.cover_image %}
-                <img src="{{ b.cover_image.url }}" class="zoom-image card-img-top object-fit-cover" alt="{{ b.title }}"
-                  loading="lazy">
-                {% else %}
-                <img src="{% static 'images/logo/if-no-image-this-is-base.png' %}"
-                  class="zoom-image card-img-top object-fit-cover" alt="{{ b.title }}" loading="lazy">
-                {% endif %}
-              </a>
-            </div>
-
-            <div class="card-body d-flex flex-column p-0">
-              <a href="{% url 'articles:article_page' slug=b.slug %}" class="text-decoration-none mt-2">
-                <h5 class="card-title fw-bold mt-1">{{ b.title }}</h5>
-              </a>
-
-              <!-- meta pinned to bottom -->
-              <div class=" d-flex align-items-center gap-2 small text-muted mt-auto pt-2">
-                <span>By {{ b.author.name }}</span>
-                <span>|</span>
-                <span class="convert-time-hours" data-time="{{ b.publish_at|date:'c' }}"></span>
-                {% if fb_label %}
-                <span>|</span>
-                <span class="text-uppercase {% cat_chip_class b.categories.all %}">{{ fb_label }}</span>
-                {% endif %}
-              </div>
-            </div>
-          </article>
-        </div>
-        {% endif %}
-        {% endwith %}
-        {# ── Column with stacked small cards (items 3–6) ── #}
-        {% with rest=finance_articles|slice:"2:7" %}
-        {% if rest %}
-        <div class="col-12 col-lg-4 order-2 order-lg-3">
-          <div class="d-flex flex-column gap-3">
-            {% for article in rest %}
-            {% first_matching_cat article.categories.all 'finance' 'business' as fb_label %}
-            <a href="{% url 'articles:article_page' slug=article.slug %}" class="text-decoration-none">
-              <div class="image-container card border-0 d-flex flex-row align-items-center">
-
-                <div class="card-body p-2">
-                  {% if fb_label %}
-                  <small
-                    class="text-uppercase {% cat_chip_class article.categories.all %} d-block mb-1">{{fb_label}}</small>
-                  {% endif %}
-                  <h6 class="card-title fw-bold mb-0">{{ article.title }}</h6>
-                </div>
-                {% if article.cover_image %}
-                <img src="{{ article.cover_image.url }}"
-                  class="zoom-image rounded-start img-fluid w-25 flex-shrink-0 object-fit-cover"
-                  alt="{{ article.title }}" loading="lazy">
-                {% else %}
-                <img src="{% static 'images/logo/if-no-image-this-is-base.png' %}"
-                  class="zoom-image rounded-start img-fluid w-25 flex-shrink-0 object-fit-cover"
-                  alt="{{ article.title }}" loading="lazy">
-                {% endif %}
-              </div>
-            </a>
-            {% endfor %}
+          <!-- on-image chips + scrim -->
+          <span class="cb-hscrim position-absolute bottom-0 start-0 end-0"></span>
+          <div class="position-absolute bottom-0 start-0 end-0 p-2 d-flex flex-wrap gap-2">
+            {% with cats=fa.categories.all|slice:":2" %}
+              {% for cat in cats %}
+                <a href="{% url 'articles:category' categoryValue=cat.slug %}"
+                   class="cb-chip cb-chip--onimg text-decoration-none">{{ cat.name }}</a>
+              {% endfor %}
+            {% endwith %}
           </div>
         </div>
-        {% endif %}
-        {% endwith %}
 
-      </div>
+        <div class="card-body d-flex flex-column p-2">
+          <h6 class="fw-bold mb-2 cb-h-title" style="color: var(--heading);">
+            <a href="{% url 'articles:article_page' slug=fa.slug %}"
+               class="text-decoration-none" style="color: var(--link);">
+              {{ fa.title }}
+            </a>
+          </h6>
+          <div class="mt-auto pt-1 small d-flex align-items-center gap-1 article-meta">
+            <span>By {{ fa.author.name }}</span>
+            <span>·</span>
+            <span class="convert-time-hours" data-time="{{ fa.publish_at|date:'c' }}"></span>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
     </div>
   </div>
+</section>
 
-  <style>
-    .object-fit-cover {
-      object-fit: cover;
-    }
-  </style>
+<style>
+  /* Horizontal strip */
+.cb-hstrip { -webkit-overflow-scrolling: touch; }
+.cb-hstrip-track { scrollbar-width: thin; }
+.cb-hstrip-track::-webkit-scrollbar { height: 8px; }
+.cb-hstrip-track::-webkit-scrollbar-thumb { background: #3B3B42; border-radius: 8px; }
 
+/* On-image scrim + chips */
+.cb-hscrim{
+  pointer-events: none;
+  height: 52px;
+  background: linear-gradient(to top, rgba(0,0,0,.55), rgba(0,0,0,0));
+  border-bottom-left-radius: 12px;
+  border-bottom-right-radius: 12px;
+}
+.cb-chip--onimg{
+  background: rgba(255,255,255,.92);
+  color: #111;
+  border: 1px solid var(--border);
+}
+[data-bs-theme="dark"] .cb-chip--onimg{
+  background: rgba(20,20,20,.92);
+  color: #fff;
+  border: 1px solid var(--border);
+}
 
+/* Card & text */
+.cb-hcard { border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); }
+.cb-h-title a:hover { color: var(--link-hover) !important; }
+.article-meta { color: var(--muted); }
 
-</div>
+/* Keep 21:9 helper consistent if not using Bootstrap ratio */
+.ratio-21x9 { aspect-ratio: 21/9; }
+
+</style>

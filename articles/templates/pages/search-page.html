@@ -1,67 +1,103 @@
 {% extends 'base.html' %}
-{% load static %}
+{% load static banners %}
 
 {% block generic_html_tags %}
-<title>xxxxxx | Search articles</title>
-<meta name="description" content="| xxxxxx">
-<link rel="canonical" href="https://www.xxxxxx/search" />
+  <title>xxxxxx | Search articles</title>
+  <meta name="description" content="Search xxxxxx for the latest articles.">
+  <link rel="canonical" href="https://www.xxxxxx/search" />
 
-<!--  SEO | OG Tags -->
-<meta property="og:title" content="xxxxxx | Search articles" />
-<meta property="og:description" content=" xxxxxx" />
-<meta property="og:url" content="https://www.xxxxxx/search" />
-<meta property="og:image" itemprop="image" content="{% static 'images/logo/xxxx-logo-300x40.svg' %}">
+  <!-- OG -->
+  <meta property="og:title" content="xxxxxx | Search articles" />
+  <meta property="og:description" content="Search xxxxxx for the latest articles." />
+  <meta property="og:url" content="https://www.xxxxxx/search" />
+  <meta property="og:image" content="{% static 'images/logo/xxxx-logo-300x40.svg' %}">
 {% endblock %}
-{% block content_wrapper %}
-<div class="container mt-2">
 
-  <!-- Search Form -->
-  <div class="m-4 my-5 d-flex justify-content-center">
-    <form id="searchContainer" method="get" action="{% url 'articles:search_articles' %}" class="search-bar"
-      style="width:500px;">
-      <div class="d-flex">
-        <input type="text" name="query" value="{{ query }}"
-          class="form-control bg-dark border-0 text-light rounded-start px-3 flex-grow-1"
-          placeholder="What are you searching for?" style="height:45px;">
-        <button class="btn px-4 rounded-end" style="background:#7A3CF0;">
-          <i class="bi bi-search text-white"></i>
-        </button>
-      </div>
+{% block content_wrapper %}
+<div class="container my-4">
+
+  {# Header bar #}
+  <div class="row align-items-center mb-3">
+    <div class="col-auto d-flex align-items-center">
+      <h3 class="m-0 fw-bold" style="font-size:1.2rem; color:var(--heading);">Search</h3>
+    </div>
+    <div class="col mt-1">
+      <hr class="m-0" style="border:0; border-top:1px solid var(--border);">
+    </div>
+  </div>
+
+  {# Search form (centered) #}
+  <div class="d-flex justify-content-center mb-4">
+    <form method="get" action="{% url 'articles:search_articles' %}" class="cb-searchbar" style="width:min(640px,100%);">
+      <input
+        type="text"
+        name="query"
+        value="{{ query }}"
+        class="form-control cb-search-input"
+        placeholder="What are you searching for?"
+        aria-label="Search articles">
+      <button class="btn cb-search-btn" type="submit" aria-label="Search">
+        <i class="bi bi-search"></i>
+      </button>
     </form>
   </div>
 
-  <!-- Div wrapper main content and sidebar -->
-  <div class="container mt-5">
-    <div class="row gx-4">
+  <div class="row gx-4 gy-4">
+    <!-- Results -->
+    <div class="col-12 col-lg-8">
+      {% if query %}
+        <div class="mb-2 d-flex align-items-baseline gap-2">
+          <h4 class="m-0" style="color:var(--heading);">Results for “{{ query }}”</h4>
+          <small class="text-muted">({{ total_results }} found)</small>
+        </div>
 
-      <!-- Main Content Column -->
-      <div class="col-12 col-lg-8">
-        <!-- HTMX Load More Container -->
-        {% if query %}
-        <h4>Results for "{{ query }}"</h4>
-        <small class="text-muted">({{ total_results }} found)</small>
         <div id="article-list-container">
           {% include 'cotton/article_list.html' %}
         </div>
-        {% endif %}
-      </div>
-
-      <!-- Sidebar Column -->
-      <div class="col-12 col-lg-4">
-        <div class="sticky-top" style="top:120px;">
-          {% load banners %}
-          <div class="banner-sidebar">
-            <aside>
-              {% render_banner "sidebar" %}
-            </aside>
-          </div>
-          <div class="mt-4">
-            {% include 'email_marketing/public/email-subscribers.html' %}
-          </div>
+      {% else %}
+        <div class="cb-card p-3">
+          <p class="mb-0 small" style="color:var(--muted);">
+            Type something above to search articles.
+          </p>
         </div>
-      </div>
+      {% endif %}
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-12 col-lg-4">
+      <aside class="sticky-top" style="top:120px;">
+        <div class="banner-sidebar">
+          {% render_banner "sidebar" %}
+        </div>
+        <div class="mt-4">
+          {% include 'email_marketing/public/email-subscribers.html' %}
+        </div>
+      </aside>
     </div>
   </div>
 </div>
 
+{# Local styles reuse your design tokens #}
+<style>
+  .cb-searchbar{ display:flex; align-items:center; gap:.5rem; }
+  .cb-search-input{
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: .6rem .8rem;
+    height: 44px;
+    flex: 1 1 auto;
+  }
+  .cb-search-btn{
+    background: var(--brand);
+    color: #000;
+    border: 1px solid var(--brand);
+    border-radius: var(--radius);
+    height: 44px;
+    padding: 0 .9rem;
+    font-weight: 800;
+  }
+  .cb-search-btn:hover{ filter: brightness(.95); }
+</style>
 {% endblock %}

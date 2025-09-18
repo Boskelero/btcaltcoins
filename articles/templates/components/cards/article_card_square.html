@@ -1,10 +1,9 @@
 {% load static %}
-<!-- # Using this in web3 section and Altcoins -->
-{% load static %}
+{# Using this in Web3 / Altcoins grids #}
 <div class="col-6 col-md-4 d-flex justify-content-center">
-  <article class="d-flex flex-column w-100 h-100" style="max-width:320px;">
-    <a href="{% url 'articles:article_page' slug=article.slug %}" class="text-decoration-none d-block">
-      <div class="thumb">
+  <article class="article-card-square cb-card d-flex flex-column w-100 h-100" style="max-width:320px;">
+    <a href="{% url 'articles:article_page' slug=article.slug %}" class="d-block text-decoration-none">
+      <div class="thumb" style="border-radius:12px;">
         {% if article.cover_image %}
           <img
             class="zoom-image"
@@ -12,9 +11,8 @@
             alt="{{ article.title }}"
             loading="lazy"
             decoding="async"
-            width="800" height="450"   
-            sizes="(min-width:768px) 320px, 45vw"
-          >
+            width="800" height="450"
+            sizes="(min-width:768px) 320px, 45vw">
         {% else %}
           <img
             class="zoom-image"
@@ -23,24 +21,46 @@
             loading="lazy"
             decoding="async"
             width="800" height="450"
-            sizes="(min-width:768px) 320px, 45vw"
-          >
+            sizes="(min-width:768px) 320px, 45vw">
         {% endif %}
       </div>
     </a>
 
-    <div class="pt-2 d-flex flex-column flex-grow-1">
-      <h6 class="fw-bold mb-2">
-        <a href="{% url 'articles:article_page' slug=article.slug %}" class="text-decoration-none">
+    <div class="p-2 d-flex flex-column flex-grow-1">
+      {# Category chip from `label` (web3/altcoins). Links to category page. #}
+      {% if label %}
+        <div class="my-1">
+          <a href="{% url 'articles:category' categoryValue=label %}"
+             class="cb-chip orange">{{ label|title }}</a>
+        </div>
+      {% endif %}
+
+      <h6 class="fw-bold my-2" style="color: var(--heading);">
+        <a href="{% url 'articles:article_page' slug=article.slug %}"
+           class="text-decoration-none"
+           style="color: var(--link);">
           {{ article.title }}
         </a>
       </h6>
-      <p class="small text-muted mt-auto mb-0">
-        <span class="text-info">By {{ article.author.name }}</span> |
+
+      <p class="article-meta small mt-auto mb-0">
+        By {{ article.author.name }} ·
         <span class="convert-time-hours" data-time="{{ article.publish_at|date:'c' }}"></span>
-        {% if label %} | <span class="text-success">{{ label }}</span>{% endif %}
       </p>
     </div>
   </article>
 </div>
 
+
+<style>
+  .article-card-square.cb-card{
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.article-meta{ color: var(--muted); }
+.article-meta a{ color: var(--link); text-decoration:none; }
+.article-meta a:hover{ color: var(--link-hover); }
+
+</style>

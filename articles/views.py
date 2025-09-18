@@ -70,8 +70,12 @@ def home_page(request):
         .order_by("-publish_at")
     )
 
-    latest_news = [pinned_article] + list(other_articles[:3]) if pinned_article else list(other_articles[:4])
-
+    # We need EXACTLY 7 for the intro (3 top + 4 below)
+    if pinned_article:
+        latest_news = [pinned_article] + list(other_articles[:6])  # 1 + 6 = 7
+    else:
+        latest_news = list(other_articles[:7])  
+        
     # Press releases
     press_releases = (
         Article.objects.filter(published=True, is_featured=False, categories__slug__iexact="press-release")
