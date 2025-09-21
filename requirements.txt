@@ -13,6 +13,7 @@ charset-normalizer==3.3.2
 colorama==0.4.6
 cssselect==1.2.0
 distro==1.9.0
+dj-database-url==3.0.1
 Django==4.2.13
 django-appconf==1.0.6
 django-browser-reload==1.18.0
@@ -62,7 +63,6 @@ parse==1.20.2
 pillow==11.3.0
 proto-plus==1.26.1
 protobuf==6.31.1
-psycopg2==2.9.9
 psycopg2-binary==2.9.9
 pyaes==1.6.1
 pyasn1==0.6.1
@@ -104,5 +104,6 @@ uuid==1.30
 w3lib==2.2.1
 websocket-client==1.8.0
 websockets==10.4
+whitenoise==6.11.0
 wsproto==1.2.0
 zipp==3.19.2

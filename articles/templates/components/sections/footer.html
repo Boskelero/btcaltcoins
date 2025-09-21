@@ -7,7 +7,8 @@
             {# 1 ▸ LOGO — centred on mobile, left on ≥ lg #}
             <div class="col-12 text-center text-lg-start order-1">
                 <a href="/">
-                    <img src="{% static 'images/logo/logo-300x40.svg' %}" class="img-fluid" alt="xxxx" loading="lazy">
+                    <img src="{% static 'images/logo/logo-300x40-white.svg' %}" class="img-fluid" alt="xxxx"
+                        loading="lazy">
                 </a>
             </div>
 
@@ -15,7 +16,9 @@
             <div class="col-12 col-lg-6 order-2 text-secondary">
 
                 <p class="small opacity-90">
-                    <strong>xxxx</strong> Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley
+                    <strong>xxxx</strong> Lorem Ipsum is simply dummy text of the printing and typesetting industry.
+                    Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown
+                    printer took a galley
                 </p>
 
                 {# ——— MOBILE ACCORDION (hidden on lg) ——— #}
@@ -31,10 +34,13 @@
                             </h2>
                             <div id="acc-quick" class="accordion-collapse collapse" data-bs-parent="#footerAcc">
                                 <ul class="list-unstyled small ps-3 mb-3">
-                                    <li><a href="/tag/bitcoin" class="text-secondary text-decoration-none">Bitcoin</a></li>
-                                    <li><a href="/tag/ethereum" class="text-secondary text-decoration-none">Ethereum</a></li>
+                                    <li><a href="/tag/bitcoin" class="text-secondary text-decoration-none">Bitcoin</a>
+                                    </li>
+                                    <li><a href="/tag/ethereum" class="text-secondary text-decoration-none">Ethereum</a>
+                                    </li>
                                     <li><a href="/tag/xrp" class="text-secondary text-decoration-none">XRP</a></li>
-                                    <li><a href="/category/altcoins" class="text-secondary text-decoration-none">Altcoins</a></li>
+                                    <li><a href="/category/altcoins"
+                                            class="text-secondary text-decoration-none">Altcoins</a></li>
                                 </ul>
                             </div>
                         </div>
@@ -51,7 +57,8 @@
                                     <li><a href="mailto:contact@xxx.xxx"
                                             class="text-secondary text-decoration-none">Contact</a></li>
                                     <li>
-                                        <a href="{% url 'login' %}?next={% url 'author:dashboard' %}" class="text-danger text-decoration-none">
+                                        <a href="{% url 'login' %}?next={% url 'author:dashboard' %}"
+                                            class="text-danger text-decoration-none">
                                             Login
                                         </a>
                                     </li>
@@ -85,14 +92,28 @@
                 {# — Disclaimer & legal links (shown everywhere) — #}
                 <small class="d-block" style="font-size:0.8rem;">
                     <b class="text-danger">Disclaimer:</b>
-                    Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley
+                    Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the
+                    industry's standard dummy text ever since the 1500s, when an unknown printer took a galley
                 </small>
 
                 <div class="mt-3">
-                    <a href="/terms-and-conditions" class="me-3 text-decoration-none text-secondary small">Terms</a>
-                    <a href="/privacy-policy" class="me-3 text-decoration-none text-secondary small">Privacy</a>
-                    <a href="/editorial-policy" class="text-decoration-none text-secondary small">Editorial</a>
+                    <!-- Links -->
+                    <a href="/terms-and-conditions" class="me-3 text-decoration-none small"
+                        style="color:var(--link);">Terms</a>
+                    <a href="/privacy-policy" class="me-3 text-decoration-none small"
+                        style="color:var(--link);">Privacy</a>
+                    <a href="/editorial-policy" class="text-decoration-none small"
+                        style="color:var(--link);">Editorial</a>
+
+                    <!-- Copyright (center on mobile, left on lg+) -->
+                    <div
+                        class="my-2 d-flex gap-2 align-items-center justify-content-center justify-content-lg-start small">
+                        <span class="text-muted m-0">© {{ now|date:"Y" }} BTCAltcoins</span>
+                        <span class="d-none d-lg-inline text-muted" aria-hidden="true">·</span>
+                        <span class="text-muted">All rights reserved.</span>
+                    </div>
                 </div>
+
             </div>
 
             {# 3 ▸ DESKTOP 3-COLUMN LINKS (hidden on mobile) #}
@@ -104,7 +125,8 @@
                             <li><a href="/tag/bitcoin" class="text-secondary text-decoration-none">Bitcoin</a></li>
                             <li><a href="/tag/ethereum" class="text-secondary text-decoration-none">Ethereum</a></li>
                             <li><a href="/tag/xrp" class="text-secondary text-decoration-none">XRP</a></li>
-                            <li><a href="/category/altcoins" class="text-secondary text-decoration-none">Altcoins</a></li>
+                            <li><a href="/category/altcoins" class="text-secondary text-decoration-none">Altcoins</a>
+                            </li>
                         </ul>
                     </div>
 
@@ -123,14 +145,15 @@
                         <h6 class="text-light">Company</h6>
                         <ul class="list-unstyled small">
                             <li><a href="/" class="text-secondary text-decoration-none">About&nbsp;Us</a></li>
-                            <li><a href="mailto:contact@xxxx"
-                                    class="text-secondary text-decoration-none">Contact</a></li>
+                            <li><a href="mailto:contact@xxxx" class="text-secondary text-decoration-none">Contact</a>
+                            </li>
                             <li>
-                                <a href="{% url 'login' %}?next={% url 'author:dashboard' %}" class="text-danger text-decoration-none">
+                                <a href="{% url 'login' %}?next={% url 'author:dashboard' %}"
+                                    class="text-danger text-decoration-none">
                                     Login
                                 </a>
                             </li>
-                                    
+
                         </ul>
                     </div>
 
