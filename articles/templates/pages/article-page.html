@@ -12,8 +12,12 @@
 <title>{{ article.meta_title }}</title>
 <meta name="description" content="{{ article.meta_description }}">
 <link rel="canonical" href="https://www.xxxxx/article/{{ article.slug }}">
+
 {% if article.keywords %}
-<meta name="keywords" content="{{ article.keywords }}">{% endif %}
+<meta name="keywords" content="{{ article.keywords }}">
+{% elif article.tags.all %}
+<meta name="keywords" content="{{ article.tags.names|join:', ' }}">
+{% endif %}
 
 <meta property="og:type" content="article">
 <meta property="og:title" content="{{ article.meta_title }}">
@@ -42,7 +46,7 @@
 {% block content_wrapper %}
 
 {# ─────────────────────────────────────────────── #}
-{# 1 ▸ Preview countdown (unchanged) #}
+{# 1 ▸ Preview countdown #}
 {# ─────────────────────────────────────────────── #}
 {% if preview %}
 <div class="container my-3">
@@ -73,7 +77,7 @@
 <div class="container mt-2 mt-md-4">
     <div class="row gx-4">
 
-        {% if article.author %}
+
         <!-- A) Main column -->
         <div class="col-12 col-lg-8">
 
@@ -114,10 +118,13 @@
             <div
                 class="my-3 d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center small text-muted mb-3">
                 <div class="d-flex gap-2 mb-2 mb-md-0">
+                    {% if article.author %}
+
                     <span>By&nbsp;
                         <a href="{% url 'author:author-page' slug=article.author.slug %}"
                             class="fw-semibold text-info opacity-75">{{ article.author }}</a>
                     </span>
+                    {% endif %}
                     <span class="opacity-50">|</span>
                     <span>Published: <span class="convert-time-ago"
                             data-time="{{ article.publish_at|date:'c' }}"></span></span>
@@ -161,7 +168,7 @@
                 <main class="col-12 col-lg">
                     {# inline social row if you want #}
                     <div class="d-block d-lg-none">
-                    {% include 'components/navbars/copy-article-to-social.html' %}
+                        {% include 'components/navbars/copy-article-to-social.html' %}
                     </div>
                     <style>
                         .cb-share-rail {
@@ -240,8 +247,7 @@
                     <div class="d-flex mt-3" style="font-style:italic; color:#E8713B; opacity:0.7;">
                         <small class="m-1">Tags: </small>
                         {% for tag in article.tags.all %}
-                        <small class="m-1"><a href="{% url 'articles:tag' tag_value=tag.slug %}">#{{ tag.name
-                                }}</a></small>{% if not forloop.last %}<small class="m-1">,</small>{% endif %}
+                        <small class="m-1"><a href="{% url 'articles:tag' tag_value=tag.slug %}">#{{ tag.name }}</a></small>{% if not forloop.last %}<small class="m-1">,</small>{% endif %}
                         {% endfor %}
                     </div>
                     {% endif %}
@@ -268,7 +274,7 @@
             </div><!-- /row g-3 -->
 
         </div><!-- /col-12 col-lg-8 -->
-        {% endif %}
+
 
         <!-- B) Sidebar column -->
         <div class="col-12 col-lg-4 my-3">
@@ -278,10 +284,10 @@
                 {% for news in latest_news %}
                 <div class="d-flex align-items-start gap-3 p-2 rounded-3 mb-2">
                     {% if news.cover_image %}
-                    <a href="{% url 'articles:article_page' slug=news.slug %}" class="flex-shrink-0">
+                    <!-- <a href="{% url 'articles:article_page' slug=news.slug %}" class="flex-shrink-0">
                         <img src="{{ news.cover_image.url }}" alt="{{ news.title|truncatechars:1 }}"
                             style="width:80px; height:80px; object-fit:cover; border-radius:4px;" loading="lazy">
-                    </a>
+                    </a> -->
                     {% endif %}
                     <div class="flex-grow-1">
                         <a href="{% url 'articles:article_page' slug=news.slug %}"

@@ -3,24 +3,39 @@
 
 
 <section class="container my-4">
-  <!-- Title bar -->
-  <div class="row align-items-center mt-2">
+
+  <div class="row align-items-center my-4">
+    <!-- Title -->
     <div class="col-auto d-flex align-items-center">
-      <h3 class="m-0 fw-bold" style="font-size:1.2rem; color: var(--heading);">
-        Business &amp; Finance
+      <h3 style="
+          font-weight:600;
+          margin: 0;
+          font-size: 1.2rem;
+          color: var(--heading);">Business &amp; Finance
       </h3>
     </div>
+
     <div class="col mt-1">
-      <hr class="m-0" style="border:0; border-top:1px solid var(--border);">
+      <hr style="
+        border: 0;
+        border-top: 1px solid var(--border);
+        margin: 0;">
     </div>
+
+    <!-- "View All" Link on the Right -->
     <div class="col-auto">
-      <a href="/category/business-finance"
-         class="fw-bold text-decoration-none"
-         style="color: var(--link);">
+      <a href="{% url 'articles:category' categoryValue='finance+business' %}" style="
+          text-decoration: none;
+          font-weight:600;
+          font-size: 1rem;
+          margin: 0;
+          color: var(--link);">
         View All
       </a>
     </div>
   </div>
+
+
 
   <!-- Horizontal scroll strip (8 cards) -->
   <div class="cb-hstrip mt-3">
@@ -31,9 +46,11 @@
           <a href="{% url 'articles:article_page' slug=fa.slug %}" class="d-block text-decoration-none">
             <div class="ratio ratio-21x9 rounded-12 overflow-hidden">
               {% if fa.cover_image %}
-                <img src="{{ fa.cover_image.url }}" alt="{{ fa.title }}" class="w-100 h-100" style="object-fit:cover;" loading="lazy">
+              <img src="{{ fa.cover_image.url }}" alt="{{ fa.title }}" class="w-100 h-100" style="object-fit:cover;"
+                loading="lazy">
               {% else %}
-                <img src="{% static 'images/logo/if-no-image-this-is-base.png' %}" alt="{{ fa.title }}" class="w-100 h-100" style="object-fit:cover;" loading="lazy">
+              <img src="{% static 'images/logo/if-no-image-this-is-base.png' %}" alt="{{ fa.title }}"
+                class="w-100 h-100" style="object-fit:cover;" loading="lazy">
               {% endif %}
             </div>
           </a>
@@ -42,18 +59,18 @@
           <span class="cb-hscrim position-absolute bottom-0 start-0 end-0"></span>
           <div class="position-absolute bottom-0 start-0 end-0 p-2 d-flex flex-wrap gap-2">
             {% with cats=fa.categories.all|slice:":2" %}
-              {% for cat in cats %}
-                <a href="{% url 'articles:category' categoryValue=cat.slug %}"
-                   class="cb-chip cb-chip--onimg text-decoration-none">{{ cat.name }}</a>
-              {% endfor %}
+            {% for cat in cats %}
+            <a href="{% url 'articles:category' categoryValue=cat.slug %}"
+              class="cb-chip cb-chip--onimg text-decoration-none">{{ cat.name }}</a>
+            {% endfor %}
             {% endwith %}
           </div>
         </div>
 
         <div class="card-body d-flex flex-column p-2">
           <h6 class="fw-bold mb-2 cb-h-title" style="color: var(--heading);">
-            <a href="{% url 'articles:article_page' slug=fa.slug %}"
-               class="text-decoration-none" style="color: var(--link);">
+            <a href="{% url 'articles:article_page' slug=fa.slug %}" class="text-decoration-none"
+              style="color: var(--link);">
               {{ fa.title }}
             </a>
           </h6>
@@ -71,36 +88,61 @@
 
 <style>
   /* Horizontal strip */
-.cb-hstrip { -webkit-overflow-scrolling: touch; }
-.cb-hstrip-track { scrollbar-width: thin; }
-.cb-hstrip-track::-webkit-scrollbar { height: 8px; }
-.cb-hstrip-track::-webkit-scrollbar-thumb { background: #3B3B42; border-radius: 8px; }
+  .cb-hstrip {
+    -webkit-overflow-scrolling: touch;
+  }
 
-/* On-image scrim + chips */
-.cb-hscrim{
-  pointer-events: none;
-  height: 52px;
-  background: linear-gradient(to top, rgba(0,0,0,.55), rgba(0,0,0,0));
-  border-bottom-left-radius: 12px;
-  border-bottom-right-radius: 12px;
-}
-.cb-chip--onimg{
-  background: rgba(255,255,255,.92);
-  color: #111;
-  border: 1px solid var(--border);
-}
-[data-bs-theme="dark"] .cb-chip--onimg{
-  background: rgba(20,20,20,.92);
-  color: #fff;
-  border: 1px solid var(--border);
-}
+  .cb-hstrip-track {
+    scrollbar-width: thin;
+  }
 
-/* Card & text */
-.cb-hcard { border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); }
-.cb-h-title a:hover { color: var(--link-hover) !important; }
-.article-meta { color: var(--muted); }
+  .cb-hstrip-track::-webkit-scrollbar {
+    height: 8px;
+  }
 
-/* Keep 21:9 helper consistent if not using Bootstrap ratio */
-.ratio-21x9 { aspect-ratio: 21/9; }
+  .cb-hstrip-track::-webkit-scrollbar-thumb {
+    background: #3B3B42;
+    border-radius: 8px;
+  }
 
+  /* On-image scrim + chips */
+  .cb-hscrim {
+    pointer-events: none;
+    height: 52px;
+    background: linear-gradient(to top, rgba(0, 0, 0, .55), rgba(0, 0, 0, 0));
+    border-bottom-left-radius: 12px;
+    border-bottom-right-radius: 12px;
+  }
+
+  .cb-chip--onimg {
+    background: rgba(255, 255, 255, .92);
+    color: #111;
+    border: 1px solid var(--border);
+  }
+
+  [data-bs-theme="dark"] .cb-chip--onimg {
+    background: rgba(20, 20, 20, .92);
+    color: #fff;
+    border: 1px solid var(--border);
+  }
+
+  /* Card & text */
+  .cb-hcard {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+  }
+
+  .cb-h-title a:hover {
+    color: var(--link-hover) !important;
+  }
+
+  .article-meta {
+    color: var(--muted);
+  }
+
+  /* Keep 21:9 helper consistent if not using Bootstrap ratio */
+  .ratio-21x9 {
+    aspect-ratio: 21/9;
+  }
 </style>

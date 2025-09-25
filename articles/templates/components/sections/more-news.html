@@ -1,20 +1,36 @@
 {# components/sections/more-news.html #}
 <div class="container my-5">
 
-  <!-- Section header -->
-  <div class="row align-items-center mb-3">
+  <div class="row align-items-center my-4">
+    <!-- Title -->
     <div class="col-auto d-flex align-items-center">
-      <h3 class="m-0 fw-bold" style="font-size:1.2rem; color:var(--heading);">More news</h3>
+      <h3 style="
+          font-weight:600;
+          margin: 0;
+          font-size: 1.2rem;
+          color: var(--heading);">More to read
+      </h3>
     </div>
+
     <div class="col mt-1">
-      <hr class="m-0" style="border:0; border-top:1px solid var(--border);">
+      <hr style="
+        border: 0;
+        border-top: 1px solid var(--border);
+        margin: 0;">
     </div>
+
+    <!-- "View All" Link on the Right -->
     <div class="col-auto">
-      <a href="/category/news/"
-         class="fw-bold text-decoration-none"
-         style="color:var(--link);">View All</a>
+      <a href="{% url 'articles:category' categoryValue='news' %}" style="
+          text-decoration: none;
+          font-weight:600;
+          font-size: 1rem;
+          margin: 0;
+          color: var(--link);">
+        View All
+      </a>
     </div>
   </div>
-
+  
   {% include 'components/right-content-container.html' with right_container=news_articles %}
 </div>

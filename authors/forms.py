@@ -245,9 +245,19 @@ class ArticleAuthorForm(forms.ModelForm):
 
     def clean_keywords(self):
         kw = self.cleaned_data.get("keywords")
+        # normalize to list first (handles pasted "[ 'A', 'B' ]", newlines, etc.)
         if isinstance(kw, str):
-            return self._csv_to_list(kw)
-        return kw
+            parts = self._csv_to_list(kw)
+        else:
+            parts = list(kw or [])
+
+        # strip + de-dup (preserve order)
+        parts = [p.strip() for p in parts if p and p.strip()]
+        parts = list(dict.fromkeys(parts))
+
+        # return CSV string for CharField storage
+        return ", ".join(parts)
+
 
     def clean_tags(self):
         """Be lenient: if someone pasted '[<Tag: A>, <Tag: B>]' clean it to ['A','B']"""

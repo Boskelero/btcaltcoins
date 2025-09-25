@@ -1,203 +1,155 @@
 {% extends 'base.html' %}
 {% load static %}
+{% load token_number_cleaner %}
+
 {% block generic_html_tags %}
-
-<title>xxxxxx | Latest Crypto News, Blockchain, Metaverse & NFTs Insights</title>
-<meta name="description"
-    content="xxxx">
+<title>BTCAltcoins | Latest Crypto prices</title>
+<meta name="description" content="xxxx">
 <link rel="canonical" href="https://www.xxxxxx.co" />
-
-<!--  SEO | OG Tags -->
 <meta property="og:title" content="xxxxxx | Latest Crypto News, Blockchain, Metaverse & NFTs Insights" />
-<meta property="og:description"
-    content="xxxxx" />
+<meta property="og:description" content="xxxxx" />
 <meta property="og:url" content="https://www.xxxxxx.co" />
 <meta property="og:image" itemprop="image" content="{% static 'images/logo/xxxxxx-news-logo.svg' %}">
-<!-- End of  SEO | OG Tags -->
-
-<!--  SEO | Twitter plugins -->
 <meta name="twitter:card" content="twitter:card">
 <meta name="twitter:site" content="@xxxxxx.co" />
 <meta name="twitter:title" content="xxxxxx | Latest Crypto News, Blockchain, Metaverse & NFTs Insights">
-<meta name="twitter:description"
-    content="Discover the latest in crypto with xxxxxx | From Bitcoin to NFTs and blockchain, get all your crypto news and insights here.">
+<meta name="twitter:description" content="Discover the latest in crypto with xxxxxx | From Bitcoin to NFTs and blockchain, get all your crypto news and insights here.">
 <meta name="twitter:image" content="{% static 'images/logo/xxxxxx-news-logo.svg' %}">
 <meta name="twitter:creator" content="@xxxxxx.co">
-<!-- End  SEO | Twitter plugin. -->
-
 {% endblock %}
 
 {% block content_wrapper %}
 
-
-{% load token_number_cleaner %}
-
-
-<!-- Add Colors Green and Red -->
 <script>
-    document.addEventListener("DOMContentLoaded", function () {
-        const columns = [3, 4, 5]; // 24h, 7d, 30d column indexes
-
-        columns.forEach(column => {
-            document.querySelectorAll(`tbody tr td:nth-child(${column + 1})`).forEach(td => {
-                if (td.textContent.includes("-")) {
-                    td.style.color = "red";
-                } else {
-                    td.style.color = "#04AA6D";
-                }
-            });
-        });
-    });
+document.addEventListener("DOMContentLoaded", function () {
+  // Colorize %-change cells robustly
+  document.querySelectorAll("tbody td.js-pct").forEach(td => {
+    const val = parseFloat((td.textContent || "").replace("%","").trim());
+    if (isNaN(val)) return;
+    td.style.color = val < 0 ? "red" : (val > 0 ? "#04AA6D" : "");
+    td.style.fontWeight = "600";
+  });
+});
 </script>
 
-
 <div class="container tbl-container mt-5 mb-5" style="max-width:1500px;">
-    <div class="container-fluid mt-5" style="max-width:1300px;">
-        <h5>Cryptocurrency Prices by Market Cap</h5>
-        <p>
-            The global cryptocurrency market cap today is ${{global_market.data.values.USD.totalMarketCap|humanize_large_number_marketCap }}.
-        </p>
-        <br>
-        <div class="tbl-fixed table">
-            <table class="table table-hover">
-                <thead>
-                    <tr>
-                        <th>#</th>
-                        <th>Name</th>
-                        <th>Price</th>
-                        <th>24h</th>
-                        <th>7d</th>
-                        <th>30d</th>
-                        <th>Marketcap</th>
-                        <th>Volume(24h)</th>
-                        <!-- <th>Last 7 Days</th> -->
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for currency in tokens_page %}
-                    <tr class="">
+  <div class="container-fluid mt-5" style="max-width:1300px;">
+    <h5>Cryptocurrency Prices by Market Cap</h5>
+    <p>
+      The global cryptocurrency market cap today is
+      ${{ global_market.data.values.USD.totalMarketCap|humanize_large_number_marketCap }}.
+    </p>
 
-                        <td>{{ currency.rank }}</td>
-                        <td class="no-padding-margin">
-                            <div class="d-flex align-items-center" style="max-width:150px;">
-                                <div>
-                                    <img class="token-image" width="32" height="32" src="{{currency.images.60x60}}"
-                                        alt="{{ currency.name }}" loading="lazy">
-                                </div>
-                                <div class="">
-                                    <p>{{ currency.name }}</p>
-                                    <small>{{ currency.symbol }}</small>
-                                </div>
-                            </div>
-                        </td>
-                        <td>${{ currency.values.USD.price | format_price }}</td>
-                        <td>{{ currency.values.USD.percentChange24h | format_percentage }}</td>
-                        <td>{{ currency.values.USD.percentChange7d | format_percentage }}</td>
-                        <td>{{ currency.values.USD.percentChange30d | format_percentage }}</td>
-                        <td>${{ currency.values.USD.marketCap | humanize_large_number_marketCap }}</td>
-                        <td>${{ currency.values.USD.volume24h | humanize_large_number_marketCap }}</td>
-                        <!-- <td>-- Graph --</td> -->
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-        <div class="mt-5 p-2">
-            <span class="">
-                {% if tokens_page.has_previous %}
-                <a href="?page=1">&laquo; first</a>
+    {# ── Search bar ─────────────────────────────── #}
+    <form method="get" class="row g-2 align-items-center my-3">
+      <div class="col-12 col-md-8 col-lg-6">
+        <input
+          type="text"
+          class="form-control"
+          name="q"
+          value="{{ current_q }}"
+          placeholder="Search by name or symbol (e.g., bitcoin, eth)"
+          aria-label="Search tokens"
+        >
+      </div>
+      <div class="col-auto">
+        <button class="btn btn-sm btn-outline-secondary" type="submit">Search</button>
+      </div>
+      {% if current_q %}
+      <div class="col-auto">
+        <a class="btn btn-sm btn-outline-warning" href="?">Clear</a>
+      </div>
+      {% endif %}
+      <div class="col-12">
+        <small class="text-muted">
+          {% if current_q %}
+            Showing <b>{{ filtered_count }}</b> of <b>{{ total_count }}</b> tokens for “{{ current_q }}”.
+          {% else %}
+            Showing <b>{{ total_count }}</b> tokens.
+          {% endif %}
+        </small>
+      </div>
+    </form>
 
-                <a href="?page={{ tokens_page.previous_page_number }}">previous</a>
-                {% endif %}
-
-                <span class="current m-2">
-                    Page {{ tokens_page.number }} of {{ tokens_page.paginator.num_pages }}.
-                </span>
-
-                {% if tokens_page.has_next %}
-                <a href="?page={{ tokens_page.next_page_number }}" class="btn btn-outline-success m-2 text-white">next</a>
-                <a href="?page={{ tokens_page.paginator.num_pages }}" class="btn btn-outline-secondary m-2 text-white">last
-                    &raquo;</a>
-                {% endif %}
-            </span>
-        </div>
-        <br><br> <br><br><br>
-
+    <div class="tbl-fixed table">
+      <table class="table table-hover">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Name</th>
+            <th class="text-end">Price</th>
+            <th class="text-end">24h</th>
+            <th class="text-end">7d</th>
+            <th class="text-end">30d</th>
+            <th class="text-end">Marketcap</th>
+            <th class="text-end">Volume(24h)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for currency in tokens_page %}
+          <tr>
+            <td>{{ currency.rank }}</td>
+            <td class="no-padding-margin">
+              <div class="d-flex align-items-center" style="max-width:150px;">
+                <img class="token-image" width="32" height="32" src="{{ currency.images.60x60 }}" alt="{{ currency.name }}" loading="lazy">
+                <div>
+                  <p>{{ currency.name }}</p>
+                  <small>{{ currency.symbol }}</small>
+                </div>
+              </div>
+            </td>
+            <td class="text-end">${{ currency.values.USD.price|format_price }}</td>
+            <td class="text-end js-pct">{{ currency.values.USD.percentChange24h|format_percentage }}</td>
+            <td class="text-end js-pct">{{ currency.values.USD.percentChange7d|format_percentage }}</td>
+            <td class="text-end js-pct">{{ currency.values.USD.percentChange30d|format_percentage }}</td>
+            <td class="text-end">${{ currency.values.USD.marketCap|humanize_large_number_marketCap }}</td>
+            <td class="text-end">${{ currency.values.USD.volume24h|humanize_large_number_marketCap }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
     </div>
+
+    {# Pagination that preserves the search query #}
+    <nav class="mt-5 d-flex justify-content-between align-items-center font-monospace">
+      <div>
+        {% if tokens_page.has_previous %}
+          <a class="btn btn-sm btn-outline-warning"
+             href="?page={{ tokens_page.previous_page_number }}{% if current_q %}&q={{ current_q|urlencode }}{% endif %}">
+            Previous
+          </a>
+        {% endif %}
+      </div>
+      <div class="small text-muted">
+        Page {{ tokens_page.number }} of {{ tokens_page.paginator.num_pages }} |
+        Total: {{ tokens_page.paginator.count }}
+      </div>
+      <div>
+        {% if tokens_page.has_next %}
+          <a class="btn btn-sm btn-outline-secondary"
+             href="?page={{ tokens_page.next_page_number }}{% if current_q %}&q={{ current_q|urlencode }}{% endif %}">
+            Next
+          </a>
+        {% endif %}
+      </div>
+    </nav>
+  </div>
 </div>
 
-
 <style>
-    .tbl-fixed {
-        overflow-x: auto;
-        height: fit-content;
-        max-height: 70vh;
-    }
-
-    table {
-        min-width: max-content;
-        width: 100%;
-    }
-
-    table th {
-        position: sticky;
-        top: 0;
-        z-index: 2;
-        background-color: antiquewhite;
-    }
-
-    td:first-child,
-    th:first-child {
-        position: sticky;
-        left: 0;
-        z-index: 1;
-    }
-
-    td:nth-child(2),
-    th:nth-child(2) {
-        position: sticky;
-        left: 30px;
-        /*  This adjust the gap */
-        z-index: 1;
-    }
-
-    th:first-child,
-    th:nth-child(2) {
-        z-index: 3;
-    }
-
-    .container-fluid {
-        padding-left: 0;
-        padding-right: 0;
-    }
-
-    .tbl-container {
-        width: 100%;
-    }
-
-    /* Remove padding and margin from p and small elements */
-    .no-padding-margin p,
-    .no-padding-margin small {
-        padding: 0 !important;
-        margin: 0 !important;
-    }
-
-    /* Additional adjustments to align items correctly */
-
-    .token-image {
-        margin-right: 10px;
-    }
-
-    @media(max-width:900px) {
-
-        /* Makes the Sticky sidebar on mobile view not transparent */
-        table td {
-            background-color: white;
-        }
-
-        table th {
-            background-color: white;
-        }
-    }
+  .tbl-fixed { overflow-x: auto; height: fit-content; max-height: 70vh; }
+  table { min-width: max-content; width: 100%; }
+  table th { position: sticky; top: 0; z-index: 2; background-color: antiquewhite; }
+  td:first-child, th:first-child { position: sticky; left: 0; z-index: 1; }
+  td:nth-child(2), th:nth-child(2) { position: sticky; left: 30px; z-index: 1; }
+  th:first-child, th:nth-child(2) { z-index: 3; }
+  .container-fluid { padding-left: 0; padding-right: 0; }
+  .tbl-container { width: 100%; }
+  .no-padding-margin p, .no-padding-margin small { padding: 0 !important; margin: 0 !important; }
+  .token-image { margin-right: 10px; }
+  @media(max-width:900px){
+    table td, table th { background-color: white; }
+  }
 </style>
+
 {% endblock %}
