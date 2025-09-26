@@ -1,14 +1,13 @@
 {% load static %}
 
-<footer class="mt-4 p-4" style="background-color:#111;">
+<footer class="mt-4 p-4 footer--has-mascot position-relative shadow-sm footer-dark">
     <div class="container">
         <div class="row gy-4">
 
             {# 1 ▸ LOGO — centred on mobile, left on ≥ lg #}
             <div class="col-12 text-center text-lg-start order-1">
                 <a href="/">
-                    <img src="{% static 'images/logo/logo-300x40-white.svg' %}" class="img-fluid" alt="xxxx"
-                        loading="lazy">
+                    <img src="{% static 'images/logo/logo-300x40.svg' %}" class="img-fluid" alt="xxxx" loading="lazy">
                 </a>
             </div>
 
@@ -29,7 +28,7 @@
                         {# Quick Links #}
                         <div class="accordion-item bg-transparent border-bottom">
                             <h2 class="accordion-header">
-                                <button class="accordion-button collapsed bg-transparent px-0 text-light" type="button"
+                                <button class="accordion-button collapsed bg-transparent px-0 " type="button"
                                     data-bs-toggle="collapse" data-bs-target="#acc-quick">QUICK&nbsp;LINKS</button>
                             </h2>
                             <div id="acc-quick" class="accordion-collapse collapse" data-bs-parent="#footerAcc">
@@ -48,7 +47,7 @@
                         {# Company #}
                         <div class="accordion-item bg-transparent border-bottom">
                             <h2 class="accordion-header">
-                                <button class="accordion-button collapsed bg-transparent px-0 text-light" type="button"
+                                <button class="accordion-button collapsed bg-transparent px-0 " type="button"
                                     data-bs-toggle="collapse" data-bs-target="#acc-company">COMPANY</button>
                             </h2>
                             <div id="acc-company" class="accordion-collapse collapse" data-bs-parent="#footerAcc">
@@ -62,6 +61,10 @@
                                             Login
                                         </a>
                                     </li>
+                                    <li>
+                                        <a href="{% url 'articles:advertise' %}"
+                                            class="text-warning text-decoration-none">Advertise</a>
+                                    </li>
                                 </ul>
                             </div>
                         </div>
@@ -69,7 +72,7 @@
                         {# Social #}
                         <div class="accordion-item bg-transparent border-bottom">
                             <h2 class="accordion-header">
-                                <button class="accordion-button collapsed bg-transparent px-0 text-light" type="button"
+                                <button class="accordion-button collapsed bg-transparent px-0 " type="button"
                                     data-bs-toggle="collapse" data-bs-target="#acc-social">SOCIAL</button>
                             </h2>
                             <div id="acc-social" class="accordion-collapse collapse" data-bs-parent="#footerAcc">
@@ -97,29 +100,29 @@
                 </small>
 
                 <div class="small">
-  <div class="mt-3 d-flex flex-column flex-lg-row align-items-center justify-content-center justify-content-lg-between gap-2 w-100">
+                    <div
+                        class="mt-3 d-flex flex-column flex-lg-row align-items-center justify-content-center justify-content-lg-between gap-2 w-100">
 
-    <!-- Left: links -->
-    <nav class="d-flex align-items-center justify-content-center justify-content-lg-start gap-2 flex-wrap small">
-      <a href="/terms-and-conditions" class="text-decoration-none text-muted">Terms</a>
-      <span class="text-muted d-none d-sm-inline">·</span>
-      <a href="/privacy-policy" class="text-decoration-none text-muted">Privacy</a>
-      <span class="text-muted d-none d-sm-inline">·</span>
-      <a href="/editorial-policy" class="text-decoration-none text-muted">Editorial</a>
-    </nav>
+                        <!-- Left: links -->
+                        <nav
+                            class="d-flex align-items-center justify-content-center justify-content-lg-start gap-2 flex-wrap small">
+                            <a href="/terms-and-conditions" class="text-decoration-none text-muted">Terms</a>
+                            <span class="text-muted d-none d-sm-inline">·</span>
+                            <a href="/privacy-policy" class="text-decoration-none text-muted">Privacy</a>
+                            <span class="text-muted d-none d-sm-inline">·</span>
+                            <a href="/editorial-policy" class="text-decoration-none text-muted">Editorial</a>
+                        </nav>
 
-    <!-- Right: copyright -->
-    <div class="d-flex align-items-center justify-content-center justify-content-lg-end gap-2 small text-muted mt-2 mt-lg-0 ms-lg-3">
-      <span>© {{ now|date:"Y" }} BTCAltcoins</span>
-      <span class="d-none d-sm-inline">·</span>
-      <span>All rights reserved.</span>
-    </div>
+                        <!-- Right: copyright -->
+                        <div
+                            class="d-flex align-items-center justify-content-center justify-content-lg-end gap-2 small text-muted mt-2 mt-lg-0 ms-lg-3">
+                            <span>© {{ now|date:"Y" }} BTCAltcoins</span>
+                            <span class="d-none d-sm-inline">·</span>
+                            <span>All rights reserved.</span>
+                        </div>
 
-  </div>
-</div>
-
-
-
+                    </div>
+                </div>
 
             </div>
 
@@ -127,7 +130,7 @@
             <div class="col-12 col-lg-6 order-lg-3 d-none d-lg-block">
                 <div class="row">
                     <div class="col-3">
-                        <h6 class="text-light">Quick&nbsp;Links</h6>
+                        <h6>Quick&nbsp;Links</h6>
                         <ul class="list-unstyled small">
                             <li><a href="/tag/bitcoin" class="text-secondary text-decoration-none">Bitcoin</a></li>
                             <li><a href="/tag/ethereum" class="text-secondary text-decoration-none">Ethereum</a></li>
@@ -138,7 +141,7 @@
                     </div>
 
                     <div class="col-3">
-                        <h6 class="text-light">Crypto&nbsp;Sphere</h6>
+                        <h6>Crypto&nbsp;Sphere</h6>
                         <ul class="list-unstyled small">
                             <li><a href="/tag/defi" class="text-secondary text-decoration-none">DeFi</a></li>
                             <li><a href="/tag/web3" class="text-secondary text-decoration-none">Web3</a></li>
@@ -149,7 +152,7 @@
 
 
                     <div class="col-3">
-                        <h6 class="text-light">Company</h6>
+                        <h6>Company</h6>
                         <ul class="list-unstyled small">
                             <li><a href="/" class="text-secondary text-decoration-none">About&nbsp;Us</a></li>
                             <li><a href="mailto:contact@xxxx" class="text-secondary text-decoration-none">Contact</a>
@@ -160,12 +163,15 @@
                                     Login
                                 </a>
                             </li>
-
+                            <li>
+                                <a href="{% url 'articles:advertise' %}"
+                                    class="text-warning text-decoration-none">Advertise</a>
+                            </li>
                         </ul>
                     </div>
 
                     <div class="col-3">
-                        <h6 class="text-light">Social</h6>
+                        <h6>Social</h6>
                         <ul class="list-unstyled small">
                             <li><a href="https://x.com/xxxxx" target="_blank" rel="nofollow"
                                     class="text-secondary text-decoration-none">Twitter</a></li>
@@ -178,4 +184,57 @@
 
         </div> {# /row #}
     </div>
+
+    <!-- Mascot (decorative) -->
+    <img src="{% static 'images/logo/btcaltcoins-mascot.svg' %}" alt="" aria-hidden="true"
+        class="footer-mascot shadow-sm rounded">
 </footer>
+
+<style>
+    /* Space so text doesn’t collide with mascot */
+    .footer--has-mascot {
+        /* give a bit of extra bottom padding that scales with viewport */
+        padding-bottom: clamp(72px, 8vw, 140px);
+    }
+
+    /* Bottom-right mascot */
+    .footer-mascot {
+        position: absolute;
+        right: max(5px, env(safe-area-inset-right));
+        bottom: max(4px, env(safe-area-inset-bottom));
+        width: clamp(88px, 14vw, 180px);
+        height: 95px;
+        width: 95px;
+        opacity: .70;
+
+        /* Don’t steal clicks from links under it */
+        pointer-events: none;
+
+        /* sit above footer background but below any sticky stuff */
+        z-index: 2;
+
+        /* subtle lift on hover (desktop only) */
+        transition: transform .18s ease, opacity .18s ease;
+    }
+
+    @media (hover: hover) {
+        .footer-mascot:hover {
+            transform: translateY(-2px);
+            opacity: 1;
+        }
+    }
+
+    /* On very small screens, shrink a bit more */
+    @media (max-width: 380px) {
+        .footer-mascot {
+            width: 72px;
+        }
+    }
+
+    /* If you use a very tall sticky bottom banner, nudge up more */
+    .has-sticky-bottom .footer--has-mascot {
+        padding-bottom: clamp(120px, 12vw, 200px);
+    }
+
+
+</style>

@@ -3,7 +3,7 @@
 <div class="col-6 col-md-4 d-flex justify-content-center">
   <article class="article-card-square cb-card d-flex flex-column w-100 h-100" style="max-width:320px;">
     <a href="{% url 'articles:article_page' slug=article.slug %}" class="d-block text-decoration-none">
-      <div class="thumb" style="border-radius:12px;">
+      <div class="thumb" style="border-bottom-left-radius:0; border-bottom-right-radius:0;">
         {% if article.cover_image %}
           <img
             class="zoom-image"
@@ -52,15 +52,3 @@
 </div>
 
 
-<style>
-  .article-card-square.cb-card{
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-}
-
-.article-meta{ color: var(--muted); }
-.article-meta a{ color: var(--link); text-decoration:none; }
-.article-meta a:hover{ color: var(--link-hover); }
-
-</style>

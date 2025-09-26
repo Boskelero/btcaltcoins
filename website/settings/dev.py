@@ -1,18 +1,48 @@
 # settings/dev.py
 from .base import *
 import os
+from google.oauth2 import service_account
 
-# ── Debug / hosts ──────────────────────────────────────────────────────────────
 DEBUG = True
 ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
-# If you access via a custom local domain, add it here:
-# ALLOWED_HOSTS += ["btcaltcoins.local"]
 
-INSTALLED_APPS += ["django_browser_reload"]
+INSTALLED_APPS += ["storages", "django_browser_reload"]
 MIDDLEWARE.insert(0, "django_browser_reload.middleware.BrowserReloadMiddleware")
 
-# ── Database: local Postgres ───────────────────────────────────────────────────
-# Uses env vars when available with sensible defaults for local dev.
+# ── GCS buckets (dev) ─────────────────────────────────────────────────
+GS_MEDIA_BUCKET_NAME  = "btcaltcoins-dev-media"
+GS_STATIC_BUCKET_NAME = "btcaltcoins-dev-static"
+
+# Public, non-expiring URLs
+GS_QUERYSTRING_AUTH = False
+GS_DEFAULT_ACL = None
+GS_FILE_OVERWRITE = False
+
+# Point django-storages at your service account key (local dev only!)
+GS_KEY_PATH = BASE_DIR / "credentials" / "gcp-key.json"
+if os.path.exists(GS_KEY_PATH):
+    GS_CREDENTIALS = service_account.Credentials.from_service_account_file(str(GS_KEY_PATH))
+# (If you prefer env var instead, omit the above and set GOOGLE_APPLICATION_CREDENTIALS.)
+
+# Hook up your custom storage classes
+STORAGES = {
+    "default": {      # FileField / ImageField uploads
+        "BACKEND": "articles.storage.MediaStorage",
+    },
+    "staticfiles": {  # collectstatic target
+        "BACKEND": "articles.storage.StaticStorage",
+    },
+}
+CKEDITOR_5_FILE_STORAGE = "articles.storage.CKEditorGCSStorage"
+
+# Public base URLs (clean, cacheable)
+STATIC_URL = f"https://storage.googleapis.com/{GS_STATIC_BUCKET_NAME}/"
+MEDIA_URL  = f"https://storage.googleapis.com/{GS_MEDIA_BUCKET_NAME}/"
+
+# Where collectstatic reads from locally
+STATICFILES_DIRS = [BASE_DIR / "static"]
+
+# ── DB (local) ────────────────────────────────────────────────────────
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.postgresql",
@@ -24,40 +54,19 @@ DATABASES = {
     }
 }
 
-# ── Static & media: local filesystem (no GCS) ──────────────────────────────────
-# IMPORTANT: only one STATICFILES_STORAGE should be set; use default local storage.
-STATIC_URL = "/static/"
-STATICFILES_DIRS = [BASE_DIR / "static"]  # where your source static files live
-STATIC_ROOT = BASE_DIR / "staticfiles"    # where 'collectstatic' will output
+CSRF_TRUSTED_ORIGINS = ["http://localhost", "http://127.0.0.1"]
 
-MEDIA_URL = "/media/"
-MEDIA_ROOT = BASE_DIR / "media"
-
-# ── Email (optional sane defaults for dev) ─────────────────────────────────────
-# EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
-
-# ── Security (dev-friendly) ───────────────────────────────────────────────────
-CSRF_TRUSTED_ORIGINS = [
-    "http://localhost",
-    "http://127.0.0.1",
-]
-
-# ── Turn off any cloud storage/backends in dev ─────────────────────────────────
-# If your base.py sets GCS-related storages, ensure they are NOT used in dev:
-# STATICFILES_STORAGE = "django.contrib.staticfiles.storage.StaticFilesStorage"
-# DEFAULT_FILE_STORAGE = "django.core.files.storage.FileSystemStorage"
-
-# ── Logging (optional, helpful in dev) ─────────────────────────────────────────
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
     "handlers": {"console": {"class": "logging.StreamHandler"}},
     "root": {"handlers": ["console"], "level": "WARNING"},
     "loggers": {
-        # keep Django request logs visible
         "django.request": {"handlers": ["console"], "level": "WARNING", "propagate": False},
-        # quiet third-party libs
         "telethon": {"handlers": ["console"], "level": "ERROR", "propagate": False},
         "pyrogram": {"handlers": ["console"], "level": "ERROR", "propagate": False},
     },
 }
+
+EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend" 
+DEFAULT_FROM_EMAIL = "no-reply@btcaltcoins.com"

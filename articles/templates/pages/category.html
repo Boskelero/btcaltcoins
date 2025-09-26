@@ -1,35 +1,39 @@
 {% extends 'base.html' %}
 {% load static %}
 
+
 {% block generic_html_tags %}
-  <title>
-    {% if combined_title %}{{ combined_title }}
-    {% elif category and category.name %}{{ category.name }}
-    {% elif category %}{{ category }}
-    {% else %}Articles{% endif %} | xxxx
-  </title>
+  <title>{{ og_title }} | xxxx</title>
 
-  <meta name="description" content="{{ category.meta_description|default:'' }}">
-  <link rel="canonical" href="/categories/{{ category.slug }}" />
+  <meta name="description" content="{{ page_desc }}">
+  <link rel="canonical" href="{{ canonical_url }}">
 
-  {# Open Graph #}
-  <meta property="og:title" content="{{ category.meta_title|default:combined_title|default:category.name|default:'Articles' }}" />
-  <meta property="og:description" content="{{ category.meta_description|default:'' }}" />
-  <meta property="og:url" content="/categories/{{ category.slug }}" />
+  {# Optional: don't index multi-category pages #}
+  {% if is_multi_category %}
+    <meta name="robots" content="noindex,follow">
+  {% endif %}
+
+  <!-- OG -->
+  <meta property="og:title" content="{{ og_title }}">
+  <meta property="og:description" content="{{ page_desc }}">
+  <meta property="og:url" content="{{ canonical_url }}">
   {% if first_articles and first_articles.0.cover_image %}
     <meta property="og:image" content="{{ first_articles.0.cover_image.url }}">
   {% else %}
     <meta property="og:image" content="{% static 'images/logo/xxxx-logo-300x40.svg' %}">
   {% endif %}
 
-  {# Twitter #}
+  <!-- Twitter -->
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:site" content="@xxxx.xx" />
-  <meta name="twitter:title" content="{{ category.meta_title|default:combined_title|default:category.name|default:'Articles' }}">
-  <meta name="twitter:description" content="{{ category.meta_description|default:'' }}">
+  <meta name="twitter:site" content="@xxxx.xx">
+  <meta name="twitter:title" content="{{ og_title }}">
+  <meta name="twitter:description" content="{{ page_desc }}">
   <meta name="twitter:image" content="{% if first_articles and first_articles.0.cover_image %}{{ first_articles.0.cover_image.url }}{% else %}{% static 'images/logo/xxxx-logo-300x40.svg' %}{% endif %}">
   <meta name="twitter:creator" content="@xxxx">
 {% endblock %}
+
+
+
 
 {% block content_wrapper %}
 <div class="container my-4">
@@ -44,13 +48,10 @@
         {% else %}Articles{% endif %}
       </h3>
     </div>
-    <div class="col mt-1">
-      <hr class="m-0" style="border:0; border-top:1px solid var(--border);">
-    </div>
   </div>
 
   {# First 4 cards grid #}
-  <div class="row g-3 g-md-4 mb-4">
+  <div class="row g-3 g-md-4 mb-4 mt-2">
     {% for article in first_articles %}
       {% include 'components/cards/simple-article-card-square.html' with article=article col_class="col-6 col-lg-3" %}
     {% empty %}

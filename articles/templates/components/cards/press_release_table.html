@@ -1,9 +1,10 @@
 {# Press Release / Direkt timeline (Bootstrap + theme vars) #}
 <div class="card shadow-sm card-border-radius-tr20-bl20" style="background:var(--card); border:1px solid var(--border)">
   <!-- Header -->
-  <div class="fw-bold px-3 py-2" style="background:var(--brand-red); color:#fff; opacity:0.9;">
+  <a href="{% url 'articles:category' categoryValue='news+press-release' %}"
+  class="fw-bold px-3 py-2 text-decoration-none" style="background:var(--brand-red); color:#fff; opacity:0.9;">
     Express news
-  </div>
+</a>
 
   <!-- List -->
   <ul class="list-unstyled m-0 small">
@@ -46,7 +47,7 @@
   </ul>
 
   <!-- Footer link -->
-  <a href="/expressen-direkt"
+  <a href="{% url 'articles:category' categoryValue='press-release' %}"
      class="d-flex align-items-center justify-content-between px-3 py-2 fw-bold text-decoration-none"
      style="border-top:1px solid var(--border); color:var(--link);">
     View more PR <span class="fw-bold">›</span>

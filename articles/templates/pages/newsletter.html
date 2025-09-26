@@ -2,32 +2,32 @@
 {% load static banners %}
 
 {# Optional context:
-   page_title, meta_description, canonical_url, og_image_url,
-   twitter_site, twitter_creator, articles
+page_title, meta_description, canonical_url, og_image_url,
+twitter_site, twitter_creator, articles
 #}
 
 {% block generic_html_tags %}
-  <title>{{ page_title|default:"xxxxxxx" }}</title>
-  <meta name="description" content="{{ meta_description|default:"Latest crypto news and analysis from xxxxxxx." }}">
+<title>{{ page_title|default:"xxxxxxx" }}</title>
+<meta name="description" content="{{ meta_description|default:" Latest crypto news and analysis from xxxxxxx." }}">
 
-  <link rel="canonical" href="{{ canonical_url|default:'https://www.xxxxxxx.co/article/' }}">
+<link rel="canonical" href="{{ canonical_url|default:'https://www.xxxxxxx.co/article/' }}">
 
-  <!-- Open Graph -->
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="{{ page_title|default:'xxxxxxx' }}">
-  <meta property="og:description" content="{{ meta_description|default:'Latest xxxxxxx.' }}">
-  <meta property="og:url" content="{{ canonical_url|default:'https://www.xxxxxxx.co/article/' }}">
-  <meta property="og:image" content="">
-  <meta property="og:image:alt" content="{{ page_title|default:'xxxxxxx' }}">
-  <meta property="og:site_name" content="xxxxxxx">
+<!-- Open Graph -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{ page_title|default:'xxxxxxx' }}">
+<meta property="og:description" content="{{ meta_description|default:'Latest xxxxxxx.' }}">
+<meta property="og:url" content="{{ canonical_url|default:'https://www.xxxxxxx.co/article/' }}">
+<meta property="og:image" content="">
+<meta property="og:image:alt" content="{{ page_title|default:'xxxxxxx' }}">
+<meta property="og:site_name" content="xxxxxxx">
 
-  <!-- Twitter -->
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:site" content="{{ twitter_site|default:'@xxxxxxxco' }}">
-  <meta name="twitter:creator" content="{{ twitter_creator|default:'@xxxxxxxco' }}">
-  <meta name="twitter:title" content="{{ page_title|default:'xxxxxxx' }}">
-  <meta name="twitter:description" content="{{ meta_description|default:'Latest  xxxxxxx.' }}">
-  <meta name="twitter:image" content="">
+<!-- Twitter -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="{{ twitter_site|default:'@xxxxxxxco' }}">
+<meta name="twitter:creator" content="{{ twitter_creator|default:'@xxxxxxxco' }}">
+<meta name="twitter:title" content="{{ page_title|default:'xxxxxxx' }}">
+<meta name="twitter:description" content="{{ meta_description|default:'Latest  xxxxxxx.' }}">
+<meta name="twitter:image" content="">
 {% endblock %}
 
 {% block content_wrapper %}
@@ -56,13 +56,13 @@
   <!-- Card grid -->
   <div class="row g-3 g-md-4">
     {% for a in articles %}
-      {% include "components/cards/simple-article-card-square.html" with article=a col_class="col-6 col-lg-3" %}
+    {% include "components/cards/simple-article-card-square.html" with article=a col_class="col-6 col-lg-3" %}
     {% empty %}
-      <div class="col-12">
-        <div class="cb-card p-3">
-          <p class="mb-0" style="color:var(--muted);">More stories coming soon.</p>
-        </div>
+    <div class="col-12">
+      <div class="cb-card p-3">
+        <p class="mb-0" style="color:var(--muted);">More stories coming soon.</p>
       </div>
+    </div>
     {% endfor %}
   </div>
 </section>

@@ -63,7 +63,7 @@ INSTALLED_APPS = [
 
     # Optional util (kept since you had it)
     "django_cotton",
-    # Note: "storages" is NOT required for local; add it only in prod if you use GCS/S3
+
 ]
 
 # ── Middleware ──────────────────────────────────────────────────────────────

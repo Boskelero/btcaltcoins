@@ -5,7 +5,7 @@
   <meta name="robots" content="index,follow">
   <title>xxxx | About Us</title>
   <meta name="description" content="xxxx — crypto news, market analysis, and blockchain insights.">
-  <link rel="canonical" href="/about/"/>
+  <link rel="canonical" href="/about/">
 
   <!-- OG -->
   <meta property="og:title" content="xxxx | About Us">
@@ -14,99 +14,99 @@
 {% endblock %}
 
 {% block content_wrapper %}
-<div class="container my-4">
+<style>
+  /* --- scoped helpers for this page only --- */
+  .about .h-rule{ border:0; border-top:1px solid var(--border); }
+  .about .heading-lg{ font-size:1.6rem; color:var(--heading); }
+  .about .heading-md{ font-size:1.2rem; color:var(--heading); }
+  .about .text-main{ color:var(--text); }
+  .about .text-dim{ color:var(--muted); }
+  .about .btn-brand{
+    background:var(--brand); color:#000; border:1px solid var(--brand);
+    border-radius:var(--radius); font-weight:800;
+  }
+</style>
 
-  {# 1) Page header #}
-  <div class="row align-items-center mb-3">
-    <div class="col-auto">
-      <h1 class="m-0 fw-bold" style="font-size:1.6rem; color:var(--heading);">About xxxx</h1>
-    </div>
-    <div class="col mt-1"><hr class="m-0" style="border:0; border-top:1px solid var(--border);"></div>
-  </div>
+<div class="container my-4 about">
 
-  {# 2) Hero: promise + quick facts #}
+  <!-- HERO -->
   <section class="cb-card p-3 p-md-4 mb-4">
     <div class="row g-4 align-items-center">
       <div class="col-lg-8">
-        <p class="mb-2" style="color:var(--text);">
+        <h1 class="m-0 fw-bold heading-lg">About us</h1>
+        <hr class="my-2 h-rule">
+        <p class="mb-2 text-main">
           We cover crypto with context: concise reporting, clear charts, and useful analysis across Bitcoin,
-          Ethereum, altcoins, policy and real-world adoption.
+          Ethereum, altcoins, policy, and real-world adoption.
         </p>
-        <p class="small mb-0" style="color:var(--muted);">
+        <p class="small mb-0 text-dim">
           Our goal is simple — deliver signal over noise so you can make informed decisions.
         </p>
       </div>
-
       <div class="col-lg-4">
-        <div class="row g-3">
-          <div class="col-6">
-            <div class="cb-card p-3 text-center h-100">
-              <div class="fw-black" style="font-size:1.1rem; color:var(--heading);">Daily</div>
-              <div class="small" style="color:var(--muted);">News & briefs</div>
-            </div>
-          </div>
-          <div class="col-6">
-            <div class="cb-card p-3 text-center h-100">
-              <div class="fw-black" style="font-size:1.1rem; color:var(--heading);">Deep-dives</div>
-              <div class="small" style="color:var(--muted);">Weekly longform</div>
-            </div>
-          </div>
+        <div class="w-100 mx-auto" style="max-width:320px;">
+          {% include 'components/spinning-globe.html' %}
         </div>
       </div>
     </div>
   </section>
 
-  {# 3) What we cover (topic grid) #}
+  <!-- WHAT WE COVER -->
   <section class="mb-4">
     <div class="row align-items-center mb-2">
       <div class="col-auto">
-        <h2 class="m-0 fw-bold" style="font-size:1.2rem; color:var(--heading);">What we cover</h2>
+        <h2 class="m-0 fw-bold heading-md">What we cover</h2>
       </div>
-      <div class="col mt-1"><hr class="m-0" style="border:0; border-top:1px solid var(--border);"></div>
+      <div class="col mt-1"><hr class="m-0 h-rule"></div>
     </div>
 
     <div class="row g-3">
       <div class="col-md-6 col-lg-4">
         <article class="cb-card p-3 h-100">
-          <h3 class="h6 fw-bold mb-1" style="color:var(--heading);">Markets</h3>
-          <p class="small mb-0" style="color:var(--muted);">
-            Actionable context on price, flows, catalysts and macro linkages.
-          </p>
+          <h3 class="h6 fw-bold mb-1 heading-sm">Markets</h3>
+          <p class="small mb-0 text-dim">Actionable context on price, flows, catalysts, and macro linkages.</p>
         </article>
       </div>
       <div class="col-md-6 col-lg-4">
         <article class="cb-card p-3 h-100">
-          <h3 class="h6 fw-bold mb-1" style="color:var(--heading);">Technology</h3>
-          <p class="small mb-0" style="color:var(--muted);">
-            Infra upgrades, L2s, clients, standards, and real-world deployments.
-          </p>
+          <h3 class="h6 fw-bold mb-1 heading-sm">Technology</h3>
+          <p class="small mb-0 text-dim">Infra upgrades, L2s, clients, standards, and real-world deployments.</p>
         </article>
       </div>
       <div class="col-md-6 col-lg-4">
         <article class="cb-card p-3 h-100">
-          <h3 class="h6 fw-bold mb-1" style="color:var(--heading);">Policy</h3>
-          <p class="small mb-0" style="color:var(--muted);">
-            Regulation, enforcement, and policy moves that shape the industry.
-          </p>
+          <h3 class="h6 fw-bold mb-1 heading-sm">Policy</h3>
+          <p class="small mb-0 text-dim">Regulation, enforcement, and policy moves that shape the industry.</p>
         </article>
       </div>
     </div>
   </section>
 
-  {# 4) Our mission (full card) #}
+  <!-- PRESS / PARTNERSHIP CTA -->
+  <section class="mb-4">
+    <div class="cb-card p-3 p-md-4 d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3">
+      <div>
+        <h3 class="h6 fw-bold mb-1 heading-sm">Press &amp; partnership</h3>
+        <p class="small mb-0 text-dim">Interviews, data, or collaboration? We’d love to talk.</p>
+      </div>
+      <div class="d-grid d-md-inline">
+        <a href="mailto:contact@xxxxx" class="btn btn-brand">Contact us</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- MISSION -->
   <section class="mb-4">
     <div class="row align-items-center mb-2">
       <div class="col-auto">
-        <h2 class="m-0 fw-bold" style="font-size:1.2rem; color:var(--heading);">Our mission</h2>
+        <h2 class="m-0 fw-bold heading-md">Our mission</h2>
       </div>
-      <div class="col mt-1"><hr class="m-0" style="border:0; border-top:1px solid var(--border);"></div>
+      <div class="col mt-1"><hr class="m-0 h-rule"></div>
     </div>
 
     <article class="cb-card p-3 p-md-4">
-      <p class="mb-2" style="color:var(--text);">
-        Help readers navigate crypto with reporting you can trust and analysis you can use.
-      </p>
-      <ul class="small mb-0" style="color:var(--muted); padding-left:1rem;">
+      <p class="mb-2 text-main">Help readers navigate crypto with reporting you can trust and analysis you can use.</p>
+      <ul class="small mb-0 text-dim ps-3">
         <li>Prioritize clarity over hype.</li>
         <li>Label sponsorships and disclose conflicts.</li>
         <li>Correct quickly when we’re wrong.</li>
@@ -114,76 +114,74 @@
     </article>
   </section>
 
-  {# 5) Our values (three equal cards) #}
+  <!-- VALUES -->
   <section class="mb-4">
     <div class="row align-items-center mb-2">
       <div class="col-auto">
-        <h2 class="m-0 fw-bold" style="font-size:1.2rem; color:var(--heading);">Our values</h2>
+        <h2 class="m-0 fw-bold heading-md">Our values</h2>
       </div>
-      <div class="col mt-1"><hr class="m-0" style="border:0; border-top:1px solid var(--border);"></div>
+      <div class="col mt-1"><hr class="m-0 h-rule"></div>
     </div>
 
     <div class="row g-3">
       <div class="col-md-6 col-lg-4">
         <article class="cb-card p-3 h-100">
-          <h3 class="h6 fw-bold mb-1" style="color:var(--heading);">Accuracy</h3>
-          <p class="small mb-0" style="color:var(--muted);">We verify claims and cite where it matters.</p>
+          <h3 class="h6 fw-bold mb-1 heading-sm">Accuracy</h3>
+          <p class="small mb-0 text-dim">We verify claims and cite where it matters.</p>
         </article>
       </div>
       <div class="col-md-6 col-lg-4">
         <article class="cb-card p-3 h-100">
-          <h3 class="h6 fw-bold mb-1" style="color:var(--heading);">Transparency</h3>
-          <p class="small mb-0" style="color:var(--muted);">Sponsored items are labeled. Partnerships disclosed.</p>
+          <h3 class="h6 fw-bold mb-1 heading-sm">Transparency</h3>
+          <p class="small mb-0 text-dim">Sponsored items are labeled. Partnerships disclosed.</p>
         </article>
       </div>
       <div class="col-md-6 col-lg-4">
         <article class="cb-card p-3 h-100">
-          <h3 class="h6 fw-bold mb-1" style="color:var(--heading);">Independence</h3>
-          <p class="small mb-0" style="color:var(--muted);">Editorial calls are ours, not a sponsor’s.</p>
+          <h3 class="h6 fw-bold mb-1 heading-sm">Independence</h3>
+          <p class="small mb-0 text-dim">Editorial calls are ours, not a sponsor’s.</p>
         </article>
       </div>
     </div>
   </section>
 
-  {# 6) Optional team block (render only if `team` passed) #}
+  <!-- TEAM (optional) -->
   {% if team %}
-  <section class="mb-4">
-    <div class="row align-items-center mb-2">
-      <div class="col-auto">
-        <h2 class="m-0 fw-bold" style="font-size:1.2rem; color:var(--heading);">Team</h2>
+    <section class="mb-4">
+      <div class="row align-items-center mb-2">
+        <div class="col-auto">
+          <h2 class="m-0 fw-bold heading-md">Team</h2>
+        </div>
+        <div class="col mt-1"><hr class="m-0 h-rule"></div>
       </div>
-      <div class="col mt-1"><hr class="m-0" style="border:0; border-top:1px solid var(--border);"></div>
-    </div>
 
-    <div class="row g-3">
-      {% for member in team %}
-      <div class="col-6 col-md-4 col-lg-3">
-        <article class="cb-card p-3 h-100 d-flex flex-column align-items-center text-center">
-          {% if member.photo %}<img src="{{ member.photo.url }}" alt="{{ member.name }}" class="rounded-circle mb-2" style="width:72px;height:72px;object-fit:cover;">{% endif %}
-          <div class="fw-bold" style="color:var(--heading);">{{ member.name }}</div>
-          <div class="small" style="color:var(--muted);">{{ member.role }}</div>
-        </article>
+      <div class="row g-3">
+        {% for member in team %}
+          <div class="col-6 col-md-4 col-lg-3">
+            <article class="cb-card p-3 h-100 d-flex flex-column align-items-center text-center">
+              {% if member.photo %}
+                <img src="{{ member.photo.url }}" alt="{{ member.name }}" class="rounded-circle mb-2"
+                     style="width:72px;height:72px;object-fit:cover;">
+              {% endif %}
+              <div class="fw-bold heading-sm">{{ member.name }}</div>
+              <div class="small text-dim">{{ member.role }}</div>
+            </article>
+          </div>
+        {% endfor %}
       </div>
-      {% endfor %}
-    </div>
-  </section>
+    </section>
   {% endif %}
 
-  {# 7) Contact / CTA #}
-  <section class="mb-2">
-    <div class="cb-card p-3 p-md-4 d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3">
-      <div>
-        <h3 class="h6 fw-bold mb-1" style="color:var(--heading);">Press & partnership</h3>
-        <p class="small mb-0" style="color:var(--muted);">Interviews, data or collaboration? We’d love to talk.</p>
-      </div>
-      <div class="d-grid d-md-inline">
-        <a href="mailto:contact@xxxxx" class="btn"
-           style="background:var(--brand); color:#000; border:1px solid var(--brand); border-radius:var(--radius); font-weight:800;">
-          Contact us
-        </a>
-      </div>
+  <!-- SECURITY WARNING -->
+  <div class="alert alert-danger d-flex align-items-start gap-2 mt-4" role="alert">
+    <i class="bi bi-shield-exclamation fs-5" aria-hidden="true"></i>
+    <div>
+      <strong>Security warning:</strong> Never share your wallet’s private keys or seed phrase with anyone.
+      We will never ask for this information, and no legitimate project or service should request it.
+      Keep your assets safe — once compromised, they cannot be recovered. We can’t guarantee the safety of
+      third-party links; always do your own research.
     </div>
-  </section>
+  </div>
 
 </div>
 {% endblock %}

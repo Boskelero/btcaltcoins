@@ -1,138 +1,128 @@
 {% load static banners %}
 
+
 <section class="container my-4">
   <div class="row g-4">
-    <!-- MAIN COLUMN WRAPPER -->
     <div class="col-12">
-
-      {% with items=featured_articles|default:latest_news %}
-      {% if items %}
-
-      <!-- ── A ▸ Top row: 3 featured with images ───────────────────────── -->
+      {% if top3 %}
       <div class="row g-4">
-        {% for a in items|slice:":3" %}
-        <div class="col-12 col-md-4">
-            <article class="cb-card p-0 h-100 d-flex flex-column">
-                <a href="{% url 'articles:article_page' slug=a.slug %}" class="d-block">
-                <div class="thumb">
-                    {% if a.cover_image %}
-                    <img class="zoom-image" src="{{ a.cover_image.url }}" alt="{{ a.title }}" loading="lazy">
-                    {% else %}
-                    <img class="zoom-image" src="{% static 'images/logo/if-no-image-this-is-base.png' %}" alt="{{ a.title }}" loading="lazy">
-                    {% endif %}
-                </div>
-                </a>
-
-                <!-- Card body fills remaining height -->
-                <div class="p-2 p-md-3 d-flex flex-column flex-grow-1">
-                    <div class="mb-2">
-                        {% with cats=a.categories.all|slice:":2" %}
-                        {% for c in cats %}
-                            <a href="{% url 'articles:category' categoryValue=c.slug %}"
-                            class="cb-chip {% if forloop.first %}orange{% endif %} me-1">{{ c.name }}</a>
-                        {% endfor %}
-                        {% endwith %}
-                    </div>
-
-                <h5 class="fw-bold mb-2">
-                    <a href="{% url 'articles:article_page' slug=a.slug %}">{{ a.title }}</a>
-                </h5>
-
-                <!-- Meta sticks to bottom -->
-                <p class="article-meta small mt-auto mb-0 pt-1">
-                    By {{ a.author.name }} ·
-                    <span class="convert-time-hours" data-time="{{ a.publish_at|date:'c' }}"></span>
-                </p>
-                </div>
-            </article>
+        {% for a in top3 %}
+        <div class="{% if forloop.first %}col-12{% else %}col-6{% endif %} col-md-4">
+          <article class="cb-card p-0 h-100 d-flex flex-column">
+            <a href="{% url 'articles:article_page' slug=a.slug %}" class="d-block">
+              <div class="thumb" style="aspect-ratio:21/9; border-bottom-left-radius:0; border-bottom-right-radius:0;">
+                {% if a.cover_image %}
+                <img class="zoom-image" src="{{ a.cover_image.url }}" alt="{{ a.title }}" loading="lazy">
+                {% else %}
+                <img class="zoom-image" src="{% static 'images/logo/if-no-image-this-is-base.png' %}"
+                  alt="{{ a.title }}" loading="lazy">
+                {% endif %}
+              </div>
+            </a>
+            <div class="p-2 p-md-3 d-flex flex-column flex-grow-1">
+              <div class="mb-2">
+                {% with cats=a.categories.all|slice:":2" %}
+                {% for c in cats %}
+                <a href="{% url 'articles:category' categoryValue=c.slug %}"
+                  class="cb-chip {% if forloop.first %}orange{% endif %} me-1">{{ c.name }}</a>
+                {% endfor %}
+                {% endwith %}
+              </div>
+              <h5 class="fw-bold mb-2"><a href="{% url 'articles:article_page' slug=a.slug %}">{{ a.title }}</a></h5>
+              <p class="article-meta small mt-auto mb-0 pt-1">
+                By {{ a.author.name }} ·
+                <span class="convert-time-hours" data-time="{{ a.publish_at|date:'c' }}"></span>
+              </p>
+            </div>
+          </article>
         </div>
         {% endfor %}
-        
-      <!-- ── B ▸ Feature banner (centered) ─────────────────────────────── -->
-       {% render_banner "feature" as feature_banner %}
-               {% if feature_banner %}
+      </div>
+      {% endif %}
+
+
+      <!-- B ▸ Feature banner (centered) -->
+      {% render_banner "feature" as feature_banner %}
+      {% if feature_banner %}
       <div class="d-flex justify-content-center">
         <div class="banner-feature">
           {% render_banner "feature" %}
         </div>
       </div>
-        {% endif %}
-      <!-- ── C ▸ Lower block + sidebar ─────────────────────────────────── -->
-      <div class="row g-4">
-        <!-- Left: 3 text-only + 1 BIG card with image on top -->
+      {% endif %}
+
+      <!-- C ▸ Lower block + sidebar -->
+      <div class="row g-4 mt-2">
         <div class="col-12 col-lg-8">
-          {% for b in items|slice:"3:7" %}
-            {% if not forloop.last %}
-              <!-- 1–3: text-only rows -->
-              <article class="cb-card p-3 mb-3 card-border-radius-tr20-bl20">
-                <div class="d-flex gap-3">
-                  <div class="flex-grow-1">
-                    <div class="mb-1">
-                      {% with cats=b.categories.all|slice:":1" %}
-                        {% for c in cats %}
-                          <a href="{% url 'articles:category' categoryValue=c.slug %}" class="cb-chip orange me-2">{{ c.name }}</a>
-                        {% endfor %}
-                      {% endwith %}
-                      <span class="small text-uppercase fw-bold" style="color:var(--brand-red);">JUST NU</span>
-                    </div>
-                    <h4 class="fw-bold m-0">
-                      <a href="{% url 'articles:article_page' slug=b.slug %}">{{ b.title }}</a>
-                    </h4>
-                    <p class="article-meta small mt-1 mb-0">
-                      By {{ b.author.name }} ·
-                      <span class="convert-time-hours" data-time="{{ b.publish_at|date:'c' }}"></span>
-                    </p>
-                  </div>
+          {% for b in lower3 %}
+          <!-- 1–3: text-only rows -->
+          <article class="cb-card p-3 mb-3 card-border-radius-tr20-bl20">
+            <div class="d-flex gap-3">
+              <div class="flex-grow-1">
+                <div class="mb-1">
+                  {% with cats=b.categories.all|slice:":1" %}
+                  {% for c in cats %}
+                  <span class="my-2 small text-uppercase fw-bold" style="color:var(--brand-red);">{{ c.name }}</span> 
+                  {% endfor %}
+                  {% endwith %}
                 </div>
-              </article>
-            {% else %}
-              <!-- 4th (last): BIG with image on top -->
-              <article class="cb-card p-0 mb-3 cb-last-big card-border-radius-tr20-bl20">
-                <a href="{% url 'articles:article_page' slug=b.slug %}" class="d-block">
-                  <div class="thumb cb-last-big-img">
-                    {% if b.cover_image %}
-                      <img class="zoom-image" src="{{ b.cover_image.url }}" alt="{{ b.title }}" loading="lazy">
-                    {% else %}
-                      <img class="zoom-image" src="{% static 'images/logo/if-no-image-this-is-base.png' %}" alt="{{ b.title }}" loading="lazy">
-                    {% endif %}
-                  </div>
-                </a>
-                <div class="p-3 p-md-4">
-                  <div class="mb-2 d-flex align-items-center gap-2">
-                    {% with cats=b.categories.all|slice:":1" %}
-                      {% for c in cats %}
-                        <a href="{% url 'articles:category' categoryValue=c.slug %}" class="cb-chip orange">{{ c.name }}</a>
-                      {% endfor %}
-                    {% endwith %}
-                    <span class="cb-urgent-flag">JUST NU:</span>
-                  </div>
-                  <h2 class="fw-black display-last">
-                    <a href="{% url 'articles:article_page' slug=b.slug %}">{{ b.title }}</a>
-                  </h2>
-                  <p class="article-meta small mt-1 mb-0">
-                    By {{ b.author.name }} ·
-                    <span class="convert-time-hours" data-time="{{ b.publish_at|date:'c' }}"></span>
-                  </p>
-                </div>
-              </article>
-            {% endif %}
+                <h4 class="fw-bold m-0">
+                  <a href="{% url 'articles:article_page' slug=b.slug %}">{{ b.title }}</a>
+                </h4>
+                <p class="article-meta small mt-1 mb-0">
+                  By {{ b.author.name }} ·
+                  <span class="convert-time-hours" data-time="{{ b.publish_at|date:'c' }}"></span>
+                </p>
+              </div>
+            </div>
+          </article>
           {% endfor %}
+
+          {% if big_article %}
+          <!-- 4th (last): BIG with image on top — always the pinned when present -->
+          <article class="cb-card p-0 mb-3 cb-last-big card-border-radius-tr20-bl20">
+            <a href="{% url 'articles:article_page' slug=big_article.slug %}" class="d-block">
+              <div class="thumb cb-last-big-img" style="border-bottom-left-radius:0; border-bottom-right-radius:0; border-top-left-radius:0;">
+                {% if big_article.cover_image %}
+                <img class="zoom-image" src="{{ big_article.cover_image.url }}" alt="{{ big_article.title }}"
+                  loading="lazy">
+                {% else %}
+                <img class="zoom-image" src="{% static 'images/logo/if-no-image-this-is-base.png' %}"
+                  alt="{{ big_article.title }}" loading="lazy">
+                {% endif %}
+              </div>
+            </a>
+            <div class="p-3 p-md-4">
+              <div class="mb-2 d-flex align-items-center gap-3">
+                {% with cats=big_article.categories.all|slice:":1" %}
+                {% for c in cats %}
+                  <span class="small text-uppercase fw-bold" style="color:var(--brand-red);">{{ c.name }}</span> 
+                {% endfor %}
+                {% endwith %}
+              </div>
+              <h2 class="fw-black display-last">
+                <a href="{% url 'articles:article_page' slug=big_article.slug %}">{{ big_article.title }}</a>
+              </h2>
+              <p class="article-meta small mb-0">
+                By {{ big_article.author.name }} ·
+                <span class="convert-time-hours" data-time="{{ big_article.publish_at|date:'c' }}"></span>
+              </p>
+            </div>
+          </article>
+          {% endif %}
         </div>
 
-        <!-- Right: Live/Direkt box + sidebar banner -->
+        <!-- Right: sidebar -->
         <div class="col-12 col-lg-4">
-            <aside class="sticky-top" style="top:120px;">
-                {% include 'components/cards/press_release_table.html' %}
-                <div class="banner-sidebar mt-3">
-                {% render_banner "sidebar" %}
-                </div>
-            </aside>
+          <aside class="sticky-top" style="top:120px;">
+            {% include 'components/cards/press_release_table.html' %}
+            <div class="banner-sidebar mt-3">
+              {% render_banner "sidebar" %}
+            </div>
+          </aside>
         </div>
-
       </div>
 
-      {% endif %}
-      {% endwith %}
     </div>
   </div>
 </section>

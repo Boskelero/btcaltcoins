@@ -135,7 +135,7 @@
             <div class="row g-3 align-items-start">
                 <!-- sticky share rail -->
                 <aside class="col-auto d-none d-lg-block">
-                    <div class="cb-share-rail sticky-top" style="top:96px;">
+                    <div class="cb-share-rail " style="top:96px;">
                         {% with share_url=request.build_absolute_uri %}
                         <a class="cb-share-btn" aria-label="Share on X"
                             href="https://twitter.com/intent/tweet?url={{ share_url|urlencode }}&text={{ article.title|urlencode }}"
@@ -278,7 +278,7 @@
 
         <!-- B) Sidebar column -->
         <div class="col-12 col-lg-4 my-3">
-            <div class="sticky-top" style="top:120px;">
+            <div class="" style="top:120px;">
                 <h6 class="fw-bold text-uppercase mt-4 mt-lg-0">Features</h6>
                 <hr class="border-secondary mb-3">
                 {% for news in latest_news %}

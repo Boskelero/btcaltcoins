@@ -37,13 +37,9 @@ def set_theme(request, theme):
     return redirect(next_url)
 
 
-# ───────────────────────────────────────────────────────────────────────
-# Home page
-# ───────────────────────────────────────────────────────────────────────
 def home_page(request):
     now = timezone.now()
-
-    # Feature & pinned (single items)
+    # Feature & pinned
     first_article = (
         Article.objects.filter(published=True, is_featured=True)
         .select_related("author")
@@ -53,30 +49,32 @@ def home_page(request):
 
     pinned_article = (
         Article.objects.filter(published=True, is_pinned=True, pinned_until__gt=now)
-        .exclude(id=first_article.id if first_article else None)
         .select_related("author")
         .order_by("-publish_at")
         .first()
     )
 
-    # Build the latest row (first excludes first/pinned)
-    exclude_ids = [a.id for a in (first_article, pinned_article) if a]
-    other_articles = (
+    # Pool for “featured” tiles (exclude the pinned from the pool; we’ll place it as the big 4th)
+    pool_qs = (
         Article.objects.filter(published=True, is_featured=True)
-        .exclude(id__in=exclude_ids)
+        .exclude(id=pinned_article.id if pinned_article else None)
         .select_related("author")
         .prefetch_related("categories")
         .only("id", "slug", "title", "cover_image", "publish_at", "author__id", "author__name")
         .order_by("-publish_at")
     )
 
-    # We need EXACTLY 7 for the intro (3 top + 4 below)
-    if pinned_article:
-        latest_news = [pinned_article] + list(other_articles[:6])  # 1 + 6 = 7
-    else:
-        latest_news = list(other_articles[:7])  
-        
-    # Press releases
+    # We need up to 6 from the pool (+ the pinned makes the 7th)
+    # If no pinned, we need 7 from the pool and the last one becomes big 4th.
+    need = 6 if pinned_article else 7
+    pool = list(pool_qs[:need])
+
+    # Slice buckets
+    top3 = pool[:3]                    # A: top row (3 with images)
+    lower3 = pool[3:5]                 # C: 3 text-only rows
+    big_article = pinned_article or (pool[5] if len(pool) > 5 else None)   # C: big 4th
+
+    # ---- Press releases / other sections (unchanged) ----
     press_releases = (
         Article.objects.filter(published=True, is_featured=False, categories__slug__iexact="press-release")
         .select_related("author")
@@ -85,7 +83,6 @@ def home_page(request):
         .distinct()[:5]
     )
 
-    # Web3 or Altcoins
     altcoins_web3 = (
         Article.objects.filter(published=True, is_featured=False, categories__slug__in=["altcoins", "web3"])
         .select_related("author")
@@ -94,7 +91,6 @@ def home_page(request):
         .distinct()[:6]
     )
 
-    # Finance or Business
     finance_or_business = (
         Article.objects.filter(published=True, categories__slug__in=["finance", "business"])
         .select_related("author")
@@ -102,14 +98,11 @@ def home_page(request):
         .order_by("-publish_at")
         .distinct()[:5]
     )
-
-    # --- Main feed excludes EVERYTHING already shown above ---
-    shown_ids = set()
-    if first_article:
-        shown_ids.add(first_article.id)
-    if pinned_article:
-        shown_ids.add(pinned_article.id)
-    shown_ids |= {a.id for a in latest_news if a}
+    # Exclude everything already shown in the top grid
+    shown_ids = set(a.id for a in top3)
+    shown_ids |= set(a.id for a in lower3)
+    if big_article:
+        shown_ids.add(big_article.id)
 
     shown_ids |= set(press_releases.values_list("id", flat=True))
     shown_ids |= set(altcoins_web3.values_list("id", flat=True))
@@ -126,10 +119,14 @@ def home_page(request):
 
     paginator = Paginator(more_to_read, 4)
     page_obj = paginator.get_page(request.GET.get("page", 1))
+    
+    print('finance_or_business ', finance_or_business)
 
     context = {
         "first_article": first_article,
-        "latest_news": latest_news,
+        "top3": top3,
+        "lower3": lower3,
+        "big_article": big_article,     # <- use this in the template for the big 4th card
         "press_releases": press_releases,
         "altcoins_web3": altcoins_web3,
         "finance_articles": finance_or_business,
@@ -240,6 +237,8 @@ def preview_article(request, slug):
 # ───────────────────────────────────────────────────────────────────────
 # Category (supports /category/a+b/)
 # ───────────────────────────────────────────────────────────────────────
+from django.urls import reverse
+
 def view_category(request, categoryValue):
     try:
         raw_slugs = [s.strip().lower() for s in categoryValue.split("+") if s.strip()]
@@ -267,7 +266,12 @@ def view_category(request, categoryValue):
         paginator = Paginator(remaining_articles, 5)
         page_obj = paginator.get_page(request.GET.get("page", 1))
 
-        combined_title = " & ".join([c.name for c in categories])
+        is_multi = len(categories) > 1
+        combined_title = " & ".join([c.name for c in categories]) if is_multi else None
+
+        # Build canonical to match your route: /category/<path:categoryValue>/
+        canonical_path = reverse("articles:category", kwargs={"categoryValue": "+".join(raw_slugs)})
+        canonical_url = request.build_absolute_uri(canonical_path)
 
         context = {
             "categories_selected": categories,
@@ -276,8 +280,10 @@ def view_category(request, categoryValue):
             "page_obj": page_obj,
             "articles_count": all_articles.count(),
             "email_subscribe_form": email_subscribe_form,
-            "is_multi_category": len(categories) > 1,
-            "category": categories[0] if len(categories) == 1 else None,
+            "is_multi_category": is_multi,
+            "category": categories[0] if not is_multi else None,
+            "canonical_url": canonical_url,
+            "category_value": "+".join(raw_slugs),  # if you want it in the template
         }
 
         template = (
@@ -291,6 +297,9 @@ def view_category(request, categoryValue):
         logger.exception("view_category failed")
         messages.error(request, "An unexpected error occurred.")
         return redirect("articles:home_page")
+
+
+
 
 
 # ───────────────────────────────────────────────────────────────────────

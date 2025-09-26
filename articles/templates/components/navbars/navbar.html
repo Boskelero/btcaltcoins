@@ -1,256 +1,139 @@
 {% load static %}
-{% if user.is_authenticated %}
-<div id="top-strip" class="bg-black text-white w-100">
-  <!-- ROW: Auth / Profile quick links -->
-  <div class="d-flex justify-content-between align-items-center px-3 py-2 small">
-    <nav class="flex-grow-1" aria-label="User shortcuts">
-      {# Desktop #}
-      <div class="d-none d-lg-flex align-items-center gap-3 small">
-        {% if user.is_superuser %}
-        <span class="badge bg-danger">Superadmin</span>
-        {% elif user.is_staff %}
-        <span class="badge bg-warning text-dark">Staff</span>
-        {% elif user.author_profile %}
-        <span class="badge bg-primary">Author</span>
-        {% endif %}
 
-        <span class="ms-1 text-info">{{ user.get_full_name|default:user.username }}</span>
-
-        {% if user.is_superuser or user.is_staff %}
-        <a href="{% url 'staff_portal:dashboard' %}" class="text-white text-decoration-none ms-2">Staff portal</a>
-        {% endif %}
-        {% if user.author_profile %}
-        <a href="{% url 'author:dashboard' %}" class="text-white text-decoration-none ms-2">Dashboard</a>
-        {% endif %}
-        <a href="{% url 'logout' %}?next={{ request.path }}" class="text-white text-decoration-none ms-2">Logout</a>
-      </div>
-
-      {# Mobile #}
-      <div class="d-flex d-lg-none align-items-center gap-3 small">
-        {% if user.is_superuser %}
-        <span class="badge bg-danger">Superadmin</span>
-        {% elif user.is_staff %}
-        <span class="badge bg-warning text-dark">Staff</span>
-        {% elif user.author_profile %}
-        <span class="badge bg-primary">Author</span>
-        {% endif %}
-
-        <span class="ms-1 text-info">{{ user.get_full_name|default:user.username }}</span>
-
-        {% if user.is_superuser or user.is_staff %}
-        <a href="{% url 'staff_portal:dashboard' %}" class="text-white text-decoration-none ms-2">Staff</a>
-        {% endif %}
-        {% if user.author_profile %}
-        <a href="{% url 'author:dashboard' %}" class="text-white text-decoration-none ms-2">Dashboard</a>
-        {% endif %}
-        <a href="{% url 'logout' %}?next={{ request.path }}" class="text-white text-decoration-none ms-2">Logout</a>
-      </div>
-    </nav>
-  </div>
-</div>
-{% endif %}
-
-{% load static %}
-
-{# DESKTOP BRAND ROW (lg+) — logo sits above the nav links #}
+{# ── Desktop brand row (logo above menu) ─────────────────────────────── #}
 <header class="cb-brandbar d-none d-lg-block">
   <div class="container px-3 d-flex align-items-end justify-content-between" style="height:80px;">
     <a href="/" class="navbar-brand m-0 d-inline-flex align-items-end" style="height:60px;">
-      <!-- Light logo (default) -->
-      <img src="{% static 'images/logo/logo-300x40-white.svg' %}" alt="xxx" class="cb-logo cb-logo-light"
-        style="height:60px;" loading="lazy">
-      <!-- Dark logo (hidden by default) -->
-      <img src="{% static 'images/logo/logo-300x40-white.svg' %}" alt="xxx" class="cb-logo cb-logo-dark"
-        style="height:60px; display:none;" loading="lazy">
+      <img src="{% static 'images/logo/mascot-logo-300x40.svg' %}" alt="xxx"
+           class="cb-logo cb-logo-light" style="height:60px;" loading="lazy">
+      <img src="{% static 'images/logo/mascot-logo-300x40.svg' %}" alt="xxx"
+           class="cb-logo cb-logo-dark" style="height:60px; display:none;" loading="lazy">
     </a>
   </div>
 </header>
 
-<style>
-  /* Scope to the brandbar to increase specificity */
-  .cb-brandbar .cb-logo-light {
-    display: block !important;
-  }
-
-  .cb-brandbar .cb-logo-dark {
-    display: none !important;
-  }
-
-  /* Flip when dark mode is active on <html data-bs-theme="dark"> */
-  [data-bs-theme="dark"] .cb-brandbar .cb-logo-light {
-    display: none !important;
-  }
-
-  [data-bs-theme="dark"] .cb-brandbar .cb-logo-dark {
-    display: block !important;
-  }
-</style>
-
-
-
-<nav class="navbar navbar-expand-lg sticky-top m-0 shadow-sm cb-nav" style="z-index:1055;">
+{# ── Main Navbar ─────────────────────────────────────────────────────── #}
+<nav class="navbar navbar-expand-lg m-0 shadow-sm cb-nav">
   <div class="container px-3">
 
-    {# MOBILE BRAND + TOGGLER (shown < lg) #} <div class="d-flex align-items-center w-100 d-lg-none"
-      style="min-height:56px;">
+    {# Mobile: brand + burger #}
+    <div class="d-flex align-items-center w-100 d-lg-none" style="min-height:56px;">
       <a href="/" class="navbar-brand m-0 d-inline-flex align-items-end" style="height:60px;">
-        <!-- Light logo (default) -->
-        <img src="{% static 'images/logo/logo-300x40-white.svg' %}" alt="xxx" class="cb-logo cb-logo-light"
-          style="height:60px;" loading="lazy">
-        <!-- Dark logo (hidden by default) -->
-        <img src="{% static 'images/logo/logo-300x40-white.svg' %}" alt="xxx" class="cb-logo cb-logo-dark"
-          style="height:60px; display:none;" loading="lazy">
+        <img src="{% static 'images/logo/logo-300x40.svg' %}" alt="xxx"
+             class="cb-logo cb-logo-light" style="height:60px;" loading="lazy">
+        <img src="{% static 'images/logo/logo-300x40.svg' %}" alt="xxx"
+             class="cb-logo cb-logo-dark" style="height:60px; display:none;" loading="lazy">
       </a>
 
-      <button class="navbar-toggler ms-auto" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar"
-        aria-label="Toggle navigation">
+      <button class="navbar-toggler ms-auto" type="button"
+              data-bs-toggle="collapse" data-bs-target="#mainNavbar"
+              aria-controls="mainNavbar" aria-expanded="false"
+              aria-label="Toggle navigation">
         <span class="navbar-toggler-icon"></span>
       </button>
-  </div>
+    </div>
 
-  {# NAV LINKS + RIGHT TOOLS (shared) #}
-  <div class="collapse navbar-collapse justify-content-between" id="mainNavbar">
-    <ul class="navbar-nav mx-auto cb-navlinks">
-      <li class="nav-item"><a class="nav-link" href="{% url 'articles:category' categoryValue='news' %}">News</a></li>
-      <li class="nav-item"><a class="nav-link" href="{% url 'articles:view_featured' %}">Feature</a></li>
-      <li class="nav-item"><a class="nav-link"
-          href="{% url 'articles:category' categoryValue='finance+business' %}">Markets</a></li>
-      <li class="nav-item"><a class="nav-link" href="{% url 'tokenomics:dashboard' %}">Tokenomics</a></li>
-      <li class="nav-item"><a class="nav-link" href="{% url 'articles:category' categoryValue='guide' %}">Education</a>
-      </li>
-      <li class="nav-item"><a class="nav-link" href="#">Reviews</a></li>
-      <li class="nav-item"><a class="nav-link" href="{% url 'articles:category' categoryValue='guide' %}">Education</a>
-      </li>
-    </ul>
+    {# Collapsible content: LEFT = menu, RIGHT = desktop search button #}
+    <div class="collapse navbar-collapse" id="mainNavbar">
+      {# LEFT: menu aligned to start #}
+      <ul class="navbar-nav me-auto cb-navlinks">
+        <li class="nav-item"><a class="nav-link" href="{% url 'articles:category' categoryValue='news' %}">News</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'articles:view_featured' %}">Feature</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'articles:category' categoryValue='finance+business' %}">Markets</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'tokenomics:dashboard' %}">Tokenomics</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'articles:category' categoryValue='guide' %}">Education</a></li>
+        <li class="nav-item"><a class="nav-link" href="#">Reviews</a></li>
+      </ul>
 
-    <div class="d-flex align-items-center gap-3">
-      {# Desktop: icon toggles a SEPARATE search row below nav #}
-      <button class="btn p-0 cb-icon-btn d-none d-lg-inline-flex" type="button" aria-label="Open search"
-        data-bs-toggle="collapse" data-bs-target="#navSearchRow" aria-controls="navSearchRow" aria-expanded="false">
-      </button>
+      {# RIGHT: Desktop search dropdown (icon-only button) #}
+      <div class="d-none d-lg-block dropdown" data-bs-auto-close="outside">
+        <button id="navSearchBtn" class="btn cb-search-btn"
+                type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Open search">
+          <i class="bi bi-search"> </i>
+        </button>
+        <div class="dropdown-menu dropdown-menu-end p-3 shadow-lg cb-search-dd" aria-labelledby="navSearchBtn">
+          <form action="{% url 'articles:search_articles' %}" method="get" class="cb-searchbar">
+            <input type="text" name="query" class="form-control cb-search-input"
+                   placeholder="Search articles…" autocomplete="off" required minlength="2">
+            <button class="btn cb-search-btn" type="submit"><i class="bi bi-search"></i></button>
+          </form>
+        </div>
+      </div>
 
-      {# Mobile inline search #}
-      <div class="d-block d-lg-none w-100">
-        <form action="{% url 'articles:search_articles' %}" method="get" class="cb-searchbar w-100 mt-2">
-          <input type="text" name="query" class="form-control cb-search-input" placeholder="Search articles…">
+      {# Mobile: inline search inside the collapse #}
+      <div class="d-block d-lg-none w-100 mt-2">
+        <form action="{% url 'articles:search_articles' %}" method="get" class="cb-searchbar">
+          <input type="text" name="query" class="form-control cb-search-input" placeholder="Search articles…" required minlength="2">
           <button class="btn cb-search-btn" type="submit"><i class="bi bi-search"></i></button>
         </form>
       </div>
     </div>
   </div>
-  </div>
-
-  {# DESKTOP COLLAPSIBLE SEARCH ROW (full width under nav) #}
-  <div id="navSearchRow" class="collapse cb-search-row d-none d-lg-block">
-    <div class="container px-3 py-2">
-      <form action="{% url 'articles:search_articles' %}" method="get" class="cb-searchbar">
-        <input type="text" name="query" class="form-control cb-search-input" placeholder="Search articles…" autofocus>
-        <button class="btn cb-search-btn" type="submit"><i class="bi bi-search"></i></button>
-      </form>
-    </div>
-  </div>
 </nav>
 
-{# Keep your top strip wherever you prefer #}
 {% include 'components/navbars/top-strip.html' %}
 
 <style>
-  /* Brand row (desktop) uses page background to blend in */
-  .cb-brandbar {
-    background: var(--bg);
-  }
+  /* Brandbar logo swap */
+  .cb-brandbar .cb-logo-light { display:block !important; }
+  .cb-brandbar .cb-logo-dark  { display:none !important; }
+  [data-bs-theme="dark"] .cb-brandbar .cb-logo-light { display:none !important; }
+  [data-bs-theme="dark"] .cb-brandbar .cb-logo-dark  { display:block !important; }
 
-  /* Navbar uses the same bg as the page */
-  .cb-nav {
-    background: var(--bg);
-    border-bottom: 1px solid var(--border);
-  }
+  /* Surfaces */
+  .cb-brandbar { background: var(--bg); }
+  .cb-nav { background: var(--bg); border-bottom: 1px solid var(--border); }
+  .cb-logo { display:block; }
 
-  /* Prevent baseline gap from images */
-  .cb-logo {
-    display: block;
+  /* Menu links */
+  .cb-navlinks .nav-link{
+    color:var(--link); font-weight:800; text-transform:uppercase;
+    letter-spacing:.02em; padding:.85rem .9rem; position:relative;
   }
-
-  /* Center links (Expressen-ish) */
-  .cb-navlinks .nav-link {
-    color: var(--link);
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: .02em;
-    padding: .85rem .9rem;
-    position: relative;
+  .cb-navlinks .nav-link:hover{ color:var(--brand); }
+  .cb-navlinks .nav-link::after{
+    content:""; position:absolute; left:10%; right:10%; bottom:.4rem;
+    height:2px; background:transparent; transition:background .15s ease;
   }
-
-  .cb-navlinks .nav-link:hover {
-    color: var(--brand);
-  }
-
-  .cb-navlinks .nav-link::after {
-    content: "";
-    position: absolute;
-    left: 10%;
-    right: 10%;
-    bottom: .4rem;
-    height: 2px;
-    background: transparent;
-    transition: background .15s ease;
-  }
-
-  .cb-navlinks .nav-link:hover::after {
-    background: var(--brand);
-  }
+  .cb-navlinks .nav-link:hover::after{ background:var(--brand); }
 
   /* Search UI */
-  .cb-search-row {
-    background: var(--bg);
-    border-top: 0;
+  .cb-searchbar{ display:flex; align-items:center; gap:.5rem; }
+  .cb-search-input{
+    background:var(--card); color:var(--text); border:1px solid var(--border);
+    border-radius:var(--radius); padding:.55rem .75rem; height:42px; flex:1 1 auto;
   }
+  .cb-search-btn{
+    background:var(--brand); color:#000; border:1px solid var(--brand);
+    border-radius:var(--radius); height:42px; padding:0 .85rem; font-weight:800;
+  }
+  .cb-search-btn:hover{ filter:brightness(.95); }
 
-  /* no line above form */
-  .cb-searchbar {
-    display: flex;
-    align-items: center;
-    gap: .5rem;
+  /* Brand-styled icon button (right side) */
+  .btn-brand{
+    background:var(--brand); color:#000; font-weight:800;
+    border:1px solid var(--brand); border-radius:var(--radius);
   }
+  .btn-brand:hover{ filter:brightness(.95); }
 
-  .cb-search-input {
-    background: var(--card);
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: .55rem .75rem;
-    height: 42px;
-    flex: 1 1 auto;
-  }
+  /* Desktop dropdown panel size */
+  .cb-search-dd{ min-width:420px; max-width:560px; }
+  @media (max-width: 1200px){ .cb-search-dd{ min-width:360px; } }
 
-  .cb-search-btn {
-    background: var(--brand);
-    color: #000;
-    border: 1px solid var(--brand);
-    border-radius: var(--radius);
-    height: 42px;
-    padding: 0 .85rem;
-    font-weight: 800;
-  }
-
-  .cb-search-btn:hover {
-    filter: brightness(.95);
-  }
-
-  .cb-icon-btn {
-    color: var(--link);
-  }
-
-  .cb-icon-btn:hover {
-    color: var(--brand);
-  }
-
-  /* Toggler visibility in dark mode */
-  [data-bs-theme="dark"] .navbar-toggler {
-    border-color: var(--border);
-  }
-
-  [data-bs-theme="dark"] .navbar-toggler-icon {
-    filter: invert(1) grayscale(100%);
-  }
+  /* Dark-mode toggler tweaks */
+  [data-bs-theme="dark"] .navbar-toggler { border-color: var(--border); }
+  [data-bs-theme="dark"] .navbar-toggler-icon { filter: invert(1) grayscale(100%); }
 </style>
+
+<script>
+  // Focus the input when the desktop search dropdown opens
+  document.addEventListener('DOMContentLoaded', () => {
+    const btn = document.getElementById('navSearchBtn');
+    if (!btn) return;
+    btn.addEventListener('shown.bs.dropdown', () => {
+      const menu = btn.parentElement.querySelector('.dropdown-menu');
+      const input = menu && menu.querySelector('input');
+      setTimeout(() => input && input.focus(), 100);
+    });
+  });
+</script>

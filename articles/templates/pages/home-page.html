@@ -34,13 +34,13 @@
     <!-- Feature -->
     {% comment %}
     {% include "components/sections/feature.html" %}
-        <!-- Bitcoin & Finance -->
-    {% include "components/sections/finance.html" with finance_articles=finance_articles %}
     {% endcomment %}
+    
     <!-- Business & finance -->
-    {% include "components/sections/new_finance.html" with finance_articles=finance_articles %}
+    {% include "components/sections/finance.html" with finance_articles=finance_articles %}
     <!-- web3 & Altcoins -->
     {% include "components/sections/altcoins.html" with altcoins_web3=altcoins_web3 %}
+
     <!-- More news -->
     {% include "components/sections/more-news.html" with news_articles=page_obj %}
 

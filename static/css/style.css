@@ -149,7 +149,7 @@ img { max-width: 100%; height: auto; display: block; }
 
 
 /* Image wrappers */
-.thumb { position: relative; width: 100%; aspect-ratio: 16/9; overflow: hidden; border-radius: 10px; }
+.thumb { position: relative; width: 100%; aspect-ratio: 16/9; overflow: hidden;}
 .thumb img { width: 100%; height: 100%; object-fit: cover; backface-visibility: hidden; transform: translateZ(0); image-rendering: auto; }
 .zoom-image { transition: transform .25s ease; will-change: transform; }
 @media (hover:hover){ .thumb:hover .zoom-image, .image-container:hover .zoom-image { transform: scale(1.04); } }

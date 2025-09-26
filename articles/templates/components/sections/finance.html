@@ -1,9 +1,7 @@
-{% load static cats %}
+{% load static %}
 
-
-
-<section class="container my-4">
-
+<section class="features container my-5 px-3">
+  <!-- Header -->
   <div class="row align-items-center my-4">
     <!-- Title -->
     <div class="col-auto d-flex align-items-center">
@@ -24,7 +22,7 @@
 
     <!-- "View All" Link on the Right -->
     <div class="col-auto">
-      <a href="{% url 'articles:category' categoryValue='finance+business' %}" style="
+      <a href="{% url 'articles:category' categoryValue='business+finance' %}" style="
           text-decoration: none;
           font-weight:600;
           font-size: 1rem;
@@ -36,113 +34,183 @@
   </div>
 
 
+  {% with feats=features|default:finance_articles %}
+  {% if feats and feats|length > 0 %}
+  <div class="row g-4">
 
-  <!-- Horizontal scroll strip (8 cards) -->
-  <div class="cb-hstrip mt-3">
-    <div class="cb-hstrip-track d-flex flex-nowrap overflow-auto gap-3 pb-2">
-      {% for fa in finance_articles|slice:":8" %}
-      <article class="cb-hcard cb-card bg-transparent flex-shrink-0" style="width: 320px;">
-        <div class="position-relative">
-          <a href="{% url 'articles:article_page' slug=fa.slug %}" class="d-block text-decoration-none">
-            <div class="ratio ratio-21x9 rounded-12 overflow-hidden">
-              {% if fa.cover_image %}
-              <img src="{{ fa.cover_image.url }}" alt="{{ fa.title }}" class="w-100 h-100" style="object-fit:cover;"
-                loading="lazy">
-              {% else %}
-              <img src="{% static 'images/logo/if-no-image-this-is-base.png' %}" alt="{{ fa.title }}"
-                class="w-100 h-100" style="object-fit:cover;" loading="lazy">
-              {% endif %}
-            </div>
-          </a>
+    <!-- Left: HERO + TEASER -->
+    <div class="col-12 col-lg-6">
 
-          <!-- on-image chips + scrim -->
-          <span class="cb-hscrim position-absolute bottom-0 start-0 end-0"></span>
-          <div class="position-absolute bottom-0 start-0 end-0 p-2 d-flex flex-wrap gap-2">
-            {% with cats=fa.categories.all|slice:":2" %}
-            {% for cat in cats %}
-            <a href="{% url 'articles:category' categoryValue=cat.slug %}"
-              class="cb-chip cb-chip--onimg text-decoration-none">{{ cat.name }}</a>
-            {% endfor %}
-            {% endwith %}
+      {% with hero=feats.0 %}
+
+      <a href="{% url 'articles:article_page' slug=hero.slug %}" class="text-decoration-none">
+        <div class="cb-card p-3 mt-3 card-border-radius-tr20-bl20">
+          <div class="d-flex flex-wrap gap-2 mb-2">
+
           </div>
-        </div>
+          <h2 class="my-3 feat-hero-title">
+            {{ hero.title }}
+          </h2>
 
-        <div class="card-body d-flex flex-column p-2">
-          <h6 class="fw-bold mb-2 cb-h-title" style="color: var(--heading);">
-            <a href="{% url 'articles:article_page' slug=fa.slug %}" class="text-decoration-none"
-              style="color: var(--link);">
-              {{ fa.title }}
-            </a>
-          </h6>
-          <div class="mt-auto pt-1 small d-flex align-items-center gap-1 article-meta">
-            <span>By {{ fa.author.name }}</span>
-            <span>·</span>
-            <span class="convert-time-hours" data-time="{{ fa.publish_at|date:'c' }}"></span>
-          </div>
+          <p class="small mb-0" style="color:var(--muted);">
+            By {{ hero.author.name }} · <span class="convert-time-hours"
+              data-time="{{ hero.publish_at|date:'c' }}"></span> · <span>{% for cat in hero.categories.all|slice:":2" %}
+              <span style="color:var(--brand);">{{ cat.name }}</span>
+              {% endfor %}</span>
+          </p>
         </div>
-      </article>
-      {% endfor %}
+      </a>
+
+      {% endwith %}
+
+
+      {% if feats|length > 1 %}
+      {% with sub=feats.1 %}
+
+
+
+      <a href="{% url 'articles:article_page' slug=sub.slug %}" class="text-decoration-none">
+        <div class="cb-card p-3 mt-3 card-border-radius-tr20-bl20">
+          <div class="d-flex flex-wrap gap-2 mb-2">
+
+          </div>
+          <h4 class="fw-bold mb-2" style="color:var(--link); line-height:1.2;">
+            {{ sub.title }}
+          </h4>
+          <p>
+            {{sub.get_preview}}
+          </p>
+          <p class="small mb-0" style="color:var(--muted);">
+            By {{ sub.author.name }} · <span class="convert-time-hours"
+              data-time="{{ sub.publish_at|date:'c' }}"></span> · <span>{% for cat in sub.categories.all|slice:":2" %}
+              <span style="color:var(--brand);">{{ cat.name }}</span>
+              {% endfor %}</span>
+          </p>
+        </div>
+      </a>
+
+      {% endwith %}
+      {% endif %}
     </div>
+
+    <!-- Right: next 4 cards -->
+    <div class="col-12 col-lg-6">
+      <div class="row g-4">
+        {% for item in feats|slice:"2:6" %}
+        <div class="col-6">
+          <article class="cb-card h-100 p-0 d-flex flex-column card-border-radius-tr20-bl20">
+            <div class="position-relative">
+              <a href="{% url 'articles:article_page' slug=item.slug %}" class="d-block text-decoration-none">
+                <div class="thumb"
+                  style="aspect-ratio:21/9; border-bottom-left-radius:0; border-bottom-right-radius:0; border-top-left-radius:0;">
+                  {% if item.cover_image %}
+                  <img class="zoom-image" src="{{ item.cover_image.url }}" alt="{{ item.title }}" loading="lazy">
+                  {% else %}
+                  <img class="zoom-image" src="{% static 'images/logo/if-no-image-this-is-base.png' %}"
+                    alt="{{ item.title }}" loading="lazy">
+                  {% endif %}
+                </div>
+              </a>
+
+              <!-- On-image chips -->
+              <div class="feat-thumb-tags">
+                {% for cat in item.categories.all|slice:":2" %}
+                <a href="{% url 'articles:category' categoryValue=cat.slug %}"
+                  class="cb-chip chip-onimg text-decoration-none">{{ cat.name }}</a>
+                {% endfor %}
+              </div>
+            </div>
+
+            <div class="p-2 p-md-3 d-flex flex-column flex-grow-1">
+              <h6 class="fw-bold mb-2 feat-title">
+                <a href="{% url 'articles:article_page' slug=item.slug %}" class="text-decoration-none"
+                  style="color:var(--link);">
+                  {{ item.title }}
+                </a>
+              </h6>
+              <div class="small mt-auto" style="color:var(--muted);">
+                By {{ item.author.name }} <span class="opacity-50">•</span>
+                <span class="convert-time-hours" data-time="{{ item.publish_at|date:'c' }}"></span>
+              </div>
+            </div>
+          </article>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
   </div>
+  {% endif %}
+  {% endwith %}
 </section>
 
 <style>
-  /* Horizontal strip */
-  .cb-hstrip {
-    -webkit-overflow-scrolling: touch;
+  /* ----- Features (scoped) ----- */
+  .features .feat-hero-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: flex-end;
   }
 
-  .cb-hstrip-track {
-    scrollbar-width: thin;
+  .features .feat-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, .65) 95%);
   }
 
-  .cb-hstrip-track::-webkit-scrollbar {
-    height: 8px;
+  .features .feat-hero-inner {
+    position: relative;
+    z-index: 1;
+    padding: .9rem 1rem 1.05rem;
+    width: 100%;
   }
 
-  .cb-hstrip-track::-webkit-scrollbar-thumb {
-    background: #3B3B42;
-    border-radius: 8px;
+  /* On-image chips use brand color, compact */
+  .features .chip-onimg {
+    background: var(--brand);
+    color: #000;
+    border: 0;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, .25) inset;
   }
 
-  /* On-image scrim + chips */
-  .cb-hscrim {
+  /* Titles */
+  .features .feat-hero-title {
+    font-weight: 900;
+    line-height: 1.4;
+    font-size: clamp(1.05rem, 1.3vw + .6rem, 1.6rem);
+    margin: 0 0 .2rem 0;
+  }
+
+  .features .feat-title {
+    --lines: 2;
+    display: -webkit-box;
+    -webkit-line-clamp: var(--lines);
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    line-height: 1.25;
+  }
+
+  /* Tag bar on small cards (bottom-left) */
+  .features .feat-thumb-tags {
+    position: absolute;
+    left: .5rem;
+    right: .5rem;
+    bottom: .5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .35rem;
     pointer-events: none;
-    height: 52px;
-    background: linear-gradient(to top, rgba(0, 0, 0, .55), rgba(0, 0, 0, 0));
-    border-bottom-left-radius: 12px;
-    border-bottom-right-radius: 12px;
   }
 
-  .cb-chip--onimg {
-    background: rgba(255, 255, 255, .92);
-    color: #111;
-    border: 1px solid var(--border);
+  .features .feat-thumb-tags a {
+    pointer-events: auto;
   }
 
-  [data-bs-theme="dark"] .cb-chip--onimg {
-    background: rgba(20, 20, 20, .92);
-    color: #fff;
-    border: 1px solid var(--border);
-  }
-
-  /* Card & text */
-  .cb-hcard {
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    background: var(--card);
-  }
-
-  .cb-h-title a:hover {
-    color: var(--link-hover) !important;
-  }
-
-  .article-meta {
-    color: var(--muted);
-  }
-
-  /* Keep 21:9 helper consistent if not using Bootstrap ratio */
-  .ratio-21x9 {
-    aspect-ratio: 21/9;
+  /* Make the hero image a bit more cinematic on md+ */
+  @media (min-width: 768px) {
+    .features .thumb[style*="21/9"] {
+      --bs-aspect-ratio: 45%;
+    }
   }
 </style>
