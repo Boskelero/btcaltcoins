@@ -55,3 +55,9 @@ git switch dev && git add . && git commit -m "msg" && git push origin dev && git
 
 ---- ---- Google to log in to Local Buckets do ones on a computer ---- ---- ---- 
 gcloud auth application-default login
+
+gcloud auth list
+gcloud config get-value project
+
+Build docker file
+gcloud builds submit --tag europe-west1-docker.pkg.dev/btcaltcoins/web/btcaltcoins:initial
