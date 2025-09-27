@@ -51,3 +51,7 @@ git push origin dev
 ---- ---- ---- ---- ---- ---- ---- ---- 
 One-liner: save changes on dev → push dev → merge into main → push main
 git switch dev && git add . && git commit -m "msg" && git push origin dev && git fetch origin && git switch main && git merge dev && git push origin main
+
+
+---- ---- Google to log in to Local Buckets do ones on a computer ---- ---- ---- 
+gcloud auth application-default login

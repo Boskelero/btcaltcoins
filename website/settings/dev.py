@@ -10,8 +10,8 @@ INSTALLED_APPS += ["storages", "django_browser_reload"]
 MIDDLEWARE.insert(0, "django_browser_reload.middleware.BrowserReloadMiddleware")
 
 # ── GCS buckets (for MEDIA only in dev) ───────────────────────────────────────
-GS_MEDIA_BUCKET_NAME  = "btcaltcoins-dev-media"
-GS_STATIC_BUCKET_NAME = "btcaltcoins-dev-static"  # defined but NOT used in dev
+GS_MEDIA_BUCKET_NAME  = "btcaltcoins-media-dev"
+GS_STATIC_BUCKET_NAME = "btcaltcoins-static-dev"  # defined but NOT used in dev
 
 GS_QUERYSTRING_AUTH = False
 GS_DEFAULT_ACL = None
