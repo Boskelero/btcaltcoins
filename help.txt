@@ -59,5 +59,17 @@ gcloud auth application-default login
 gcloud auth list
 gcloud config get-value project
 
-Build docker file
-gcloud builds submit --tag europe-west1-docker.pkg.dev/btcaltcoins/web/btcaltcoins:initial
+
+How to deply to Google with Docker. (Activate ENV first and be in the root folder)
+
+1- Build make sure to change v6 to something else:
+gcloud builds submit --tag europe-west1-docker.pkg.dev/btcaltcoins/web/btcaltcoins:v6
+
+2 - Deploy:
+gcloud run deploy btcaltcoins \
+  --image=europe-west1-docker.pkg.dev/btcaltcoins/web/btcaltcoins:v6 \
+  --region=europe-west1 \
+  --platform=managed \
+  --allow-unauthenticated \
+  --service-account=btcaltcoins-service@btcaltcoins.iam.gserviceaccount.com \
+  --add-cloudsql-instances=btcaltcoins:europe-west1:btcaltcoins-prod-db
