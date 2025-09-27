@@ -1,4 +1,5 @@
 {% load static %}
+{% load banners %}
 {% include 'coming_soon_block.html' %}
 <!DOCTYPE html>
 <html lang="en" data-bs-theme="{% if request.session.theme == 'dark' %}dark{% else %}light{% endif %}">
@@ -44,7 +45,7 @@
   {% include 'components/navbars/is_authenticated_strip.html' %}
   {% endif %}
   {% endcomment %}
-  {% load banners %}
+
 
   {# Sticky top commercial banner #}
   {% render_banner "sticky_top" sticky=True dom_id="sticky-top-banner-commercial" height=82 mobile_height=50 %}

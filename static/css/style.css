@@ -154,6 +154,7 @@ img { max-width: 100%; height: auto; display: block; }
 .zoom-image { transition: transform .25s ease; will-change: transform; }
 @media (hover:hover){ .thumb:hover .zoom-image, .image-container:hover .zoom-image { transform: scale(1.04); } }
 
+
 .image-container { width: 100%; overflow: hidden; border-top-left-radius: 10px; border-top-right-radius: 10px; }
 .image-container-simple-card { position: relative; width: 100%; aspect-ratio: 16/9; overflow: hidden; border-radius: 12px; }
 .image-container-simple-card img { width: 100%; height: 100%; object-fit: cover; }

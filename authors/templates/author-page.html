@@ -38,68 +38,7 @@
     Articles written by: <span class="text-info" style="opacity:0.85;">{{ author.name }}</span>
   </h6>
   <hr>
-
-  <!-- Main Content + Sidebar -->
-  <div class="row g-4">
-
-    <!-- Articles Column -->
-    <div class="col-lg-8">
-      {% for article in page_obj %}
-      <c-article-card :article="{{ article }}" />
-      {% endfor %}
-
-      {% if page_obj.has_next %}
-      <div id="load-more" class="d-flex justify-content-center mt-3">
-        <button hx-get="{{ request.path }}?page={{ page_obj.next_page_number }}" hx-target="#load-more"
-          hx-swap="outerHTML" hx-indicator="#spinner" class="btn d-flex align-items-center" style="color:orange; ">
-          Load more
-          <span id="spinner" class="spinner-border spinner-border-sm ms-2 d-none" aria-hidden="true"></span>
-        </button>
-      </div>
-      {% endif %}
-    </div>
-
-    <!-- Sidebar -->
-    <div class="col-lg-4">
-      {% comment %}
-      <div class="sticky-top" style="top:120px;"> 
-      <!-- Title -->
-      <h6 class="fw-bold text-uppercase">Features</h6>
-      <hr class="border-secondary mb-3">
-
-      <!-- Featured Articles -->
-      {% for featured_article in featured_articles %}
-      <div class="d-flex align-items-start gap-3 p-2 rounded-3 mb-2">
-        {% if featured_article.cover_image %}
-        <a href="{% url 'article_page' slug=featured_article.slug %}" class="flex-shrink-0">
-          <img src="{{ featured_article.cover_image.url }}" alt="{{ featured_article.title|truncatechars:1 }}"
-            style="width: 80px; height: 80px; object-fit: cover; border-radius: 4px;" loading="lazy">
-        </a>
-        {% endif %}
-        <div class="flex-grow-1">
-          <div class="small fw-bold text-danger mb-1">
-            {% for category in featured_article.categories.all|slice:":2" %}
-            {{ category.name }}{% if not forloop.last %}, {% endif %}
-            {% endfor %}
-          </div>
-          <a href="{% url 'article_page' slug=featured_article.slug %}" class="text-decoration-none fw-bold">
-            {{ featured_article.title }}
-          </a>
-        </div>
-      </div>
-      {% endfor %}
-
-      <!-- CTA -->
-      <a href="{% url 'view_featured' %}" class="text-white text-center fw-bold small d-block mt-3">
-        View more
-      </a>
-       {% endcomment %}
-      <!-- Ads + Email -->
-      <div class="mt-4 sticky-top" style="top:120px;">
-        {% include 'email_marketing/public/email-subscribers.html' %}
-      </div>
-      </div>
-    </div>
-  </div>
+   {% include 'components/right-content-container.html' with right_container=article %}
 </div>
 {% endblock %}
+

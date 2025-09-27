@@ -9,40 +9,41 @@ ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
 INSTALLED_APPS += ["storages", "django_browser_reload"]
 MIDDLEWARE.insert(0, "django_browser_reload.middleware.BrowserReloadMiddleware")
 
-# ── GCS buckets (dev) ─────────────────────────────────────────────────
+# ── GCS buckets (for MEDIA only in dev) ───────────────────────────────────────
 GS_MEDIA_BUCKET_NAME  = "btcaltcoins-dev-media"
-GS_STATIC_BUCKET_NAME = "btcaltcoins-dev-static"
+GS_STATIC_BUCKET_NAME = "btcaltcoins-dev-static"  # defined but NOT used in dev
 
-# Public, non-expiring URLs
 GS_QUERYSTRING_AUTH = False
 GS_DEFAULT_ACL = None
 GS_FILE_OVERWRITE = False
 
-# Point django-storages at your service account key (local dev only!)
+# Local service account (dev only). Alternatively set GOOGLE_APPLICATION_CREDENTIALS.
 GS_KEY_PATH = BASE_DIR / "credentials" / "gcp-key.json"
 if os.path.exists(GS_KEY_PATH):
     GS_CREDENTIALS = service_account.Credentials.from_service_account_file(str(GS_KEY_PATH))
-# (If you prefer env var instead, omit the above and set GOOGLE_APPLICATION_CREDENTIALS.)
 
-# Hook up your custom storage classes
+# ── STORAGE BACKENDS ─────────────────────────────────────────────────────────
+# Local static, GCS media (Option A)
 STORAGES = {
-    "default": {      # FileField / ImageField uploads
-        "BACKEND": "articles.storage.MediaStorage",
-    },
-    "staticfiles": {  # collectstatic target
-        "BACKEND": "articles.storage.StaticStorage",
-    },
+    # MEDIA (uploads) -> GCS
+    "default": {"BACKEND": "articles.storage.MediaStorage"},
+    # STATIC -> local filesystem in dev
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
 }
+
+# CKEditor uploads go to the same GCS media bucket/prefix
 CKEDITOR_5_FILE_STORAGE = "articles.storage.CKEditorGCSStorage"
 
-# Public base URLs (clean, cacheable)
-STATIC_URL = f"https://storage.googleapis.com/{GS_STATIC_BUCKET_NAME}/"
+# ── URLS ─────────────────────────────────────────────────────────────────────
+# Static served locally in dev
+STATIC_URL = "/static/"
+STATICFILES_DIRS = [BASE_DIR / "static"]     # your source static
+STATIC_ROOT = BASE_DIR / "staticfiles"       # collectstatic target (optional in dev)
+
+# Media served from public GCS bucket
 MEDIA_URL  = f"https://storage.googleapis.com/{GS_MEDIA_BUCKET_NAME}/"
 
-# Where collectstatic reads from locally
-STATICFILES_DIRS = [BASE_DIR / "static"]
-
-# ── DB (local) ────────────────────────────────────────────────────────
+# ── DB (local) ───────────────────────────────────────────────────────────────
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.postgresql",
@@ -68,5 +69,6 @@ LOGGING = {
     },
 }
 
-EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend" 
+EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 DEFAULT_FROM_EMAIL = "no-reply@btcaltcoins.com"
+

@@ -10,7 +10,7 @@
         <div class="{% if forloop.first %}col-12{% else %}col-6{% endif %} col-md-4">
           <article class="cb-card p-0 h-100 d-flex flex-column">
             <a href="{% url 'articles:article_page' slug=a.slug %}" class="d-block">
-              <div class="thumb" style="aspect-ratio:21/9; border-bottom-left-radius:0; border-bottom-right-radius:0;">
+              <div class="thumb" style="aspect-ratio:21/9; border-radius: 10px 10px 0 0;">
                 {% if a.cover_image %}
                 <img class="zoom-image" src="{{ a.cover_image.url }}" alt="{{ a.title }}" loading="lazy">
                 {% else %}
@@ -114,7 +114,7 @@
 
         <!-- Right: sidebar -->
         <div class="col-12 col-lg-4">
-          <aside class="sticky-top" style="top:120px;">
+          <aside class="sticky-top" style="top:15px;">
             {% include 'components/cards/press_release_table.html' %}
             <div class="banner-sidebar mt-3">
               {% render_banner "sidebar" %}

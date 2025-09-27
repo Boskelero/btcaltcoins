@@ -13,18 +13,22 @@
     <div class="col-12 col-lg-4">
       <div class="sticky-top" style="top:20px;">
 
-        <div class="banner-sidebar">
-          <aside>
-            {% render_banner "sidebar" %}
-          </aside>
-        </div>
+        {# Get the banner markup without rendering it immediately #}
+        {% render_banner "sidebar" as sidebar_banner %}
 
-        <div class="my-4">
-          {% include 'email_marketing/public/email-subscribers.html' %}
-        </div>
+        <div class="d-flex flex-column gap-3">
+          {% if sidebar_banner %}
+          <div class="banner-sidebar">
+            {{ sidebar_banner|safe }}
+          </div>
+          {% endif %}
 
+          <div>
+            {% include 'email_marketing/public/email-subscribers.html' %}
+          </div>
+
+        </div>
       </div>
     </div>
-
   </div>
 </div>

@@ -1,8 +1,8 @@
 {% load static %}
 <main class="col-12 col-lg">
-    <div class="mb-2">
+    <div class="mb-2 d-block d-lg-none">
         <small class="d-block mb-1" style="color:var(--muted);">Share</small>
-        <div class="d-flex gap-2">
+        <div class="cb-share-rail">
             {% with share_url=request.build_absolute_uri %}
             <a class="cb-share-btn" aria-label="Share on X"
                 href="https://twitter.com/intent/tweet?url={{ share_url|urlencode }}&text={{ article.title|urlencode }}"
@@ -21,17 +21,12 @@
                     alt="Telegram">
             </a>
 
-            <button class="cb-share-btn js-copy" type="button" title="Copy link" aria-label="Copy article link"
+            <button class="cb-share-btn js-copy" type="button" aria-label="Copy article link"
                 data-copy="{{ share_url }}">
                 <i class="bi bi-link-45deg icon-main" aria-hidden="true"></i>
                 <i class="bi bi-clipboard-check icon-done" aria-hidden="true"></i>
-                <span class="visually-hidden">Copy link</span>
             </button>
-
-            <span class="visually-hidden js-copy-live" aria-live="polite"></span>
             {% endwith %}
         </div>
     </div>
-
-    <div id="article-body" class="ck-content p-2">{{ article.content|safe }}</div>
 </main>

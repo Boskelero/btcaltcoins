@@ -1,6 +1,46 @@
+/* Article hero: consistent size via fixed aspect ratio 
+Cover image of article
+*/
+.article-hero .hero-media {
+position: relative;
+width: 100%;
+aspect-ratio: 16 / 9;
+/* pick 16/9, 21/9, etc. */
+overflow: hidden;
+/* crop tall/wide images */
+background: var(--card);
+/* pleasant backdrop while loading */
+}
+
+/* Make the img fill the frame and crop nicely */
+.article-hero .hero-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    /* key: uniform visual size */
+    object-position: center;
+    /* center the crop */
+}
+
+/* Fallback for very old browsers without aspect-ratio */
+@supports not (aspect-ratio: 1 / 1) {
+    .article-hero .hero-media {
+        height: 0;
+        padding-top: 56.25%;
+    }
+
+    .article-hero .hero-img {
+        position: absolute;
+        top: 0;
+        left: 0;
+    }
+}
+
 /* headings */
 .ck-content h2 {
-    font-size:1.9rem;
+    font-size: 1.9rem;
     padding-top: 15px;
 }
 
@@ -156,112 +196,143 @@
 }
 
 
-/* This is to share the article quick button it has copy url. JS code ass well */
-.share-rail{display:flex;flex-direction:column;gap:.5rem;margin-top:10px;}
-.share-btn{
-  position:relative; /* for icon overlay */
-  display:grid;place-items:center;
-  width:40px;height:40px;border-radius:50%;
-  background:transparent;border:1px solid var(--share-border);
-  color:var(--bs-body-color);
-  transition:transform .15s, box-shadow .15s, border-color .15s, color .15s;
-}
-.share-btn:hover{
-  transform:translateY(-1px);
-  border-color:var(--bs-info);
-  box-shadow:0 4px 12px rgba(var(--bs-info-rgb), .25);
-}
-
-/* theme border color */
-:root{ --share-border: rgba(0,0,0,.15); }
-[data-bs-theme="dark"]{ --share-border: rgba(255,255,255,.16); }
-
-/* theme-aware img swapping */
-.theme-img{display:none}
-[data-bs-theme="light"] .theme-img.light{display:block}
-[data-bs-theme="dark"]  .theme-img.dark {display:block}
-
-/* copy icon flip */
-.icon-main,.icon-done{
-  font-size:1.05rem; line-height:1;
-  transition:opacity .18s ease, transform .18s ease, color .18s ease;
-}
-.icon-done{
-  position:absolute; /* stacked on top */
-  opacity:0; transform:scale(.85);
-  color:var(--bs-success);
-}
-.share-btn.copied .icon-main{ opacity:0; transform:scale(.85); }
-.share-btn.copied .icon-done{ opacity:1; transform:scale(1); }
-
-/* focus-visible for keyboard users */
-.share-btn:focus-visible{
-  outline: 2px solid var(--bs-success);
-  outline-offset: 2px;
-  box-shadow: 0 0 0 3px rgba(var(--bs-success-rgb), .25);
-}
-
-/* optional: slightly greener glow when copied */
-.share-btn.copied{
-  border-color: var(--bs-success);
-  box-shadow: 0 0 0 3px rgba(var(--bs-success-rgb), .25);
-}
 
 
-/* Mobile rail becomes row */
-@media (max-width: 820.98px){
-  .share-rail{flex-direction:row;position:static}
+
+
+/* Share rail (desktop sticky, mobile row) */
+.cb-share-rail {
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    position: sticky;
+    top: 96px;
+    /* adjust to your header height */
 }
+
+@media (max-width: 820.98px) {
+    .cb-share-rail {
+        position: static;
+        flex-direction: row;
+    }
+}
+
+/* Button */
+.cb-share-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    gap: .4rem;
+    background: var(--card);
+    color: var(--link);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    transition: filter .15s ease, border-color .15s ease, background .15s ease, color .15s ease, box-shadow .15s ease;
+}
+
+.cb-share-btn i {
+    font-size: 18px;
+    line-height: 1;
+}
+
+.cb-share-btn:hover {
+    filter: brightness(.98);
+    border-color: color-mix(in oklab, var(--brand) 40%, var(--border));
+    background: var(--card-hover, rgba(255, 255, 255, .04));
+}
+
+/* Copy state: swap icons */
+.cb-share-btn .icon-done {
+    display: none;
+}
+
+.cb-share-btn.copied .icon-main {
+    display: none !important;
+}
+
+.cb-share-btn.copied .icon-done {
+    display: inline-block !important;
+}
+
+/* Success flash (also tints the check via currentColor) */
+.cb-share-btn.copied {
+    color: var(--bs-success);
+    border-color: var(--bs-success);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--bs-success) 22%, transparent);
+}
+
+/* Theme-aware image swapping (for X/TG SVGs) */
+.theme-img {
+    display: none;
+}
+
+[data-bs-theme="light"] .theme-img.light {
+    display: block;
+}
+
+[data-bs-theme="dark"] .theme-img.dark {
+    display: block;
+}
+
 
 
 /* Lightbox backdrop Zoom in and out on image inside Ckeditor*/
-.img-lightbox.hidden { display: none; }
+.img-lightbox.hidden {
+    display: none;
+}
+
 .img-lightbox {
-  position: fixed; inset: 0; z-index: 1050;
-  background: rgba(0,0,0,.85);
-  display: flex; align-items: center; justify-content: center;
-  padding: 24px;
+    position: fixed;
+    inset: 0;
+    z-index: 1050;
+    background: rgba(0, 0, 0, .85);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
 }
 
 /* The image */
 #img-lightbox-img {
-  max-width: 70vw; max-height: 70vh;
-  width: auto; height: auto;
-  box-shadow: 0 10px 40px rgba(0,0,0,.6);
-  border-radius: 12px;
-  cursor: zoom-out;
+    max-width: 70vw;
+    max-height: 70vh;
+    width: auto;
+    height: auto;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, .6);
+    border-radius: 12px;
+    cursor: zoom-out;
 }
 
 /* Close button (top-right) */
 .img-lightbox-close {
-  position: absolute; top: 120px; right: 160px;
-  font-size: 32px; line-height: 1; border: 0;
-  background: transparent; color: #fff; cursor: pointer;
+    position: absolute;
+    top: 120px;
+    right: 160px;
+    font-size: 32px;
+    line-height: 1;
+    border: 0;
+    background: transparent;
+    color: #fff;
+    cursor: pointer;
 }
 
-.ck-content img[data-lightbox-ready="1"] { cursor: zoom-in; }
+.ck-content img[data-lightbox-ready="1"] {
+    cursor: zoom-in;
+}
 
-@media (max-width: 767.98px){
+@media (max-width: 767.98px) {
     #img-lightbox-img {
-        max-width: 90vw; max-height:90vh;
+        max-width: 90vw;
+        max-height: 90vh;
     }
+
     .img-lightbox-close {
-        position: absolute; top: 120px; right: 20px;
+        position: absolute;
+        top: 120px;
+        right: 20px;
     }
 }
 
 /* ENd of Lightbox backdrop Zoom in and out on image inside Ckeditor*/
-
-
-
-
-
-
-
-
-
-
-
-
-
-

@@ -99,4 +99,4 @@ class Author(models.Model):
         return self.rank == "editor"
 
     def can_access_dashboard(self):
-        return self.rank in ["external", "internal", "editor"]
+        return self.rank in ["freelancer", "external", "internal", "editor"]

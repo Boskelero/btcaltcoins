@@ -1,32 +1,33 @@
-<!-- Using this Article page and on Category page News letter. The article is on Mobile 2 in a Row and on Dekstop its 4 in a Row -->
 {% load static %}
+
 <div class="{{ col_class|default:'col-6 col-md-3' }}">
-  <article class="card card-article h-100 border-0 bg-transparent">
-    <a href="{% url 'articles:article_page' slug=article.slug %}" class="text-decoration-none d-block image-container-simple-card">
-      {% if article.cover_image %}
-        <img
-          class="img-fluid zoom-image"
-          src="{{ article.cover_image.url }}"
-          alt="{{ article.title }}"
-          loading="lazy"
-          decoding="async"
-          width="800" height="450"  {# hint aspect ratio; adjust to your typical source #}
-          sizes="(min-width:1200px) 25vw, (min-width:768px) 33vw, 50vw"
-        >
-      {% else %}
-        <img
-          class="img-fluid zoom-image"
-          src="{% static 'images/logo/if-no-image-this-is-base.png' %}"
-          alt="{{ article.title }}"
-          loading="lazy"
-          decoding="async"
-          width="800" height="450"
-          sizes="(min-width:1200px) 25vw, (min-width:768px) 33vw, 50vw"
-        >
-      {% endif %}
+  <article class="cb-card card-article h-100 p-0 d-flex flex-column card-border-radius-tr20-bl20">
+
+    <!-- Image -->
+    <a href="{% url 'articles:article_page' slug=article.slug %}" class="d-block text-decoration-none">
+      <div class="thumb" style="border-bottom-left-radius:0; border-bottom-right-radius:0; border-top-left-radius:0;">
+        {% if article.cover_image %}
+          <img
+            class="zoom-image"
+            src="{{ article.cover_image.url }}"
+            alt="{{ article.title }}"
+            loading="lazy" decoding="async"
+            width="800" height="450"
+            sizes="(min-width:1200px) 25vw, (min-width:768px) 33vw, 50vw">
+        {% else %}
+          <img
+            class="zoom-image"
+            src="{% static 'images/logo/if-no-image-this-is-base.png' %}"
+            alt="{{ article.title }}"
+            loading="lazy" decoding="async"
+            width="800" height="450"
+            sizes="(min-width:1200px) 25vw, (min-width:768px) 33vw, 50vw">
+        {% endif %}
+      </div>
     </a>
 
-    <div class="card-body d-flex flex-column p-0 pt-2">
+    <!-- Body -->
+    <div class="p-2 p-md-3 d-flex flex-column flex-grow-1">
       <div class="mb-1 small">
         {% with article.categories.first as cat %}
           {% if cat %}<span class="first-label-color-orange fw-bold me-2">{{ cat }}</span>{% endif %}
@@ -37,22 +38,16 @@
       </div>
 
       <h6 class="fw-bold mb-2 flex-grow-1">
-        <a href="{% url 'articles:article_page' slug=article.slug %}" class="text-decoration-none">
+        <a href="{% url 'articles:article_page' slug=article.slug %}" class="article-title-link">
           {{ article.title }}
         </a>
       </h6>
 
-      <p class="meta small text-muted mt-auto mb-0 pt-2">
-        By&nbsp;{{ article.author.name }} |
+      <p class="small mt-auto mb-0">
+        By {{ article.author.name }} ·
         <span class="convert-time-hours" data-time="{{ article.publish_at|date:'c' }}"></span>
       </p>
     </div>
+
   </article>
 </div>
-<style>
-  /* Keep article body pinned footer */
-.card-article .card-body { display:flex; flex-direction:column; }
-.card-article .meta { margin-top:auto; }
-
-
-</style>

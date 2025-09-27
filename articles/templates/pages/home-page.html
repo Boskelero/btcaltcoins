@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load static %}
+{% load static banners %}
 {% block generic_html_tags %}
     <title>xxxxxx | Latest .....</title>
     <meta name="description"
@@ -35,12 +35,28 @@
     {% comment %}
     {% include "components/sections/feature.html" %}
     {% endcomment %}
-    
+    <!-- Leaderboard banner (centered) -->
+    {% render_banner "feature" as feature_banner %}
+    {% if feature_banner %}
+    <div class="d-flex justify-content-center my-3 mb-5">
+        <div class="banner-feature">
+        {{ feature_banner|safe }}
+        </div>
+    </div>
+    {% endif %}
     <!-- Business & finance -->
     {% include "components/sections/finance.html" with finance_articles=finance_articles %}
     <!-- web3 & Altcoins -->
     {% include "components/sections/altcoins.html" with altcoins_web3=altcoins_web3 %}
-
+    <!-- Leaderboard banner (centered) -->
+    {% render_banner "feature" as feature_banner %}
+    {% if feature_banner %}
+    <div class="d-flex justify-content-center my-3 mb-5">
+        <div class="banner-feature">
+        {{ feature_banner|safe }}
+        </div>
+    </div>
+    {% endif %}
     <!-- More news -->
     {% include "components/sections/more-news.html" with news_articles=page_obj %}
 
