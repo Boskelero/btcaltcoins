@@ -6,7 +6,7 @@ from google.oauth2 import service_account
 DEBUG = True
 ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
 
-INSTALLED_APPS += ["storages", "django_browser_reload"]
+INSTALLED_APPS += ["django_browser_reload"]
 MIDDLEWARE.insert(0, "django_browser_reload.middleware.BrowserReloadMiddleware")
 
 # ── GCS buckets (for MEDIA only in dev) ───────────────────────────────────────

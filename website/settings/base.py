@@ -63,6 +63,7 @@ INSTALLED_APPS = [
 
     # Optional util (kept since you had it)
     "django_cotton",
+    'storages',
 
 ]
 
