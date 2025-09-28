@@ -1,16 +1,15 @@
 # cloudbuild.yaml
 options:
   logging: CLOUD_LOGGING_ONLY
-  
+
 substitutions:
-  # You can override _REGION in the trigger; default here:
   _REGION: "europe-west1"
-  _REPO: "web"            # Artifact Registry repo name
-  _SERVICE: "btcaltcoins" # Cloud Run service name
-  _INSTANCE: "btcaltcoins-prod-db"  # Cloud SQL instance (name only)
+  _REPO: "web"
+  _SERVICE: "btcaltcoins"
+  _INSTANCE: "btcaltcoins-prod-db"
 
 steps:
-  # Build the container image using your Dockerfile
+  # Build
   - name: gcr.io/cloud-builders/docker
     args:
       - build
@@ -18,13 +17,13 @@ steps:
       - '${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/${_SERVICE}:${SHORT_SHA}'
       - .
 
-  # Push the image
+  # Push
   - name: gcr.io/cloud-builders/docker
     args:
       - push
       - '${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/${_SERVICE}:${SHORT_SHA}'
 
-  # Deploy to Cloud Run
+  # Deploy (single step, includes secrets)
   - name: gcr.io/google.com/cloudsdktool/cloud-sdk
     entrypoint: gcloud
     args:
@@ -37,6 +36,7 @@ steps:
       - --allow-unauthenticated
       - --service-account=btcaltcoins-service@${PROJECT_ID}.iam.gserviceaccount.com
       - --add-cloudsql-instances=${PROJECT_ID}:${_REGION}:${_INSTANCE}
+      - --set-secrets=DATABASE_PASSWORD=DB_PASSWORD:latest,SECRET_KEY=DJANGO_SECRET_KEY:latest,OPENAI_KEY=OPENAI_API_KEY:latest,TELEGRAM_BOT_TOKEN=TELEGRAM_BOT_TOKEN:latest,CRYPTORANK_API_TOKEN=CRYPTORANK_API_TOKEN:latest,API_SECRET_KEY_SUPERBRAIN=SUPERBRAIN_API_SECRET:latest
       - --quiet
 
 images:
