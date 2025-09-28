@@ -41,3 +41,8 @@ media/                # you store media on GCS; don’t upload local media
 # Secrets (never copy into image)
 *.env
 .env.*
+
+
+tests/
+*.sqlite3
+cloudbuild.yaml
