@@ -18,6 +18,7 @@
 
     {# Mobile: brand + burger #}
     <div class="d-flex align-items-center w-100 d-lg-none" style="min-height:56px;">
+
       <a href="/" class="navbar-brand m-0 d-inline-flex align-items-end" style="height:60px;">
         <img src="{% static 'images/logo/logo-300x40.svg' %}" alt="xxx"
              class="cb-logo cb-logo-light" style="height:60px;" loading="lazy">
@@ -25,12 +26,53 @@
              class="cb-logo cb-logo-dark" style="height:60px; display:none;" loading="lazy">
       </a>
 
-      <button class="navbar-toggler ms-auto" type="button"
-              data-bs-toggle="collapse" data-bs-target="#mainNavbar"
-              aria-controls="mainNavbar" aria-expanded="false"
-              aria-label="Toggle navigation">
-        <span class="navbar-toggler-icon"></span>
-      </button>
+<!-- Pretty, theme-aware toggle -->
+<button class="navbar-toggler ms-auto nav-toggle" type="button"
+        data-bs-toggle="collapse" data-bs-target="#mainNavbar"
+        aria-controls="mainNavbar" aria-expanded="false"
+        aria-label="Toggle navigation">
+  <span class="visually-hidden">Menu</span>
+  <!-- Collapsed icon (hamburger) -->
+  <i class="bi bi-list icon-hamburger" aria-hidden="true"></i>
+  <!-- Expanded icon (arrow up) -->
+  <i class="bi bi-chevron-up icon-arrow" aria-hidden="true"></i>
+</button>
+
+<style>
+/* Toggle base */
+.nav-toggle{
+  display:inline-flex; align-items:center; justify-content:center;
+  gap:.5rem; width:42px; height:42px;
+  border-radius:12px; border:1px solid var(--border);
+  background:var(--card); color:var(--link);
+  transition:background .15s, border-color .15s, box-shadow .15s, transform .15s;
+}
+
+/* Hover/focus states */
+.nav-toggle:hover{
+  transform:translateY(-1px);
+  border-color: color-mix(in oklab, var(--brand) 35%, var(--border));
+  box-shadow: 0 6px 14px rgba(0,0,0,.08);
+}
+.nav-toggle:focus-visible{
+  outline:2px solid var(--brand); outline-offset:2px;
+}
+
+/* Icon swap driven by aria-expanded */
+.nav-toggle .icon-arrow{ display:none; }
+.navbar-toggler[aria-expanded="true"] .icon-hamburger{ display:none; }
+.navbar-toggler[aria-expanded="true"] .icon-arrow{ display:inline-block; }
+
+/* Subtle motion */
+.nav-toggle i{ font-size:1.25rem; line-height:1; transition:transform .18s ease, opacity .18s ease; }
+.navbar-toggler[aria-expanded="true"] .icon-arrow{ transform: translateY(-1px); }
+.navbar-toggler:not([aria-expanded="true"]) .icon-hamburger{ transform: translateY(1px); }
+
+/* If your theme still injects .navbar-toggler-icon background, hide it */
+.nav-toggle .navbar-toggler-icon{ display:none !important; }
+
+</style>
+
     </div>
 
     {# Collapsible content: LEFT = menu, RIGHT = desktop search button #}

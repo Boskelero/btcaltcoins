@@ -12,7 +12,6 @@ CSRF_TRUSTED_ORIGINS = env.list("CSRF_TRUSTED_ORIGINS", default=[
     "https://btcaltcoins.com",
     "https://www.btcaltcoins.com",
 ])
-
 # Cloud Run sits behind a proxy
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 USE_X_FORWARDED_HOST = True
@@ -68,6 +67,8 @@ GS_QUERYSTRING_AUTH = False
 
 STATIC_URL = f"https://storage.googleapis.com/{env('GS_STATIC_BUCKET')}/"
 MEDIA_URL  = f"https://storage.googleapis.com/{env('GS_MEDIA_BUCKET')}/"
+STATICFILES_DIRS = [BASE_DIR / "static"] 
+
 
 # ── Logging ────────────────────────────────────────────────────────────────
 LOGGING = {

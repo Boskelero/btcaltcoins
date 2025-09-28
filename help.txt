@@ -54,22 +54,45 @@ git switch dev && git add . && git commit -m "msg" && git push origin dev && git
 
 
 ---- ---- Google to log in to Local Buckets do ones on a computer ---- ---- ---- 
-gcloud auth application-default login
 
-gcloud auth list
-gcloud config get-value project
+Login use cmd and have google browser open
+- gcloud auth application-default login
+
 
 
 How to deply to Google with Docker. (Activate ENV first and be in the root folder)
 
+Quick sanity checks before running:
+- gcloud config set project btcaltcoins
+
+- gcloud auth list (make sure the right account is active)
+- gcloud config list
+-  gcloud config set run/region europe-west1 ( Set region )
+
+---- ---- CMD On-liner ---- ----
+
+gcloud builds submit --tag europe-west1-docker.pkg.dev/btcaltcoins/web/btcaltcoins:vXXXXXXXX
+
+gcloud run deploy btcaltcoins --image=europe-west1-docker.pkg.dev/btcaltcoins/web/btcaltcoins:vXXXXXXX --region=europe-west1 --platform=managed --allow-unauthenticated --service-account=btcaltcoins-service@btcaltcoins.iam.gserviceaccount.com --add-cloudsql-instances=btcaltcoins:europe-west1:btcaltcoins-prod-db
+
+
+---- ---- POWERSHELL ---- ----
 1- Build make sure to change v6 to something else:
-gcloud builds submit --tag europe-west1-docker.pkg.dev/btcaltcoins/web/btcaltcoins:v6
+gcloud builds submit --tag europe-west1-docker.pkg.dev/btcaltcoins/web/btcaltcoins:vXXXXXXXX
 
 2 - Deploy:
-gcloud run deploy btcaltcoins \
-  --image=europe-west1-docker.pkg.dev/btcaltcoins/web/btcaltcoins:v6 \
-  --region=europe-west1 \
-  --platform=managed \
-  --allow-unauthenticated \
-  --service-account=btcaltcoins-service@btcaltcoins.iam.gserviceaccount.com \
+gcloud run deploy btcaltcoins `
+  --image=europe-west1-docker.pkg.dev/btcaltcoins/web/btcaltcoins:vXXXXXXXX `
+  --region=europe-west1 `
+  --platform=managed `
+  --allow-unauthenticated `
+  --service-account=btcaltcoins-service@btcaltcoins.iam.gserviceaccount.com `
   --add-cloudsql-instances=btcaltcoins:europe-west1:btcaltcoins-prod-db
+
+
+
+---- ---- POWERSHELL One - Liner ---- ----
+
+gcloud builds submit --tag europe-west1-docker.pkg.dev/btcaltcoins/web/btcaltcoins:vxxxxx
+
+gcloud run deploy btcaltcoins --image=europe-west1-docker.pkg.dev/btcaltcoins/web/btcaltcoins:vxxxxxx --region=europe-west1 --platform=managed --allow-unauthenticated --service-account=btcaltcoins-service@btcaltcoins.iam.gserviceaccount.com --add-cloudsql-instances=btcaltcoins:europe-west1:btcaltcoins-prod-db

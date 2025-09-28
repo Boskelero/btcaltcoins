@@ -40,12 +40,10 @@
 </head>
 
 <body class="d-flex flex-column  min-vh-100 mx-auto" style="max-width:1014px;">
-  {% comment %}
+
   {% if user.is_authenticated %}
   {% include 'components/navbars/is_authenticated_strip.html' %}
   {% endif %}
-  {% endcomment %}
-
 
   {# Sticky top commercial banner #}
   {% render_banner "sticky_top" sticky=True dom_id="sticky-top-banner-commercial" height=82 mobile_height=50 %}
