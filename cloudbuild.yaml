@@ -1,4 +1,7 @@
 # cloudbuild.yaml
+options:
+  logging: CLOUD_LOGGING_ONLY
+  
 substitutions:
   # You can override _REGION in the trigger; default here:
   _REGION: "europe-west1"
