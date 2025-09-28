@@ -2,12 +2,12 @@
 {% load static %}
 
 {% block generic_html_tags %}
-<title>{{ author.name }} | xxxxxx Author</title>
+<title>{{ author.name }} | BTCAltcoins Author</title>
 <meta name="description" content="{{ author.bio|truncatechars:160 }}">
 <link rel="canonical" href="/author/{{ author.slug }}" />
 
 <!-- OG Tags -->
-<meta property="og:title" content="{{ author.name }} | xxxxxx Author" />
+<meta property="og:title" content="{{ author.name }} | BTCAltcoins Author" />
 <meta property="og:description" content="{{ author.bio|truncatechars:160 }}" />
 <meta property="og:url" content="/author/{{ author.slug }}" />
 {% if author.profile_image %}

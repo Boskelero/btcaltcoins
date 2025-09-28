@@ -3,7 +3,7 @@
 
 
 {% block generic_html_tags %}
-  <title>{{ og_title }} | xxxx</title>
+  <title>{{ og_title }} | BTCAltcoins.com</title>
 
   <meta name="description" content="{{ page_desc }}">
   <link rel="canonical" href="{{ canonical_url }}">
@@ -20,7 +20,7 @@
   {% if first_articles and first_articles.0.cover_image %}
     <meta property="og:image" content="{{ first_articles.0.cover_image.url }}">
   {% else %}
-    <meta property="og:image" content="{% static 'images/logo/xxxx-logo-300x40.svg' %}">
+    <meta property="og:image" content="{% static 'images/logo/mascot-logo-300x40.svg' %}">
   {% endif %}
 
   <!-- Twitter -->
