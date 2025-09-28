@@ -1,0 +1,43 @@
+# VCS
+.git
+.gitignore
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg-info/
+.eggs/
+*.log
+
+# Virtual envs
+env/
+venv/
+.venv/
+
+# OS/editor cruft
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Node (if any)
+node_modules/
+
+# Local artifacts
+dist/
+build/
+.coverage
+htmlcov/
+
+# Django
+# Keep 'static/' (your source static) but ignore any local collected dir
+staticfiles/
+collectedstatic/
+media/                # you store media on GCS; don’t upload local media
+
+# Secrets (never copy into image)
+*.env
+.env.*
