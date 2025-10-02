@@ -49,14 +49,6 @@ How to create a Job on Google Cloud rund.
 If you want example have a migration commmand create the Job 
 set DATABASE_PASSWORD pass 
 
-gcloud run jobs create XXX Command ex django-migrate XXX `
-  --region=europe-west1 `
-  --image=europe-west1-docker.pkg.dev/btcaltcoins/web/btcaltcoins:latest `
-  --set-env-vars "DJANGO_SETTINGS_MODULE=website.settings.prod","CLOUD_SQL_CONNECTION_NAME=btcaltcoins:europe-west1:btcaltcoins-prod-db","DATABASE_NAME=btcaltcoins","DATABASE_USER=btc_user","DATABASE_PASSWORD=XXXXXX" `
-  --set-cloudsql-instances=btcaltcoins:europe-west1:btcaltcoins-prod-db `
-  --command="/bin/bash" `
-  --args="-lc","python manage.py migrate --noinput" ///// Command u want ////
-
 Activete the command on Your own POWERSHELL
 gcloud run jobs execute django-migrate --region=europe-west1
 
