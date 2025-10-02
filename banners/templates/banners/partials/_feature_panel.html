@@ -58,7 +58,7 @@
           <span class="ms-auto d-inline-flex align-items-center gap-2 small">
             <i class="bi bi-clock-history opacity-75"></i>
             <span class="badge text-bg-secondary">{{ server_tz }}</span>
-            <time class="font-monospace px-2 py-1 rounded-2 border bg-body-tertiary"
+            <time class="font-monospace px-1  rounded-2 border bg-body-tertiary"
               datetime="{{ server_now|date:'c' }}" title="{{ server_now|date:'r' }}">
               {{ server_now|date:"D · M d, Y · H:i:s" }}
             </time>

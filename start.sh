@@ -40,5 +40,15 @@ fi
 # Start Gunicorn
 exec gunicorn website.wsgi:application \
   --bind 0.0.0.0:${PORT:-8080} \
-  --workers 3 \
-  --timeout 120
+  --workers 2 \
+  --worker-class gthread \
+  --threads 4 \
+  --preload \
+  --worker-tmp-dir /dev/shm \
+  --keep-alive 75 \
+  --graceful-timeout 30 \
+  --timeout 90 \
+  --max-requests 1000 \
+  --max-requests-jitter 100 \
+  --access-logfile '-' \
+  --log-level info

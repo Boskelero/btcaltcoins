@@ -39,12 +39,25 @@ DATABASES = {
         "NAME": DB_NAME,
         "USER": DB_USER,
         "PASSWORD": DB_PASSWORD,
-        "HOST": f"/cloudsql/{CLOUD_SQL_CONNECTION_NAME}",
-        "PORT": "5432",
-        "CONN_MAX_AGE": 60,
-        "OPTIONS": {"sslmode": "disable"},
+        "HOST": f"/cloudsql/{CLOUD_SQL_CONNECTION_NAME}",  # Unix socket
+        "PORT": "",  # optional with socket; empty string or None is fine
+        "CONN_MAX_AGE": 300,            # keep connections warm
+        "CONN_HEALTH_CHECKS": True,     # Django 4.2+: validate stale conns
+        "OPTIONS": {
+            "sslmode": "disable",       # socket = local, no TLS needed
+            "connect_timeout": 5,       # fail fast instead of hanging
+            # TCP keepalives (psycopg2) – helps long-lived connections
+            "keepalives": 1,
+            "keepalives_idle": 30,
+            "keepalives_interval": 10,
+            "keepalives_count": 5,
+            # Optional: server-side query timeouts to avoid stuck workers
+            # "options": "-c statement_timeout=30000 -c idle_in_transaction_session_timeout=30000",
+            "application_name": "btcaltcoins-cloudrun",
+        },
     }
 }
+
 
 # ── Static & Media on GCS ──────────────────────────────────────────────────
 # Buckets provided via env from Google:
