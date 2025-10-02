@@ -12,13 +12,11 @@ urlpatterns = [
     path("articles/check-slug/", views.check_slug, name="check_slug"),
     path("articles/<int:pk>/edit/", views.author_article_edit, name="edit-article"),
     path("articles/<int:pk>/delete/", views.delete_article, name="delete_article"),
-
     # Edit author profile:
     path("profile/edit/", views.author_edit, name="edit-author"),             
     path("profile/<int:pk>/edit/", views.author_edit, name="edit-author-pk"),  
 
     path("generate-ai-image/", views.generate_ai_image, name="generate_ai_image"),
-     
     # Public
     path("author/<slug:slug>/", views.view_author, name="author-page"),
     
