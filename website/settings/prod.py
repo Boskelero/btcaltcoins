@@ -4,14 +4,38 @@ import os
 
 DEBUG = False
 
+# --- Public site base & sitemaps (NO trailing slash) ---
+SITE_BASE_URL = env("SITE_BASE_URL", default="https://btcaltcoins-479052712499.europe-west1.run.app")
+SITEMAP_URLS  = [f"{SITE_BASE_URL}/sitemap.xml"]
+
+# --- Cloud Scheduler → Cloud Run shared secret (string) ---
+CRON_SECRET = env("CRON_SECRET", default="replace-with-a-long-random-string")
+
+# --- Optional tuning (can override via env) ---
+PUBLISH_BATCH_SIZE = int(env("PUBLISH_BATCH_SIZE", default="10"))
+PUBLISH_SOCIAL_DELAY_SECONDS = int(env("PUBLISH_SOCIAL_DELAY_SECONDS", default="10"))
+
 # ── Hosts / CSRF ───────────────────────────────────────────────────────────
-ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=[
-    "btcaltcoins.com", "www.btcaltcoins.com"
-])
-CSRF_TRUSTED_ORIGINS = env.list("CSRF_TRUSTED_ORIGINS", default=[
-    "https://btcaltcoins.com",
-    "https://www.btcaltcoins.com",
-])
+# ALLOWED_HOSTS must be hostnames only (no scheme, no trailing slash)
+ALLOWED_HOSTS = env.list(
+    "ALLOWED_HOSTS",
+    default=[
+        "btcaltcoins.com",
+        "www.btcaltcoins.com",
+        "btcaltcoins-479052712499.europe-west1.run.app",
+        ".europe-west1.run.app",
+    ],
+)
+
+CSRF_TRUSTED_ORIGINS = env.list(
+    "CSRF_TRUSTED_ORIGINS",
+    default=[
+        "https://btcaltcoins.com",
+        "https://www.btcaltcoins.com",
+        "https://btcaltcoins-479052712499.europe-west1.run.app",
+    ],
+)
+
 # Cloud Run sits behind a proxy
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 USE_X_FORWARDED_HOST = True
@@ -40,27 +64,23 @@ DATABASES = {
         "USER": DB_USER,
         "PASSWORD": DB_PASSWORD,
         "HOST": f"/cloudsql/{CLOUD_SQL_CONNECTION_NAME}",  # Unix socket
-        "PORT": "",  # optional with socket; empty string or None is fine
-        "CONN_MAX_AGE": 300,            # keep connections warm
-        "CONN_HEALTH_CHECKS": True,     # Django 4.2+: validate stale conns
+        "PORT": "",  # empty is fine for sockets
+        "CONN_MAX_AGE": 300,
+        "CONN_HEALTH_CHECKS": True,
         "OPTIONS": {
-            "sslmode": "disable",       # socket = local, no TLS needed
-            "connect_timeout": 5,       # fail fast instead of hanging
-            # TCP keepalives (psycopg2) – helps long-lived connections
+            "sslmode": "disable",   # local socket, no TLS
+            "connect_timeout": 5,
             "keepalives": 1,
             "keepalives_idle": 30,
             "keepalives_interval": 10,
             "keepalives_count": 5,
-            # Optional: server-side query timeouts to avoid stuck workers
-            # "options": "-c statement_timeout=30000 -c idle_in_transaction_session_timeout=30000",
             "application_name": "btcaltcoins-cloudrun",
         },
     }
 }
 
-
 # ── Static & Media on GCS ──────────────────────────────────────────────────
-# Buckets provided via env from Google:
+# Expect these envs set in Cloud Run:
 #   GS_STATIC_BUCKET=btcaltcoins-static-prod
 #   GS_MEDIA_BUCKET=btcaltcoins-media-prod
 STORAGES = {
@@ -80,8 +100,10 @@ GS_QUERYSTRING_AUTH = False
 
 STATIC_URL = f"https://storage.googleapis.com/{env('GS_STATIC_BUCKET')}/"
 MEDIA_URL  = f"https://storage.googleapis.com/{env('GS_MEDIA_BUCKET')}/"
-STATICFILES_DIRS = [BASE_DIR / "static"] 
 
+# If you actually serve extra app-level static in prod, keep this;
+# otherwise you can remove. Safe to leave.
+STATICFILES_DIRS = [BASE_DIR / "static"]
 
 # ── Logging ────────────────────────────────────────────────────────────────
 LOGGING = {

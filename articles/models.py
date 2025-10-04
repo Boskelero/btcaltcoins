@@ -14,6 +14,8 @@ from django.contrib.auth import get_user_model
 from django.utils.html import strip_tags
 from django.utils.text import slugify
 from authors.models import Author
+from django.urls import reverse
+
 
 User = get_user_model() 
 
@@ -50,6 +52,14 @@ class Disclaimer(models.Model):
         return self.label
     
 
+# articles/models.py
+from django.db import models
+from django.utils import timezone
+from django.urls import reverse
+from django.utils.html import strip_tags
+from taggit.managers import TaggableManager
+import re, uuid
+
 class Article(models.Model):
     slug = models.SlugField(max_length=200, unique=True)
     meta_title = models.CharField(max_length=500, blank=True)
@@ -60,13 +70,17 @@ class Article(models.Model):
     cover_image = models.ImageField(upload_to=upload_to_unique_cover, blank=True, max_length=500)
     image_source_name = models.CharField(max_length=500, blank=True, help_text="Example: DepositPhoto.")
     image_url_source = models.CharField(max_length=500, blank=True, help_text="Enter the URL of the image source.")
-    publish_at = models.DateTimeField()
+    publish_at = models.DateTimeField(db_index=True)  # schedule time
+    published = models.BooleanField(default=False, db_index=True)  # currently live?
+    published_at = models.DateTimeField(null=True, blank=True, db_index=True)  # actual go-live time ✅
+    updated_at = models.DateTimeField(auto_now=True)  # last change time ✅
+
     created_at = models.DateTimeField(auto_now_add=True)
     categories = models.ManyToManyField(Category, through='ArticleCategory', blank=True)
     social_media_push = models.BooleanField(default=False)
+
     author = models.ForeignKey(Author, on_delete=models.SET_NULL, null=True, blank=True)
     disclaimer = models.ForeignKey(Disclaimer, on_delete=models.SET_NULL, null=True, blank=True)
-    published = models.BooleanField(default=False)
     tags = TaggableManager(blank=True)
     visit_count = models.PositiveIntegerField(default=0)
     is_featured = models.BooleanField(default=False)
@@ -76,6 +90,9 @@ class Article(models.Model):
     preview_token = models.UUIDField(default=uuid.uuid4, editable=False, unique=True, null=True, blank=True)
     google_index = models.BooleanField(default=True, help_text="Uncheck to prevent Google from indexing this article.")
     ai_generated = models.BooleanField(default=False, db_index=True)
+
+    class Meta:
+        ordering = ("-publish_at", "-id")
 
     @property
     def status(self) -> str:
@@ -97,12 +114,10 @@ class Article(models.Model):
             self.cover_image.delete(save=False)
         super().delete(*args, **kwargs)
 
-    # Using this on SocialMedia.py
     @property
     def preview_35(self):
         return self.get_preview(35)
 
-    # Using this at More News Section and on Pinned article on Intro
     def get_preview(self, word_limit=25):
         if not self.content:
             return ""
@@ -111,11 +126,14 @@ class Article(models.Model):
         preview = ' '.join(words[:word_limit])
         return f"{preview}..." if len(words) > word_limit else preview
 
+    def get_absolute_url(self):
+        return reverse("articles:article_page", kwargs={"slug": self.slug})
+    
     def save(self, *args, **kwargs):
         try:
-            this = Article.objects.get(pk=self.pk)
-            if this.cover_image != self.cover_image:
-                this.cover_image.delete(save=False)
+            prev = Article.objects.get(pk=self.pk)
+            if prev.cover_image and prev.cover_image != self.cover_image:
+                prev.cover_image.delete(save=False)
         except Article.DoesNotExist:
             pass
         super().save(*args, **kwargs)

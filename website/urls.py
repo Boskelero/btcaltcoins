@@ -6,6 +6,7 @@ from django.contrib.sitemaps.views import sitemap
 from django.urls import include, path
 from .views import BTCALoginView
 from django.contrib.auth.views import LogoutView
+from website import tasks_views
 
 from articles.sitemaps import ArticlesSitemap, StaticSitemap
 
@@ -44,8 +45,10 @@ urlpatterns = [
     path("image-generator/", include("image_generator.urls", namespace="image_generator")),
     path("staff-portal/", include("staff_portal.urls", namespace="staff_portal")),
     path("ckeditor5/", include("django_ckeditor_5.urls")),
-
+    path("tasks/publish", tasks_views.publish_articles, name="tasks_publish"),
+    path("tasks/unpin", tasks_views.unpin_expired, name="tasks_unpin"),
     path("sitemap.xml", sitemap, {"sitemaps": sitemaps}, name="django.contrib.sitemaps.views.sitemap"),
+    
 ]
 
 

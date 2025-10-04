@@ -10,32 +10,37 @@ from .models import Article
 class ArticlesSitemap(Sitemap):
     changefreq = "daily"
     priority = 0.8
-    protocol = "https"
+    protocol = "http"  # remove if you want it to match request scheme dynamically
 
     def items(self):
         """
-        Only published articles; exclude anything scheduled in the future.
-        Adjust field names if yours differ.
+        Include only published, indexable articles.
+        Exclude anything scheduled in the future.
         """
-        qs = Article.objects.filter(published=True)
-        # if you use publish_at for scheduling, exclude future-dated items
-        if hasattr(Article, "publish_at"):
-            now = timezone.now()
-            qs = qs.filter(Q(publish_at__isnull=True) | Q(publish_at__lte=now))
+        now = timezone.now()
+        qs = (
+            Article.objects
+            .filter(
+                published=True,
+                google_index=True,             # respect your "indexable" toggle
+            )
+            .filter(Q(publish_at__isnull=True) | Q(publish_at__lte=now))
+            .order_by("-publish_at", "-created_at")
+        )
         return qs
 
     def lastmod(self, obj: Article):
-        # prefer updated_at, fall back to publish_at, then created_at
-        for field in ("updated_at", "publish_at", "created_at"):
-            if hasattr(obj, field):
-                value = getattr(obj, field)
-                if value:
-                    return value
-        return None
+        """
+        Prefer publish_at when present, otherwise created_at.
+        (You don't have updated_at on this model.)
+        """
+        return obj.publish_at or obj.created_at
 
     def location(self, obj: Article):
-        # Use your named URL for public article pages
-        return reverse("articles:article_page", kwargs={"slug": obj.slug})
+        """
+        Use the model's canonical URL helper.
+        """
+        return obj.get_absolute_url()
 
 
 class StaticSitemap(Sitemap):
@@ -44,15 +49,11 @@ class StaticSitemap(Sitemap):
     protocol = "https"
 
     def items(self):
-        """
-        Only include PUBLIC static pages here.
-        Add/remove route names as appropriate for your site.
-        """
+        # Only include public, indexable static routes here.
         return [
             "articles:home_page",
-            # "articles:privacy-policy",      # add if you want it indexed
-            # "articles:terms-and-conditions",
-            # "articles:editorial-policy",
+            # "articles:privacy",   # add your real names if you have them
+            # "articles:terms",
         ]
 
     def location(self, item):

@@ -9,6 +9,12 @@ env\Scripts\activate.bat
 pip install --upgrade pip
 pip install -r requirements.txt
 
+
+Test locally commands:
+python manage.py publish_scheduled_articles
+python manage.py unpin_expired_articles
+
+
 Only visible on large screens
 d-none d-lg-block
 

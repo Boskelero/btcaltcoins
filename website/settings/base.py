@@ -9,7 +9,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
 env = environ.Env(DEBUG=(bool, False))
 environ.Env.read_env(BASE_DIR / ".env")
-
+CRON_SECRET = env("CRON_SECRET", default="")
 # ── Core ───────────────────────────────────────────────────────────────────
 SECRET_KEY = env("SECRET_KEY")
 DEBUG = env("DEBUG", default=False)
@@ -108,6 +108,13 @@ DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
         "NAME": BASE_DIR / "db.sqlite3",
+    }
+}
+
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+        "LOCATION": "btcaltcoins-inproc",
     }
 }
 
@@ -245,8 +252,10 @@ TAGGIT_SLUGIFY = "articles.settings.slugify_lower"
 
 # ── External tokens (optional) ─────────────────────────────────────────────
 OPENAI_API_KEY = os.getenv("OPENAI_KEY")
-TELEGRAM_BOT_TOKEN = env("TELEGRAM_BOT_TOKEN", default=None)
-BOT_CHAT_ID = "@xxxxx"
+
+TELEGRAM_BOT_TOKEN = env("TELEGRAM_BOT_TOKEN", default="")
+TELEGRAM_CHAT_ID   = env("TELEGRAM_CHAT_ID", default="") 
+
 CRYPTORANK_API_TOKEN = env("CRYPTORANK_API_TOKEN", default="")
 
 TWITTER_API_KEY = env("TWITTER_API_KEY", default="")
