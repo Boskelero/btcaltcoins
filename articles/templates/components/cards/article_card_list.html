@@ -27,7 +27,7 @@
         {% endif %}
       {% endwith %}
       <span class="opacity-50">•</span>
-      <span class="convert-time-hours" data-time="{{ article.publish_at|date:'c' }}"></span>
+      <span class="convert-time-hours" data-time="{{ article.display_time|date:'c' }}"></span>
       <span class="opacity-50">•</span>
       <span>By {{ article.author.name }}</span>
     </div>

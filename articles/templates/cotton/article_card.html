@@ -25,7 +25,7 @@
         </span>
         {% endif %}
         <span class="me-2">|</span>
-        <span class="me-2 convert-time-hours" data-time="{{ article.publish_at|date:'c' }}"></span>
+        <span class="me-2 convert-time-hours" data-time="{{ article.display_time|date:'c' }}"></span>
         <span class="me-2">|</span>
         <span> by <span class="text-success">{{ article.author.name }}</span></span>
       </div>

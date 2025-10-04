@@ -31,7 +31,7 @@
               <h5 class="fw-bold mb-2"><a href="{% url 'articles:article_page' slug=a.slug %}">{{ a.title }}</a></h5>
               <p class="article-meta small mt-auto mb-0 pt-1">
                 By {{ a.author.name }} ·
-                <span class="convert-time-hours" data-time="{{ a.publish_at|date:'c' }}"></span>
+                <span class="convert-time-hours" data-time="{{ a.display_time|date:'c' }}"></span>
               </p>
             </div>
           </article>
@@ -71,7 +71,7 @@
                 </h4>
                 <p class="article-meta small mt-1 mb-0">
                   By {{ b.author.name }} ·
-                  <span class="convert-time-hours" data-time="{{ b.publish_at|date:'c' }}"></span>
+                  <span class="convert-time-hours" data-time="{{ b.display_time|date:'c' }}"></span>
                 </p>
               </div>
             </div>
@@ -105,7 +105,7 @@
               </h2>
               <p class="article-meta small mb-0">
                 By {{ big_article.author.name }} ·
-                <span class="convert-time-hours" data-time="{{ big_article.publish_at|date:'c' }}"></span>
+                <span class="convert-time-hours" data-time="{{ big_article.display_time|date:'c' }}"></span>
               </p>
             </div>
           </article>

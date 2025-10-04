@@ -64,11 +64,3 @@
 })();
 
 
-
-// 3) Quick cheat-sheet
-// Add class name
-// Relative then absolute (default 30d): .convert-time-hours
-
-// Always Thursday, Apr 10, 2025, 20:50 absolute: .js-publish-time (+ optional data-prefix="Published: ")
-
-// Always relative: .convert-time-hours + data-abs-after-days="10"

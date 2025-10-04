@@ -13,7 +13,11 @@ from django.utils.timezone import now
 from rest_framework.decorators import api_view
 
 from articles.models import (
-    Article, Author, Category, ArticleCategory, Disclaimer
+    Article, Category, ArticleCategory, Disclaimer
+)
+
+from authors.models import (
+    Author
 )
 
 API_SECRET_KEY = ""

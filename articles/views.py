@@ -120,8 +120,6 @@ def home_page(request):
     paginator = Paginator(more_to_read, 4)
     page_obj = paginator.get_page(request.GET.get("page", 1))
     
-    print('finance_or_business ', finance_or_business)
-
     context = {
         "first_article": first_article,
         "top3": top3,

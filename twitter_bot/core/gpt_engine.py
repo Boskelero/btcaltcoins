@@ -80,9 +80,7 @@ def generate_tweet_text(*, prompt: str) -> Optional[str]:
         # {"role": "system", "content": system},
         {"role": "user", "content": user_text},
     ]
-    print("\n[GPT] model=", model, " temp=", temperature, " max_tokens=", max_tokens)
-    print("[GPT] messages:")
-    print(json.dumps(messages, indent=2, ensure_ascii=False)[:8000])  # avoid huge logs
+   
     try:
         resp = openai.chat.completions.create(
             model=model,

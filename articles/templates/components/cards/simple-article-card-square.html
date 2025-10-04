@@ -45,7 +45,7 @@
 
       <p class="small mt-auto mb-0">
         By {{ article.author.name }} ·
-        <span class="convert-time-hours" data-time="{{ article.publish_at|date:'c' }}"></span>
+        <span class="convert-time-hours" data-time="{{ article.display_time|date:'c' }}"></span>
       </p>
     </div>
 

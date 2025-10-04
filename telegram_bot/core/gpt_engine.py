@@ -78,11 +78,6 @@ def generate_message_text(*, prompt: str) -> Optional[str]:
         {"role": "user", "content": user_text},
     ]
 
-    # Debug log (safe length)
-    print("\n[GPT/TG] model=", model, " temp=", temperature, " max_tokens=", max_tokens)
-    print("[GPT/TG] messages:")
-    print(json.dumps(messages, indent=2, ensure_ascii=False)[:8000])
-
     try:
         resp = openai.chat.completions.create(
             model=model,

@@ -54,7 +54,7 @@
 
           <p class="small mb-0" style="color:var(--muted);">
             By {{ hero.author.name }} · <span class="convert-time-hours"
-              data-time="{{ hero.publish_at|date:'c' }}"></span> · <span>{% for cat in hero.categories.all|slice:":2" %}
+              data-time="{{ hero.display_time|date:'c' }}"></span> · <span>{% for cat in hero.categories.all|slice:":2" %}
               <span style="color:var(--brand);">{{ cat.name }}</span>
               {% endfor %}</span>
           </p>
@@ -82,7 +82,7 @@
           </p>
           <p class="small mb-0" style="color:var(--muted);">
             By {{ sub.author.name }} · <span class="convert-time-hours"
-              data-time="{{ sub.publish_at|date:'c' }}"></span> · <span>{% for cat in sub.categories.all|slice:":2" %}
+              data-time="{{ sub.display_time|date:'c' }}"></span> · <span>{% for cat in sub.categories.all|slice:":2" %}
               <span style="color:var(--brand);">{{ cat.name }}</span>
               {% endfor %}</span>
           </p>
@@ -130,7 +130,7 @@
               </h6>
               <div class="small mt-auto" style="color:var(--muted);">
                 By {{ item.author.name }} <span class="opacity-50">•</span>
-                <span class="convert-time-hours" data-time="{{ item.publish_at|date:'c' }}"></span>
+                <span class="convert-time-hours" data-time="{{ item.display_time|date:'c' }}"></span>
               </div>
             </div>
           </article>

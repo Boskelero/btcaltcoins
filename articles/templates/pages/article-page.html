@@ -229,7 +229,7 @@
                         <a href="{% url 'articles:article_page' slug=news.slug %}"
                             class="fw-bold text-decoration-none">{{ news.title }}</a>
                         <div class="small mt-1 text-muted">
-                            <span class="convert-time-hours" data-time="{{ news.publish_at|date:'c' }}"></span>
+                            <span class="convert-time-hours" data-time="{{ news.display_time|date:'c' }}"></span>
                         </div>
                     </div>
                 </div>
