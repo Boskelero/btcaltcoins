@@ -1,94 +1,139 @@
 # telegram_bot/core/telegram_api.py
+from __future__ import annotations
+
 import asyncio
+from typing import IO, Any, Dict, Optional
+
 import requests
 from telethon import TelegramClient
 from telethon.sessions import StringSession
-from telethon.errors import RPCError
 
+# --------------------------------------------------------------------
+# Constants / errors
+# --------------------------------------------------------------------
 
 API_BASE = "https://api.telegram.org"
+HTTP_TIMEOUT = 30  # seconds
 
 
 class TelegramAPIError(Exception):
-    """Friendly error for Telegram send failures."""
+    """Friendly error for Telegram send/delete failures."""
 
 
-# ---------- Bot API (fallback) ----------
+# --------------------------------------------------------------------
+# Shared helpers
+# --------------------------------------------------------------------
+
 def _endpoint(bot_token: str, method: str) -> str:
     return f"{API_BASE}/bot{bot_token}/{method}"
 
 
-def _send_via_botapi(*, bot_token: str, chat_id: str, text: str = "",
-                     image_file=None, parse_mode: str = "HTML"):
-    if not bot_token:
-        raise TelegramAPIError("Missing bot token.")
+def _ensure_chat_id(chat_id: Optional[str]) -> str:
     chat_id = (chat_id or "").strip()
     if not chat_id:
         raise TelegramAPIError("Please provide a chat ID.")
+    return chat_id
 
-    timeout = 30
+
+def _reset_file_pointer(f: IO[bytes]) -> None:
+    try:
+        f.seek(0)
+    except Exception:
+        pass
+
+
+# --------------------------------------------------------------------
+# Bot API (HTTP) – send
+# --------------------------------------------------------------------
+
+def _send_via_botapi(
+    *,
+    bot_token: str,
+    chat_id: str,
+    text: str = "",
+    image_file: Optional[IO[bytes]] = None,
+    parse_mode: str = "HTML",
+) -> Dict[str, Any]:
+    """
+    Send a text or photo via Telegram Bot API.
+    Returns: {"ok": True, "message_id": int|None, "raw": dict}
+    """
+    if not bot_token:
+        raise TelegramAPIError("Missing bot token.")
+    chat_id = _ensure_chat_id(chat_id)
 
     if image_file:
-        # ensure pointer at start
-        try:
-            image_file.seek(0)
-        except Exception:
-            pass
-
+        _reset_file_pointer(image_file)
         url = _endpoint(bot_token, "sendPhoto")
-        files = {
-            "photo": (
-                getattr(image_file, "name", "upload.jpg"),
-                image_file.read(),
-                getattr(getattr(image_file, "content_type", None) or image_file, "content_type", "image/jpeg"),
-            )
-        }
+        filename = getattr(image_file, "name", "upload.jpg")
+        content_type = getattr(getattr(image_file, "content_type", None) or image_file, "content_type", "image/jpeg")
+        files = {"photo": (filename, image_file.read(), content_type)}
         data = {"chat_id": chat_id, "caption": text or "", "parse_mode": parse_mode}
-        resp = requests.post(url, data=data, files=files, timeout=timeout)
+        resp = requests.post(url, data=data, files=files, timeout=HTTP_TIMEOUT)
     else:
         url = _endpoint(bot_token, "sendMessage")
         data = {"chat_id": chat_id, "text": text or "", "parse_mode": parse_mode}
-        resp = requests.post(url, data=data, timeout=timeout)
+        resp = requests.post(url, data=data, timeout=HTTP_TIMEOUT)
 
     try:
-        j = resp.json()
+        payload = resp.json()
     except Exception:
         raise TelegramAPIError(f"Telegram error (non-JSON): HTTP {resp.status_code}")
 
-    if not j.get("ok"):
-        raise TelegramAPIError(j.get("description") or "Unknown Telegram API error")
+    if not payload.get("ok"):
+        raise TelegramAPIError(payload.get("description") or "Unknown Telegram API error")
 
-    result = j.get("result") or {}
+    result = payload.get("result") or {}
     return {"ok": True, "message_id": result.get("message_id"), "raw": result}
 
 
-# ---------- Telethon (preferred) ----------
-async def _atelethon_send(client: TelegramClient, chat_id: str, text: str, image_file):
+# --------------------------------------------------------------------
+# Telethon (MTProto) – send
+# --------------------------------------------------------------------
+
+async def _atelethon_send(
+    client: TelegramClient,
+    chat_id: str,
+    text: str,
+    image_file: Optional[IO[bytes]],
+):
     # Telethon parse mode key is "html"
     if image_file:
-        try:
-            image_file.seek(0)
-        except Exception:
-            pass
+        _reset_file_pointer(image_file)
         msg = await client.send_file(chat_id, image_file, caption=text or "", parse_mode="html")
     else:
         msg = await client.send_message(chat_id, text or "", parse_mode="html")
     return msg
 
 
-async def _atelethon_send_async(api_id: int, api_hash: str, string_session: str,
-                                chat_id: str, text: str, image_file):
+async def _atelethon_send_async(
+    api_id: int,
+    api_hash: str,
+    string_session: str,
+    chat_id: str,
+    text: str,
+    image_file: Optional[IO[bytes]],
+):
     async with TelegramClient(StringSession(string_session), int(api_id), api_hash) as client:
         return await _atelethon_send(client, chat_id, text, image_file)
 
 
-def _send_via_telethon(*, api_id: int, api_hash: str, string_session: str,
-                       chat_id: str, text: str = "", image_file=None):
+def _send_via_telethon(
+    *,
+    api_id: int,
+    api_hash: str,
+    string_session: str,
+    chat_id: str,
+    text: str = "",
+    image_file: Optional[IO[bytes]] = None,
+) -> Dict[str, Any]:
+    """
+    Send a text or photo via Telethon.
+    Returns: {"ok": True, "message_id": int|None, "raw": dict|None}
+    """
     if not (api_id and api_hash and string_session):
         raise TelegramAPIError("Missing Telethon credentials.")
-    chat_id = (chat_id or "").strip()
-    if not chat_id:
-        raise TelegramAPIError("Please provide a chat ID.")
+    chat_id = _ensure_chat_id(chat_id)
 
     try:
         # Works in normal Django request threads
@@ -116,11 +161,21 @@ def _send_via_telethon(*, api_id: int, api_hash: str, string_session: str,
     }
 
 
-# ---------- Auto (prefers Telethon) ----------
-def send_message_auto(*, bot, chat_id: str, text: str = "", image_file=None):
+# --------------------------------------------------------------------
+# Auto – send (prefer Telethon)
+# --------------------------------------------------------------------
+
+def send_message_auto(
+    *,
+    bot: Any,
+    chat_id: str,
+    text: str = "",
+    image_file: Optional[IO[bytes]] = None,
+) -> Dict[str, Any]:
     """
-    Prefer Telethon if bot has api_id/api_hash/string_session; otherwise
-    use Bot API if bot_token exists; otherwise raise.
+    Prefer Telethon if the bot has api_id/api_hash/string_session; otherwise
+    use Bot API if a bot_token exists; otherwise raise.
+
     Returns: {"ok": True, "message_id": <int or None>, "raw": ...}
     """
     if getattr(bot, "api_id", None) and getattr(bot, "api_hash", None) and getattr(bot, "string_session", None):
@@ -144,62 +199,79 @@ def send_message_auto(*, bot, chat_id: str, text: str = "", image_file=None):
     raise TelegramAPIError("No Telegram credentials configured (Telethon or Bot API).")
 
 
+# --------------------------------------------------------------------
+# Bot API (HTTP) – delete
+# --------------------------------------------------------------------
 
-# telegram_bot/core/telegram_api.py
-import asyncio
-import requests
-
-class TelegramAPIError(Exception):
-    pass
-
-API_BASE = "https://api.telegram.org"
-def _endpoint(bot_token: str, method: str) -> str:
-    return f"{API_BASE}/bot{bot_token}/{method}"
-
-# ---------- Bot API delete ----------
-def _delete_via_botapi(*, bot_token: str, chat_id: str, message_id: int) -> dict:
+def _delete_via_botapi(
+    *,
+    bot_token: str,
+    chat_id: str,
+    message_id: int,
+) -> Dict[str, Any]:
+    """
+    Delete a message via Telegram Bot API.
+    Returns: {"ok": True}
+    """
     if not bot_token:
         raise TelegramAPIError("Missing bot token.")
-    if not (chat_id and message_id):
-        raise TelegramAPIError("chat_id and message_id are required.")
+    chat_id = _ensure_chat_id(chat_id)
+    if not message_id:
+        raise TelegramAPIError("message_id is required.")
 
     url = _endpoint(bot_token, "deleteMessage")
     data = {"chat_id": chat_id, "message_id": int(message_id)}
-
-    resp = requests.post(url, data=data, timeout=30)
+    resp = requests.post(url, data=data, timeout=HTTP_TIMEOUT)
 
     try:
-        j = resp.json()
+        payload = resp.json()
     except Exception:
         raise TelegramAPIError(f"Telegram delete error (non-JSON): HTTP {resp.status_code}")
 
-    if not j.get("ok"):
-        # Typical: {"ok":false,"error_code":400,"description":"Bad Request: message to delete not found"}
-        raise TelegramAPIError(j.get("description") or "Unknown Telegram API error")
+    if not payload.get("ok"):
+        # e.g.: {"ok":false,"error_code":400,"description":"Bad Request: message to delete not found"}
+        raise TelegramAPIError(payload.get("description") or "Unknown Telegram API error")
 
     return {"ok": True}
 
-# ---------- Telethon delete ----------
-from telethon import TelegramClient
-from telethon.sessions import StringSession
-from telethon.errors import RPCError
 
-async def _atelethon_delete(client: TelegramClient, chat_id: str, message_id: int):
-    # OK if it raises no exception
+# --------------------------------------------------------------------
+# Telethon (MTProto) – delete
+# --------------------------------------------------------------------
+
+async def _atelethon_delete(client: TelegramClient, chat_id: str, message_id: int) -> bool:
     await client.delete_messages(chat_id, [int(message_id)])
     return True
 
-async def _atelethon_delete_async(api_id: int, api_hash: str, string_session: str,
-                                  chat_id: str, message_id: int):
+
+async def _atelethon_delete_async(
+    api_id: int,
+    api_hash: str,
+    string_session: str,
+    chat_id: str,
+    message_id: int,
+) -> bool:
     async with TelegramClient(StringSession(string_session), int(api_id), api_hash) as client:
         return await _atelethon_delete(client, chat_id, message_id)
 
-def _delete_via_telethon(*, api_id: int, api_hash: str, string_session: str,
-                         chat_id: str, message_id: int) -> dict:
+
+def _delete_via_telethon(
+    *,
+    api_id: int,
+    api_hash: str,
+    string_session: str,
+    chat_id: str,
+    message_id: int,
+) -> Dict[str, Any]:
+    """
+    Delete a message via Telethon.
+    Returns: {"ok": True}
+    """
     if not (api_id and api_hash and string_session):
         raise TelegramAPIError("Missing Telethon credentials.")
-    if not (chat_id and message_id):
-        raise TelegramAPIError("chat_id and message_id are required.")
+    chat_id = _ensure_chat_id(chat_id)
+    if not message_id:
+        raise TelegramAPIError("message_id is required.")
 
     try:
         result = asyncio.run(
@@ -215,16 +287,25 @@ def _delete_via_telethon(*, api_id: int, api_hash: str, string_session: str,
         finally:
             try:
                 loop.close()
-            except Exception:
-                pass
-            asyncio.set_event_loop(None)
+            finally:
+                asyncio.set_event_loop(None)
 
     return {"ok": bool(result)}
 
-# ---------- Auto (prefer Telethon) ----------
-def delete_message_auto(*, bot, chat_id: str, message_id: int) -> dict:
+
+# --------------------------------------------------------------------
+# Auto – delete (prefer Telethon)
+# --------------------------------------------------------------------
+
+def delete_message_auto(
+    *,
+    bot: Any,
+    chat_id: str,
+    message_id: int,
+) -> Dict[str, Any]:
     """
     Delete a message using Telethon (if available) or Bot API fallback.
+
     Returns {"ok": True} or raises TelegramAPIError on failure.
     """
     if getattr(bot, "api_id", None) and getattr(bot, "api_hash", None) and getattr(bot, "string_session", None):

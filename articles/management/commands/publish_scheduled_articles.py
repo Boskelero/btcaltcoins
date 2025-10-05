@@ -1,11 +1,14 @@
 # articles/management/commands/publish_scheduled_articles.py
-import logging, time, requests
-from typing import List, Optional, Dict, Any
+import json
+import logging
+import time
+from typing import Any, Dict, List, Optional
 
+import requests
+from django.conf import settings
 from django.core.management.base import BaseCommand
 from django.db import transaction
 from django.utils import timezone
-from django.conf import settings
 
 from articles.models import Article
 from articles.socialMedia import telegrambot, tweet_post
@@ -13,10 +16,11 @@ from telegram_bot.models import TelegramBot, TelegramMessage
 from twitter_bot.models import TwitterBot, Tweet
 
 logger = logging.getLogger(__name__)
+
 DEFAULT_BATCH_SIZE = 50
 
 
-def _ping_search_engines_by_sitemaps(sitemaps: list[str]) -> None:
+def _ping_search_engines_by_sitemaps(sitemaps: List[str]) -> None:
     for sm in sitemaps or []:
         for tpl in (
             "https://www.google.com/ping?sitemap={s}",
@@ -39,12 +43,13 @@ def _get_active_twitter_bot() -> Optional[TwitterBot]:
 
 def _as_dict(value: Any) -> Dict[str, Any]:
     """
-    Normalize results from social helpers:
-    - allow dict (preferred) or string URL, or None.
+    Normalize results from social helpers. Accept a dict (preferred),
+    a URL string, or None/Falsey.
     """
     if isinstance(value, dict):
         return value
     if isinstance(value, str):
+        # Assume success with URL-only payloads
         return {"ok": True, "tweet_url": value, "public_url": value}
     return {"ok": False}
 
@@ -59,18 +64,19 @@ class Command(BaseCommand):
     def add_arguments(self, parser):
         parser.add_argument("--batch-size", type=int, default=DEFAULT_BATCH_SIZE)
         parser.add_argument(
-            "--social-delay", type=int, default=10,
-            help="Delay between Telegram and Tweet in seconds."
+            "--social-delay",
+            type=int,
+            default=10,
+            help="Delay between Telegram and Tweet in seconds.",
         )
         parser.add_argument("--dry-run", action="store_true")
 
     def handle(self, *args, **opts):
-        batch_size   = opts["batch_size"]
+        batch_size = opts["batch_size"]
         social_delay = opts["social_delay"]
-        dry_run      = opts["dry_run"]
+        dry_run = opts["dry_run"]
 
         total_published = 0
-
         tg_bot = _get_active_telegram_bot()
         tw_bot = _get_active_twitter_bot()
 
@@ -101,53 +107,99 @@ class Command(BaseCommand):
                     # Social (one-time, idempotent)
                     if art.social_media_push and not art.social_pushed:
                         tags = [t.name for t in art.tags.all()]
-                        img  = art.cover_image.url if art.cover_image else None
+                        img = art.cover_image.url if art.cover_image else None
+
+                        # Defaults so we can safely reference after try/except
+                        tg_result: Dict[str, Any] = {"ok": False}
+                        tw_result: Dict[str, Any] = {"ok": False}
+                        tg_url_for_article = ""
+                        tw_url_for_article = ""
 
                         # Telegram
-                        tg_url_for_article = ""
                         if tg_bot:
-                            tgr = _as_dict(
-                                telegrambot(art.slug, art.title, art.preview_35, img, tags)
-                            )
+                            try:
+                                tg_result = _as_dict(
+                                    telegrambot(art.slug, art.title, art.preview_35, img, tags)
+                                )
+                            except Exception as e:
+                                tg_result = {"ok": False, "error": str(e)}
+                                logger.warning("Telegram send failed: %s", e)
+
+                            # Audit row (record success or failure)
                             TelegramMessage.objects.create(
                                 bot=tg_bot,
                                 chat_id=getattr(settings, "TELEGRAM_CHAT_ID", ""),
-                                message_id=tgr.get("message_id"),
-                                text=tgr.get("caption", "") or f"{art.title}",
+                                message_id=tg_result.get("message_id"),
+                                text=tg_result.get("caption", "") or f"{art.title}",
                                 media_type=TelegramMessage.MediaType.PHOTO,
                                 status=(
                                     TelegramMessage.Status.SENT
-                                    if tgr.get("ok") else TelegramMessage.Status.FAILED
+                                    if tg_result.get("ok")
+                                    else TelegramMessage.Status.FAILED
                                 ),
-                                error=tgr.get("error"),
-                                sent_at=timezone.now() if tgr.get("ok") else None,
+                                error=tg_result.get("error"),
+                                sent_at=timezone.now() if tg_result.get("ok") else None,
                             )
-                            tg_url_for_article = tgr.get("public_url", "") or ""
+                            tg_url_for_article = tg_result.get("public_url", "") or ""
+                            print('TG URL: \n ', tg_url_for_article)
 
-                        if social_delay:
-                            time.sleep(social_delay)
+                            # --- MindOrbit reaction hook (client side) ---
+                            endpoint = getattr(settings, "MINDORBIT_REACT_ENDPOINT", None)  # should be .../api/telegram/reactions/
+                            api_key  = getattr(settings, "MINDORBIT_API_KEY", None)
+                            print("MindOrbit config:", endpoint, "key set?", bool(api_key))
+
+                            if endpoint and api_key and tg_result.get("ok") and tg_result.get("message_id"):
+                                try:
+                                    payload = {
+                                        # IMPORTANT: Prefer a NUMERIC chat id if possible (e.g. -1001234567890)
+                                        "chat_id": getattr(settings, "TELEGRAM_CHAT_ID", ""),  # see note below
+                                        "message_id": int(tg_result["message_id"]),
+                                        "num_bots": 6,
+                                    }
+                                    headers = {
+                                        "X-API-KEY": api_key,              # <— your server expects this
+                                        "Content-Type": "application/json",
+                                    }
+                                    resp = requests.post(endpoint, json=payload, headers=headers, timeout=20)
+                                    print("MindOrbit status:", resp.status_code, resp.text[:300])
+                                    resp.raise_for_status()
+                                except Exception as e:
+                                    logger.info("MindOrbit reaction hook failed (ignored): %s", e)
+
+                            
+                            if social_delay:
+                                time.sleep(social_delay)
 
                         # Twitter
-                        tw_url_for_article = ""
                         if tw_bot:
-                            twr = _as_dict(
-                                tweet_post(art.slug, art.title, art.preview_35, img, tags)
-                            )
+                            try:
+                                tw_result = _as_dict(
+                                    tweet_post(art.slug, art.title, art.preview_35, img, tags)
+                                )
+                            except Exception as e:
+                                tw_result = {"ok": False, "error": str(e)}
+                                logger.warning("Twitter send failed: %s", e)
+
                             Tweet.objects.create(
                                 bot=tw_bot,
-                                text=twr.get("text", "") or f"{art.title}",
-                                tweet_url=twr.get("tweet_url", "") or "",
-                                tweet_id=str(twr.get("tweet_id") or ""),
-                                is_published=bool(twr.get("ok")),
+                                text=tw_result.get("text", "") or f"{art.title}",
+                                tweet_url=tw_result.get("tweet_url", "") or "",
+                                tweet_id=str(tw_result.get("tweet_id") or ""),
+                                is_published=bool(tw_result.get("ok")),
                             )
-                            tw_url_for_article = twr.get("tweet_url", "") or ""
+                            tw_url_for_article = tw_result.get("tweet_url", "") or ""
 
-                        # stamp one-time social push on the Article
+                        # Stamp one-time social push on the Article
                         art.social_pushed = True
                         art.social_pushed_at = timezone.now()
                         art.telegram_url = tg_url_for_article
-                        art.tweet_url    = tw_url_for_article
-                        update_fields += ["social_pushed", "social_pushed_at", "telegram_url", "tweet_url"]
+                        art.tweet_url = tw_url_for_article
+                        update_fields += [
+                            "social_pushed",
+                            "social_pushed_at",
+                            "telegram_url",
+                            "tweet_url",
+                        ]
 
                     art.save(update_fields=update_fields)
                     total_published += 1

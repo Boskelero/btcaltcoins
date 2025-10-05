@@ -275,3 +275,7 @@ MESSAGE_TAGS = {
 SECURE_BROWSER_XSS_FILTER = True
 SECURE_CONTENT_TYPE_NOSNIFF = True
 X_FRAME_OPTIONS = "DENY"
+
+
+MINDORBIT_REACT_ENDPOINT = env("MINDORBIT_REACT_ENDPOINT", default=None)  # e.g. https://mindorbit.org/api/telegram/react
+MINDORBIT_API_KEY        = env("MINDORBIT_API_KEY", default=None) 

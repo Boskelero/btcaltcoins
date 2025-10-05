@@ -16,7 +16,7 @@ class ArticleDraftForm(forms.ModelForm):
     publish_at = forms.DateTimeField(
         required=False,
         widget=forms.DateTimeInput(
-            attrs={"type": "datetime-local", "id": "publish_at_input", "class": "form-control", "disabled": "disabled"}
+            attrs={"type": "datetime-local", "class": "form-control"}
         )
     )
 

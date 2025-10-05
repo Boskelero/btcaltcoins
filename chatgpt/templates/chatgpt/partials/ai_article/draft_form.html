@@ -153,27 +153,29 @@
 
 <script>
 (function () {
-  // Toggle the datetime input based on "Now" vs "Schedule"
   const card = document.currentScript.closest('.card');
   const form = card.querySelector('form');
   if (!form) return;
 
-  const dt = form.querySelector('#publish_at_input');
+  // Find radios and the datetime input generically
+  const publishRadios = form.querySelectorAll('input[name="publish_mode"]');
+  const dt = form.querySelector('input[name="publish_at"]');
 
   function syncPublishDT() {
     const mode = form.querySelector('input[name="publish_mode"]:checked')?.value;
-    const schedule = mode === 'schedule';
+    const schedule = (mode === 'schedule');
     if (dt) {
       dt.disabled = !schedule;
       dt.required = schedule;
+      if (!schedule) {
+        // Optional: clear stale value when switching back to "Now"
+        // dt.value = '';
+      }
     }
   }
 
-  form.addEventListener('change', (e) => {
-    if (e.target && e.target.name === 'publish_mode') syncPublishDT();
-  });
-
-  // initial state
+  publishRadios.forEach(r => r.addEventListener('change', syncPublishDT));
+  // Initial state (default radio = "now")
   syncPublishDT();
 })();
 </script>
