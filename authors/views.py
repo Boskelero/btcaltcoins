@@ -41,6 +41,8 @@ from .forms import ArticleAuthorForm, AuthorEditForm
 from image_generator.models import ImageStyle
 from image_generator.core.generator import generate_image
 from chatgpt.forms import ArticleDraftForm
+from articles.utils.social_push import push_social_for_article
+from django.db import transaction
 
 HTMX_HEADER = "HX-Request"
 email_subscribe_form = SimpleEmailForm()
@@ -135,7 +137,7 @@ def author_article_create(request: HttpRequest) -> HttpResponse:
     publish_at   = _aware(cd.get("publish_at"))
 
     article: Article = form.save(commit=False)
-
+    
     ai_path = (request.POST.get("ai_image_path") or "").strip()
     if ai_path and not request.FILES.get("cover_image"):
         try:
@@ -146,7 +148,6 @@ def author_article_create(request: HttpRequest) -> HttpResponse:
         except Exception as e:
             # optional: messages.warning(request, f"Could not attach AI image: {e}")
             pass
-
 
     # Non-staff lock
     if not (request.user.is_staff or request.user.is_superuser):
@@ -183,6 +184,9 @@ def author_article_create(request: HttpRequest) -> HttpResponse:
 
     article.save()
     form.save_m2m()
+
+    if article.published and article.social_media_push and not article.social_pushed:
+        transaction.on_commit(lambda: push_social_for_article(article))
 
     # Flash with link
     if article.published:

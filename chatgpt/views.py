@@ -21,6 +21,9 @@ from articles.models import Article
 from chatgpt.core.article_generator import generate_article
 from chatgpt.forms import ArticleDraftForm
 from prompts.models import PromptTemplate
+from django.db import transaction
+from articles.utils.social_push import push_social_for_article
+
 
 HTMX_HEADER = "HX-Request"
 
@@ -194,6 +197,8 @@ def save_article_view(request: HttpRequest) -> HttpResponse:
                 article.ai_generated = True
                 article.save()
                 form.save_m2m()
+                if article.published and getattr(article, "social_media_push", False) and not getattr(article, "social_pushed", False):
+                    transaction.on_commit(lambda: push_social_for_article(article))
                 break
         except IntegrityError:
             # slug collision under concurrent saves → try again with next suffix

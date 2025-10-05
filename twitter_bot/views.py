@@ -259,7 +259,6 @@ def publish_tweet_view(request, pk):
     )
     return _trigger(resp)
 
-
 @staff_or_super_required
 @require_http_methods(["POST"])
 @csrf_protect
